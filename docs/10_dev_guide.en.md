@@ -38,7 +38,6 @@ Godot's `--headless` can be used to import or load the scene. When capturing rea
   - Quality comes first than keeping the old look.
 - **Payment Terms:** The export pipeline (LOD, texture, crash, socket, Godot add-on) is enough for now. Only fix bugs, test failures, real-world verification, or problems that get stuck in the game.
 - **Owner's taste:** Thin triangulation wings, tail-wings, thin masts, sea warships (high towers, layered guns), too bright colors to avoid. The goal is to have an 100 on one screen on mobile and PC.
-- The next step is to read and select [plans/development_plan.md](../plans/development_plan.en.md).
 
 ## Checks after a change
 
@@ -51,7 +50,7 @@ Use the command below for quick confirmation. Tests that require a Tk window to 
 
 | Modified Part | See also |
 |---|---|
-| Ship Class·Parts·Paint | Expand with `& $py shipkit.py check --per-role 15` and run [Compare fleets](../plans/archive/29_fleet_review.en.md#retest). |
+| Classes, parts and paint | Run `& $py shipkit.py check --per-role 15` and review the [generation quality report](09_quality.en.md#generation-quality-report). |
 | Profile·GLB | Create a profile-specific 30 with `& $py shipkit.py build --profile both --out out/dev-review` and check for [Compare both profiles](09_quality.en.md#compare-both-profiles). |
 | Studio·Pixel production | Check the [Window·Transformation and Rerun](09_quality.en.md#studio-and-2d-checks). |
 | Game of Celestial Body | Run [Real-time verification](09_quality.en.md#testing-in-godot) and [Parallax/Reflective Light Inspection](09_quality.en.md#planetary-depth-and-lighting). |
@@ -151,10 +150,8 @@ godot --headless --import --path out/proto-review
 | [User guides](README.en.md#find-a-guide-by-task) | Document installation, asset creation, game integration and controls in `docs/guide/`. Check the [Studio screen guide](12_studio_screen_guide.en.md) and screenshots whenever the UI changes. |
 | `docs/` (Korean and English) | Update the guides after structural, format or feature changes. Game code depends on the contract in [06 Output formats](06_output_format.en.md). |
 | `CLAUDE.md` (English original) | Maintain the code map, conventions and test notes in “Known / open”. |
-| [Current development plan](../plans/development_plan.en.md) | When a phase ends or priorities change, record the date, decision and relevant commit in the progress log. |
-| [Phase plans and history](../plans/README.en.md) | Track detailed progress in the phase document. Link archived records from the index. |
 
-Explain current behavior in the user and developer guides. Record measurements in the [phase plans](../plans/README.en.md#completed-phases) with the device, renderer, sample and steps to reproduce. Use [archived samples](../plans/samples/) for screenshots linked from documentation. You can clean up local test output under `out/`.
+Describe current behaviour in the user and developer guides. Include the device, renderer, sample and reproduction steps with measurements. Keep documentation images in the [images folder](images/) and temporary output in `out/`.
 
 Update the English and Korean editions together. Pair a Korean original with `.en.md` and an English original with `.ko.md`. Use the language switch at the top for the other edition. Keep body links and section anchors in the current language.
 
@@ -178,7 +175,6 @@ backdrop/                  3D space backdrop and celestial shaders
 pixelplanets/              Godot project for 2D assets, examples and tests
 design_system/             Part, faction and weapon design standards
 tests/                     Python and Godot tests
-plans/                     Development plans
 docs/                      User and developer guides
 out/, bench/, proto/       Generated output, ignored by Git
 ```

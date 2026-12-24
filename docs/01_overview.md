@@ -105,9 +105,6 @@ backdrop/                   3D 하늘, 천체 배치·표면·셰이더, 시험 
 pixelplanets/               2D 천체 셰이더와 편집기, 함선 표시 스크립트와 전투 예제
 design_system/              세력별 조형·도색·무장 기준과 토큰
 tests/                      Python 단위 검사와 실제 Godot 프로젝트 검사
-plans/development_plan.md   현재 개발 계획과 진행 상태
-plans/README.md             단계별 계획과 기록 목차
-plans/archive/              이전 계획 원문과 날짜별 진행 기록
 docs/                       이 개발 문서
 ```
 

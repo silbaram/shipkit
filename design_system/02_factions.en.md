@@ -95,7 +95,7 @@ In [Silhouette Token](tokens/silhouettes.json), in `required_part_prefixes`, for
 
 ### Criteria for distinguishing series and missions
 
-In the same ship class·faction, the same line seed shares hull, rider, length and propulsion. The battleship distinguishes between the equipment on the deck and the gloves, while the civilian ship distinguishes between the load and the work equipment. Check [List of categories](../docs/04_roles.en.md#available-ship-families) and [Compare the same number](../plans/archive/13_family_and_detail.en.md) together.
+Within a class and faction, ships with the same family seed share the hull, nose, length and propulsion layout. Warship variants differ in deck equipment and armour. Civilian variants differ in cargo and work equipment. See [available families](../docs/04_roles.en.md#available-ship-families).
 
 | faction | the Battleship Rescue | anti-aircraft, missile and reconnaissance | Civilian loading and working. |
 |---|---|---|---|
@@ -103,7 +103,7 @@ In the same ship class·faction, the same line seed shares hull, rider, length a
 | Corsair | One side armament boom and exposed mechanical device | Rotary turret, protruding heavy torpedo, quadrant grid and both antennas | Spherical tank and exposure piping, auxiliary drill boom |
 | Sovereign | Back panorama bridge, halo engine and sleek outer panel | Lasers, two rows of landfill launchers, and a gold-plated optical lens | Sealed Ford and Grinding Tank Bundles, Optical Cutting Arm |
 
-[Aircraft·corvette·carrier](../plans/archive/14_silhouettes_and_families.en.md#14-3--fighters-and-corvettes) in the same series seed is compared to the top view and the sideless contours, and the carrier to the abdomen. You should see the difference between hull number and paint.
+Compare unpainted top and side silhouettes of fighters, corvettes and carriers with matching family seeds. Include the underside of carriers. The differences below should remain visible without hull numbers or paint.
 
 | faction | Fighter Interceptor → Blitz | Corvette Escort → Ultra-tall | Carrier Launches → Maintenance Type |
 |---|---|---|---|
@@ -130,11 +130,11 @@ The `escort` for comparison maintains a low bridge, a wide, single-seater stern,
 
 ### Selective wear
 
-`--wear`'s by-faction intensity is Corsair 1.0, Vanguard 0.60, and Sovereign 0.32. Corsair see copper heat discoloration and maintenance traces, Vanguard see fine gray color panels, and Sovereign see pale blue discoloration as standard. Prefers the readability of the hull number, letter, band and emission surface. Check [Processing Order](../docs/05_ship_features.en.md#wear---wear) and [Test Results](../plans/archive/12_generator_expansion.en.md) together.
+The `--wear` multipliers are 1.0 for Corsair, 0.60 for Vanguard and 0.32 for Sovereign. Use heat-tinted copper and repairs for Corsair, maintained blue-grey panels for Vanguard and faint blue discolouration for Sovereign. Keep hull numbers, emblems, stripes and emissive panels legible. See [wear processing](../docs/05_ship_features.en.md#wear---wear).
 
 ### by ship class.
 
-The carrier maintains Vanguard’s wide shoulders and stepways, Corsair’s high locomotive, Sovereign’s sloping stern and low leadage blocks. Between the pods of the transport ship, there is enough gap to show the spine from above. Larger cargo ships make sure that the cross-section and engine supports look different even when the number of cargo compartments is the same. In [Phase 11 Sample](../plans/archive/11_design_refinement.en.md), check together the pairs that are most similar to the medians in each direction.
+Keep the Vanguard carrier’s broad shoulders, the Corsair’s raised engine section and the Sovereign’s tapered stern and low hangar. Leave gaps between transport pods so the spine is visible from above. Vary cross sections and engine supports on freighters even when cargo bay counts match.
 
 | ship class | TYPE 1 · Vanguard (`vanguard`) | TYPE 2 · Corsair (`corsair`) | TYPE 3 · Sovereign (`sovereign`) |
 |---|---|---|---|

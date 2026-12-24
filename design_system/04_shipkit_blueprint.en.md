@@ -2,7 +2,7 @@
 
 [한국어](04_shipkit_blueprint.md) · **English**
 
-This phase 10 plan records the original proposals and target values for introducing three faction designs. See [implementation status](README.en.md) for completed and outstanding items, and the [current development plan](../plans/development_plan.en.md) for next steps.
+This document records the original design proposals and targets for the three factions. See [implementation status](README.en.md) for the current design.
 
 ---
 

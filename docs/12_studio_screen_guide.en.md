@@ -30,7 +30,7 @@ The guide opens on first launch. If you already have recent work or closed the g
 
 The first ready action is highlighted in teal. If a tool is missing, click its name next to **확인 필요** to see how to fix it.
 
-![Studio start panel showing three workflows and their tool status](../plans/samples/studio_welcome.png)
+![Studio start panel showing three workflows and their tool status](images/studio_welcome.png)
 
 - **Open 3D model** (3D 모델 열기) takes you to the ship settings. Pick a class and seed, then select **한 척 만들기**.
 - **Select GLB** (GLB 선택…) opens a file picker. Check the filename in **2D 변환**, choose the number of directions and select **함선 변환**.
@@ -40,7 +40,7 @@ Select the status below a task to see its tools and versions. **Check tools** (�
 
 ### Recover from a missing tool
 
-![When Godot is missing, choose its executable in the tool panel and retry the job](../plans/samples/studio_tools.png)
+![When Godot is missing, choose its executable in the tool panel and retry the job](images/studio_tools.png)
 
 1. Dismiss the error and select **도구 확인** at the top right. The guide selects the relevant check. **Details** (상세 보기) shows the original error and log.
 2. If Godot is installed, select **Choose Godot** (Godot 지정…) and pick the executable. Studio checks for version 4.x and uses the verified path until you close Studio. To keep using it, [configure the Godot path](10_dev_guide.en.md#environment).
@@ -50,7 +50,7 @@ Select the status below a task to see its tools and versions. **Check tools** (�
 
 Click **Build one ship** (한 척 만들기) at the bottom left. Once the ship appears, select **Pin for comparison** (비교할 배 고정) → **Next** (다음) to see two ships side by side. The screenshot also shows **More settings** (추가 설정) expanded.
 
-![Fighter options on the left, pinned seed 0 and selected seed 1 in the center, and Convert to 2D at the bottom right](../plans/samples/studio_3d.png)
+![Fighter options on the left, pinned seed 0 and selected seed 1 in the center, and Convert to 2D at the bottom right](images/studio_3d.png)
 
 | Location | Controls |
 |---|---|
@@ -65,7 +65,7 @@ In this screenshot, clicking **Convert to 2D** (2D로 변환) selects `fighter_0
 
 Check the hull number and filename under **Conversion target** (2D 변환 대상). If you opened an external file, click **Use selected ship** (선택한 함선 사용) to return to the ship selected in the 3D model tab.
 
-![Top view of fighter_01 beside its 32-direction oblique sheet with sockets marked at 33.75°](../plans/samples/studio_convert.png)
+![Top view of fighter_01 beside its 32-direction oblique sheet with sockets marked at 33.75°](images/studio_convert.png)
 
 | Output | Left panel | Check the result |
 |---|---|---|
@@ -82,21 +82,21 @@ Choose the **body type** (천체 종류) and **seed** at the top left. Adjust **
 
 ### Live backdrop
 
-![Terran Wet with seed 1234, a 256 px diameter and a 120-second rotation period. The preview button is enabled at the top right.](../plans/samples/studio_planet_live.png)
+![Terran Wet with seed 1234, a 256 px diameter and a 120-second rotation period. The preview button is enabled at the top right.](images/studio_planet_live.png)
 
 1. Enter `256` for **Diameter** (지름) and `120` for **Rotation period** (자전 주기). Click **Create live backdrop** (실시간 배경 만들기). A period of `0` stops rotation. Use `-120` for one full turn every 120 seconds in the opposite direction.
-2. The right panel lists the controls. Click **Preview ↗** (미리보기 ↗) at the top right to [see the planet](../plans/samples/phase31_turn.png) in a separate Godot window. Use `Space` to pause or resume, `1` for actual size, `F` to fit and `Esc` to close.
+2. The right panel lists the controls. Click **Preview ↗** (미리보기 ↗) at the top right to [see the planet](images/studio_planet_preview.png) in a separate Godot window. Use `Space` to pause or resume, `1` for actual size, `F` to fit and `Esc` to close.
 3. Click **Apply to game…** at the bottom right to run the planet on its own. To include a ship, click **Add to scene** (장면에 추가).
 
 ### Sprite sheets
 
-![Gas giant 2 has a 64 px diameter and needs a 192×192 px cell to accommodate its rings.](../plans/samples/studio_planet_sheet.png)
+![Gas giant 2 has a 64 px diameter and needs a 192×192 px cell to accommodate its rings.](images/studio_planet_sheet.png)
 
 Set the size, frame count, cells per row and playback FPS on the left, then click **Build bundle** (묶음 만들기). The planet in the example is 64 px across. Its rings bring each cell to 192×192 px. If you entered several sizes, such as `32, 64`, switch between them below the image. **Play** (재생) animates the frames in Studio. **Preview ↗** opens Godot.
 
 ### Disabled buttons after an edit
 
-![New seed 1235 on the left, last result 1234 and Select previous result on the right](../plans/samples/studio_previous.png)
+![New seed 1235 on the left, last result 1234 and Select previous result on the right](images/studio_previous.png)
 
 The new seed is **1235**. The last planet you built uses **1234**. Click **Rebuild live backdrop** (실시간 배경 다시 만들기) on the left to use 1235. To place 1234 while keeping 1235 in the input field, click **Select previous result** (이전 결과 선택) on the right. Editing the input again clears this selection.
 
@@ -104,7 +104,7 @@ The new seed is **1235**. The last planet you built uses **1234**. Click **Rebui
 
 Choose which star a planet orbits and which planet a moon orbits. **Orbit** (공전) describes motion around another body. Set the planet’s own spin with the [live backdrop rotation period](#live-backdrop).
 
-![With earth selected under sun in the left list, the preview shows its orbit and moon circling it.](../plans/samples/studio_system.png)
+![With earth selected under sun in the left list, the preview shows its orbit and moon circling it.](images/studio_system.png)
 
 1. Under **New** at the top left, select a central body and click **Save new system** (새 항성계 저장). To reopen a system, click **Open folder** (폴더 열기) and choose the folder containing `system.json`.
 2. Select `sun` in the left list and click **Add body** (천체 추가) to add `earth`. Set the radius to `200` px and the period to `10` seconds. Click **Save addition** (추가 저장). Select `earth` before adding a moon.
@@ -115,7 +115,7 @@ Choose which star a planet orbits and which planet a moon orbits. **Orbit** (공
 
 **To place a ship in front of a planet**, click **Add to scene** on each result. If you opened this tab first, choose existing results from **＋ Add asset** on the left.
 
-![Seven items on the left, a 960×540 canvas in the center and the selected planet’s coordinates, diameter and rotation period on the right](../plans/samples/phase31_layout.png)
+![Seven items on the left, a 960×540 canvas in the center and the selected planet’s coordinates, diameter and rotation period on the right](images/studio_layout.png)
 
 | Location | What you can do |
 |---|---|
@@ -125,7 +125,7 @@ Choose which star a planet orbits and which planet a moon orbits. **Orbit** (공
 | Properties on the right | Enter center X and Y and click **Apply values** (입력 반영). Set the diameter and rotation period for a live planet or the heading for a ship. In a narrow window, switch between **Item list / Properties** (배치 목록 / 속성) on the left. |
 | Status bar | Check whether the scene is saved and whether you have edited it since the last game update. |
 
-The selected planet is centered at (690, 270) with a diameter of 280 px. **Use original values** (원본 값 사용) restores the original diameter and period for this instance. Click **Preview ↗** at the top right to [see the same layout in Godot](../plans/samples/phase31_game.png).
+The selected planet is centered at (690, 270) with a diameter of 280 px. **Use original values** (원본 값 사용) restores the original diameter and period for this instance. Click **Preview ↗** at the top right to [see the same layout in Godot](images/studio_game.png).
 
 **Keep the scene JSON and the original asset folders together.** The JSON records asset paths and placements. If you move an original, select the item and click **Reconnect** (다시 연결) to locate it again.
 
@@ -133,7 +133,7 @@ When prompted to save a modified scene on close, choose **Yes** (예) to save or
 
 ## Recent work
 
-![Recent work shows the job type, name, seed or source GLB and output folder. The path for the selected row appears below the list.](../plans/samples/studio_recent.png)
+![Recent work shows the job type, name, seed or source GLB and output folder. The path for the selected row appears below the list.](images/studio_recent.png)
 
 Click **Recent work** (최근 작업) at the top or press `Ctrl+O`. If two entries share a name, check the **Job** (작업) column and the path below the list. Here, `fighter_01` appears as both a **3D model** and a **32-direction oblique sheet**.
 
@@ -147,7 +147,7 @@ Click **Apply to game…** (게임에 적용…) below a 2D result or at the top
 
 ### Create a sample game
 
-![The new example dialog shows the ShipkitGame folder, files to add and the Create new example button at the bottom right.](../plans/samples/studio_example.png)
+![The new example dialog shows the ShipkitGame folder, files to add and the Create new example button at the bottom right.](images/studio_example.png)
 
 1. Select **Create new example** (새 예제 만들기) at the top and choose a parent folder outside your existing game.
 2. Check the new folder path. Click **Create new example at the bottom right**. When the build finishes, choose **Run** (실행) or **Open project folder** (프로젝트 폴더 열기).
@@ -155,7 +155,7 @@ Click **Apply to game…** (게임에 적용…) below a 2D result or at the top
 
 ### Connect to an existing game
 
-![Connecting to the battle project. The dialog shows the generated scene path and the Connect for the first time button.](../plans/samples/studio_connect.png)
+![Connecting to the battle project. The dialog shows the generated scene path and the Connect for the first time button.](images/studio_connect.png)
 
 1. Click **Connect to existing game** (기존 게임에 연결) and choose the game’s `project.godot`. Check the project name and folder, then click **Connect for the first time** (처음 연결).
 2. When you see **Files applied** (파일 반영 완료), click **Copy scene path** (장면 경로 복사) to get `res://shipkit/<ID>/main.tscn`. Each connection has its own ID.
@@ -163,7 +163,7 @@ Click **Apply to game…** (게임에 적용…) below a 2D result or at the top
 
 ### Update a placed scene
 
-![The new result at the top uses seed 1234 and the selected connection uses 1235. Apply changes and Undo last update appear below.](../plans/samples/studio_update.png)
+![The new result at the top uses seed 1234 and the selected connection uses 1235. Apply changes and Undo last update appear below.](images/studio_update.png)
 
 Here, **1234 at the top** will replace **1235 in the selected connection**. The file list shows one change to `planet.tscn`.
 

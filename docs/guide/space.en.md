@@ -8,7 +8,7 @@ Choose a star system layout with `--system-seed` or regenerate surfaces in the e
 
 [The new star system](#generate-a-star-system-from-a-seed) · [Celestial body surface](#change-planets-in-the-same-system) · [Test flight](prototype.en.md#test-flight)
 
-![The ring planets and asteroids seen on Godot's celestial body observation screen](../../plans/samples/phase30_ring.png)
+![The ring planets and asteroids seen on Godot's celestial body observation screen](../images/planet_rings.png)
 
 ## Generate a star system from a seed
 
@@ -38,7 +38,7 @@ To view the stars, press **C** once in a test flight. As the sunspots rotate, th
 
 As we get closer to the planet, we see storms, lightning, sandstorms, night aurora. You can see the ocean, desert, and ice at once with the `--system-seed meridian`. To turn off only lightning, turn off **Lightning** on the Start screen or Godot on `godot --path proto -- --lightning=0`.
 
-[Stage 18](../../plans/archive/18_planet_terrain.en.md) has adjusted the construction of the star system that was seeded. If you create a new project with a seed such as [Stage 17](../../plans/archive/17_seeded_systems.en.md), the number of moons and planets will remain, and the planet's position, size and moon orbit will be different.
+Keep the generator version and settings alongside the seed to reproduce a system.
 
 ## Change planets in the same system
 
@@ -51,7 +51,7 @@ If you use an already built `out/game` fleet, you can create different projects 
 
 `--body-seed` alters the celestial body surface and asteroid configuration. Nebula, the position of the background star, the spaceship and the battle setting are intact. The surface made of the same seed is the same, and after you run the game, it looks different in rotation. You only need NumPy when using a new seed. Use it separately from `--backdrop` to select an external background.
 
-As you approach a planet with a ring, you'll see three 320 asteroids orbiting it. The inside spins faster, and where the stone is gathered, you see a thin strip of dust. Compare the proportions of rock, metal, and ice on the basic configuration of the gas planet with the glacier planet `--system-seed meridian`. Recreating with the same surface seed from [18-6](../../plans/archive/18_planet_terrain.en.md#18-6--asteroid-belts) will change the asteroid's position and material from the previous version.
+Approach a ringed planet to see 320 asteroids orbiting in three bands. The inner band moves faster and faint dust collects around dense groups. Compare the rock, metal and ice mix around the default gas giant and the ice planet generated with `--system-seed meridian`.
 
 Next to the **Space and planet backdrop** on the Start screen, you can select the celestial body stop, slow 0.5 spacecraft, basic 1 spacecraft, and fast 2 spacecraft. Press the space bar on the test flight and the fleet battle to stop the celestial body. The camera can keep moving. At basic speed, the planet rotates once every 8 minutes, and the moon orbits once every 20 minutes. Check out the gas planet's rings, asteroid belts, night-side coastal lights, and moon shadows.
 

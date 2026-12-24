@@ -2,7 +2,7 @@
 
 [한국어](README.md) · **English**
 
-Updated 2026-12-24 · [Shipkit](../README.en.md) · [Studio screen guide](12_studio_screen_guide.en.md) · [Development setup](10_dev_guide.en.md#environment) · [Development plan](../plans/development_plan.en.md) · [Verification by phase](../plans/README.en.md#completed-phases)
+Updated 2026-12-24 · [Shipkit](../README.en.md) · [Studio screen guide](12_studio_screen_guide.en.md) · [Development setup](10_dev_guide.en.md#environment)
 
 Start with [installation and your first ship](guide/README.en.md). Once Studio is running, use the [illustrated screen guide](12_studio_screen_guide.en.md) to find the controls.
 
@@ -15,13 +15,13 @@ Start with [installation and your first ship](guide/README.en.md). Once Studio i
 | Distribute a game | [Licenses and credits](13_licenses.en.md) → [Example ship credit](13_licenses.en.md#example-ship-credit) |
 | Build and verify a fleet | [CLI examples](guide/cli.en.md#commands) → [Update a build](guide/cli.en.md#update-an-existing-bundle) → [Output files](guide/cli.en.md#output-files) |
 | Compare factions and ship classes | [Three faction silhouettes](guide/ships.en.md#the-three-factions) → [Paint and markings](guide/appearance.en.md) → [Meshes by distance](guide/appearance.en.md#lod) |
-| See what the seed changes | [Class differences](04_roles.en.md#base-model-variation-by-seed) → [Recipes](03_parts_and_recipes.en.md) → [Faction comparison](../plans/archive/29_fleet_review.en.md#before-and-after-by-ship-class) |
+| See what the seed changes | [Class differences](04_roles.en.md#base-model-variation-by-seed) → [Recipes](03_parts_and_recipes.en.md) → [Faction comparison](guide/ships.en.md#the-three-factions) |
 | Use a ship in both 3D and 2D | [Conversion walkthrough](11_studio_and_pixels.en.md#build-a-ship-and-convert-it-to-sprites-and-slices) → [Sheet and slice formats](06_output_format.en.md#2d-ship-sprite-sheets) → [2D checks](09_quality.en.md#studio-and-2d-checks) |
 | Place planets and moons in 2D | [Example star system](11_studio_and_pixels.en.md#create-2d-planets-and-star-systems) → [Editor and CLI](../pixelplanets/README.en.md#edit-a-2d-star-system) |
 | Build a 2D Godot game | [Arrange a scene](12_studio_screen_guide.en.md#2d-scene) → [Run a demo](12_studio_screen_guide.en.md#create-a-sample-game) → [Update an existing connection](12_studio_screen_guide.en.md#update-a-placed-scene) |
 | Use 3D ships in Godot | [Install the add-on](guide/godot.en.md#import-into-godot) → [Weapon sockets and turrets](guide/weapons.en.md) → [Aiming example](guide/godot.en.md#aim-a-turret) |
 | Try fleet battles and flight | [Fleet command](guide/prototype.en.md) → [Flight controls](guide/prototype.en.md#test-flight) → [Measure performance](guide/benchmark.en.md) |
-| Adjust planet size and distance in 3D | [Change a planet or system](guide/space.en.md) → [Distance and parallax](08_godot_projects.en.md#distance-and-parallax-in-3d-star-systems) → [Shaders](../backdrop/README.en.md) → [Compare the same view](../plans/archive/30_planet_depth.en.md#compare-flight-screens) |
+| Adjust planet size and distance in 3D | [Change a planet or system](guide/space.en.md) → [Distance and parallax](08_godot_projects.en.md#distance-and-parallax-in-3d-star-systems) → [Shaders](../backdrop/README.en.md) |
 | Reopen work or move it to another PC | [Files to keep](11_studio_and_pixels.en.md#reopen-or-move-a-project) → [Studio settings](06_output_format.en.md#studio-settings-files) |
 | Add parts and ship classes | [Recipes and dimensions](guide/customize.en.md) → [Balance checks](guide/customize.en.md#balance-checks) → [Code structure](10_dev_guide.en.md#code-structure) |
 

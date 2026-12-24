@@ -2,7 +2,7 @@
 
 **한국어** · [English](README.en.md)
 
-2026-12-24 갱신 · [Shipkit](../README.md) · [Studio 화면 안내](12_studio_screen_guide.md) · [설치와 개발 환경](10_dev_guide.md#환경) · [개발 계획](../plans/development_plan.md) · [단계별 검증 기록](../plans/README.md#완료한-단계)
+2026-12-24 갱신 · [Shipkit](../README.md) · [Studio 화면 안내](12_studio_screen_guide.md) · [설치와 개발 환경](10_dev_guide.md#환경)
 
 처음이라면 [설치와 첫 함선 만들기](guide/README.md)를 열어 보세요. Studio를 실행한 뒤에는 [화면 안내서](12_studio_screen_guide.md)에서 실제 화면을 보며 버튼을 찾을 수 있어요.
 
@@ -15,13 +15,13 @@
 | 게임 배포 준비하기 | [라이선스와 크레딧](13_licenses.md) → [함선 출처 예시](13_licenses.md#함선-출처-예시) |
 | 함대 만들고 검사하기 | [명령행 예제](guide/cli.md#명령) → [기존 묶음 갱신](guide/cli.md#기존-묶음-갱신) → [결과물](guide/cli.md#결과물) |
 | 세력과 함종에 따른 차이 보기 | [세 세력의 실루엣](guide/ships.md#세-세력) → [도색과 마킹](guide/appearance.md) → [거리별 메시](guide/appearance.md#lod) |
-| 씨앗마다 달라지는 부분 이해하기 | [함종별 차이](04_roles.md#씨앗에-따른-기본형의-차이) → [레시피](03_parts_and_recipes.md) → [세력별 비교](../plans/archive/29_fleet_review.md#함종별-전후-비교) |
+| 씨앗마다 달라지는 부분 이해하기 | [함종별 차이](04_roles.md#씨앗에-따른-기본형의-차이) → [레시피](03_parts_and_recipes.md) → [세력별 비교](guide/ships.md#세-세력) |
 | 한 척을 3D와 2D 게임에서 함께 사용하기 | [변환 실습](11_studio_and_pixels.md#한-척을-만들어-시트와-슬라이스로-변환하기) → [시트와 슬라이스 형식](06_output_format.md#2d-함선-시트) → [2D 검사](09_quality.md#studio와-2d-검사) |
 | 2D 행성·위성 배치하기 | [항성계 예제](11_studio_and_pixels.md#2d-천체와-항성계-만들기) → [편집기와 CLI](../pixelplanets/README.md#2d-항성계-편집) |
 | Godot에서 2D 게임 만들기 | [장면 배치](12_studio_screen_guide.md#2d-장면) → [새 예제 실행](12_studio_screen_guide.md#새-예제로-시작하기) → [기존 연결 갱신](12_studio_screen_guide.md#같은-자리에-새-결과-반영하기) |
 | Godot에서 3D 함선 사용하기 | [애드온 설치](guide/godot.md#godot에서-쓰기) → [무기 소켓과 포탑](guide/weapons.md) → [조준 예제](guide/godot.md#포탑-조준-예제) |
 | 함대전과 시험 비행 실행하기 | [함대 지휘](guide/prototype.md) → [시험 비행 조작](guide/prototype.md#시험-비행) → [성능 측정](guide/benchmark.md) |
-| 3D 비행에서 행성의 크기와 거리 바꾸기 | [항성계와 행성 변경](guide/space.md) → [거리와 시차](08_godot_projects.md#3d-항성계의-거리와-시차) → [셰이더](../backdrop/README.md) → [같은 화면에서 전후 비교](../plans/archive/30_planet_depth.md#비행-화면-비교) |
+| 3D 비행에서 행성의 크기와 거리 바꾸기 | [항성계와 행성 변경](guide/space.md) → [거리와 시차](08_godot_projects.md#3d-항성계의-거리와-시차) → [셰이더](../backdrop/README.md) |
 | 이전 결과를 열거나 다른 PC로 옮기기 | [결과별 보관 파일](11_studio_and_pixels.md#작업을-다시-열거나-옮길-때) → [Studio 설정](06_output_format.md#studio-설정-파일) |
 | 부품과 함종 추가하기 | [레시피와 크기 조절](guide/customize.md) → [균형 검사](guide/customize.md#균형-검사) → [코드 구조](10_dev_guide.md#코드-구조) |
 

@@ -32,7 +32,7 @@ $work = (Get-ChildItem out -Directory -Filter 'Studio 검증 *' | Sort-Object Cr
 
 [Scene Unit Inspection](../../../tests/test_studio_scene.py) checks for failure to save settings without Godot, moving source, undoing preparation, external changes, writing failures during application, and recovery of the previous version.
 
-Automated checking of button and file selection. [Real first use observation](../../../plans/24_studio_ux.en.md#first-use-observation-sheet) records the performance of the first person.
+This check automates button clicks and file selection.
 
 ## Specification and conversion checks
 
@@ -83,7 +83,7 @@ $game = 'out/battle_compare_30'
 & $env:GODOT --path $game --rendering-method gl_compatibility --disable-vsync -s (Resolve-Path pixelplanets/tools/tests/stack_fleet_check.gd)
 ```
 
-The last two tests are run with a new exported default 30 ships bundle. `stack_regions_check.gd` moves with 1 · 2 · 4 to stop each ship from 27 angles 0.25· Draw with 0.5 · 0.83 · 1.2 · 1.73 · 2.49 spacecraft. When moving, add 0.31° to the angle and move the center between pixels. All of the 7,290 sheets must match the color and transparency of the split mesh with the original layered squares, and blank screens are treated as failures. The `stack_fleet_check.gd` rotates all three factions of the fighter aircraft up to 225~315° with an interval of 1° and checks the emission for each engine on the 1, 2 and 4 spacecraft. Scans the target color, semi-transparent, hidden, and pixel after recovery, and records the number of shared meshes, draw calls, and frame spacing of 50 and 100. Please see [Phase 28 Measurement Results](../../../plans/archive/28_refinement.en.md#fleet-performance).
+Run the last two checks on a fresh export of 30 ships. `stack_regions_check.gd` renders 27 angles per ship at 1×, 2× and 4× while stationary and at 0.25×, 0.5×, 0.83×, 1.2×, 1.73× and 2.49× while moving. Moving views add 0.31° and place the centre between pixels. All 7,290 images must match the original layers in colour and alpha. Blank frames fail. `stack_fleet_check.gd` checks fighter engine glow across all three factions from 225° to 315° in 1° increments at 1×, 2× and 4×. It also tests hit tint, transparency, hiding and restoration and records shared meshes, draw calls and frame times for 50 and 100 ships.
 
 `stack_regions_check.gd` opens the same textured scene together to see the number of apexes and scale changes in the scene. If the same replica in the settings continues to share the mesh and releases the last instance of another scale, the mesh must also be released.
 

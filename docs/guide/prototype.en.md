@@ -10,7 +10,7 @@ After generating the project, choose fleet battle or test flight on the start sc
 
 ## Game prototype and fleet command
 
-[Phase 21 Battle Screen and Performance Comparison](../../plans/archive/21_combat_experience.en.md#21-7--integration-tests-and-performance-tuning) · [Measure directly in the same scene](../09_quality.en.md#combat-performance-comparison)
+[Measure directly in the same scene](../09_quality.en.md#combat-performance-comparison)
 
 It's a little fleet battle to use Kit's spaceship as a game. 8 step). The kit and add-ons were left alone, and only a few scripts of `godot/prototype/` were created for the game to do (move, shoot, damage, effect, camera, command). It's a test to see if what the kit delivers to the game (size, weapon socket and fire arc, turret nodes, lights, LOD, far mesh) is actually usable.
 
@@ -26,7 +26,7 @@ Godot Open `proto/project.godot` with 4.6 (take the spaceship when you first ope
 
 **Rules:** I'm Vanguard and Sovereign, and my computer is Corsair. You can change from "faction" in the menu to Vanguard versus Corsair, Sovereign versus Corsair, Vanguard versus Sovereign, Corsair versus Vanguard versus Sovereign (command line) `--player=vanguard,sovereign --enemy=corsair`). The ship is divided by the fraction (look) of `fleet.json` (the ship class without that fraction borrows the other one). The bullet is the faction color of the shot ship: Vanguard sky blue, Corsair orange, Sovereign green (the weapon color of the design system). The Vanguard railgun is a long beam of light and a muzzle of light, the Corsair is a thick shell, a amber Gatling gun granary, a rocket that flies three feet, a large explosion of torpedoes, and the Sovereign is a short pulse laser and a thick prism beam with a white heart (0.55 seconds). It’s like painting and avoiding. One small fleet is the battleship 1, carrier 1, cruiser 2, destroyer 3, frigate 4, corvette. 4, Fighter 8, Civilian 2 (Inside It's a transport ship, a freighter, a computer, a miner and a transport ship, and it's twice the size of a big plate. The two fleets start facing each other from a distance of 700 m from the center. There's not a single armada left (if there's any civilian lines left). The game will be played after 10.
 
-![On the fleet command screen, check the power of two factions and the formation of a spaceship.](../../plans/samples/phase29_fleet.png)
+![On the fleet command screen, check the power of two factions and the formation of a spaceship.](../images/fleet_command.png)
 
 ### Fleet controls
 
@@ -73,7 +73,7 @@ When you stop with H, the command mark disappears. When Esc is unchecked, the sh
 
 ## Test flight
 
-![Earth-like planets, moons, and rings from behind fighter jets.](../../plans/samples/phase30_opening.png)
+![Earth-like planets, moons, and rings from behind fighter jets.](../images/flight_view.png)
 
 Make sure you drive a single spaceship without combat. Select your ship from the **Test flight**list at the bottom of the menu and press**Flight**. Ship class and by-faction. The camera follows behind the ship, and the ship uses its speed, rotation, and acceleration (fighter 70 m/s, battleship 15 m/s). If you turn on "The target ship", the Corsair spacecraft three (corvette, frigate, cruiser) will stop in front. If it's broken, it'll come back in 4 seconds.
 

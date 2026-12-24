@@ -35,7 +35,7 @@ In the table below, "place" is `at` of recipe, and it's a component that's attac
 | battleship | Vanguard and Sovereign differ in the ratio of the central section to the front and back positions of the engine nacelle. |
 | carrier·Transporter·cargo ship·miner | Carriers have different dimensions: central section ratio, transport ship, cargo ship, cross section and loading part, and miner, drill, ore, and arm. |
 
-You can see the difference between base models in [Assembly dimension rules](03_parts_and_recipes.en.md) and [Similar to Faction.](../plans/archive/29_fleet_review.en.md#before-and-after-by-ship-class).
+See [assembly dimensions](03_parts_and_recipes.en.md) and [the three factions](guide/ships.en.md#the-three-factions) for differences between base models.
 
 ## Available ship families
 

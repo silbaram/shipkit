@@ -1,5 +1,5 @@
 extends SceneTree
-# Run with a generated proto/ project and a real renderer. See plans/archive/16_celestial_detail.md.
+# Run with a generated proto/ project and a real renderer.
 # Uses the flight camera, backdrop and ships from the game.
 var game
 var cam: Camera3D

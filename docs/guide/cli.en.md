@@ -96,13 +96,13 @@ python shipkit.py build --roles fighter,corvette,carrier --look sovereign --vari
 
 The command above, in turn, creates 18, 12, 3, and 18. In the last command, 01 and 02 of each ship class are two mission variants of the same seed, and the seed changes from 03 and 04. In all three fractions 10 ship class, you can make a total of 108 with a seed. Sensory, oil, mining, and maintenance functions are expressed in an external form.
 
-A standard carrier, transporter, and large cargo ship can choose the same hull, but the length, width and height of the center will vary from seed to seed. Depending on the loading structure, the length and spacing of the cargo compartments, the stern gloves and the engine supports also change. Check before and after changes in [Step 14 Results](../../plans/archive/14_silhouettes_and_families.en.md).
+The carrier, transport and freighter vary in midsection length, width and height even with the same base hull. The cargo layout also changes bay lengths, spacing, aft armour and engine supports.
 
 ## Generation quality report
 
 After you have created the default bundle and run `python shipkit.py quality out/game --rebuild frigate_02`, you can check the equipment splicing, by action required parts, turret simultaneous slewing and redundancy according to [Checking Standards](../09_quality.en.md#generation-quality-report). Compare the specified spacecraft to being remade in a temporary folder alone. In `out/quality/index.html`, you can see the problem position, seed and replay commands.
 
-The [13-6 Compare Fixed Samples](../../plans/archive/13_family_and_detail.en.md#13-6--automated-generation-quality-checks) is equipped with a carrier, transporter, and large cargo ship 90. Similar candidates are marked separately, and the result is that the seed will not be re-elected.
+The report flags similar ships and leaves the selected seeds unchanged.
 
 ## Output files
 

@@ -88,9 +88,9 @@ The top right shows the current step and elapsed time. After a cancellation or f
 
 **To keep editing** when you close the window, click **Cancel** if the 2D scene asks whether to save, or **No** if the 2D star system asks whether to discard changes.
 
-[Preview four seeds](#preview-four-seeds) · [Change parts and save settings](#change-parts-and-save-settings) · [Build one ship from the command line](cli.en.md#build-a-ship-from-a-seed) · [Integration test results](../../plans/15_generator_usability.en.md#15-6-test-results)
+[Preview four seeds](#preview-four-seeds) · [Change parts and save settings](#change-parts-and-save-settings) · [Build one ship from the command line](cli.en.md#build-a-ship-from-a-seed)
 
-![A pinned reference ship on the left and a fighter generated with seed 1 on the right](../../plans/samples/studio_3d.png)
+![A pinned reference ship on the left and a fighter generated with seed 1 on the right](../images/studio_3d.png)
 
 ## Build a ship in Studio
 

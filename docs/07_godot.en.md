@@ -2,7 +2,7 @@
 
 [한국어](07_godot.md) · **English**
 
-This guide covers **3D GLB import**. The [Shipkit add-on](../godot/addons/shipkit/) restores `MSFT_lod` and the off-scene far mesh, then sets up the forward axis and collision nodes for use in a game. Initial tests ran on Godot 4.6.3. Tests on 4.7.2 covered hull vertex colors and the [fleet view](../plans/archive/29_fleet_review.en.md).
+This guide covers **3D GLB import**. The [Shipkit add-on](../godot/addons/shipkit/) restores `MSFT_lod` and the off-scene far mesh, then sets up the forward axis and collision nodes for use in a game. Initial tests ran on Godot 4.6.3. Tests on 4.7.2 covered hull vertex colors and the fleet view.
 
 ## Files
 

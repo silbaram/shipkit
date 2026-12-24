@@ -10,7 +10,7 @@ Use the same fleet and camera to compare renderers, shadows and backdrops. The [
 
 ## Benchmark
 
-[Phase 12 PC 100 ships](../../plans/archive/12_generator_expansion.en.md#device-tests) has Godot 4.7.2's forward+ and compatibility results. Existing projects need to copy the latest add-on and bring back GLB to apply the hull color correction.
+To update an existing project, copy the latest add-on and reimport the GLBs to apply the hull colour fix.
 
 When I launch a spaceship 100 on my PC or mobile phone, I make the Godot project a command that measures how much the frame is.
 
@@ -53,8 +53,8 @@ Columns in the result table: `fps` (average), `ms_avg` · `ms_med` (frame time a
 **Space backdrop:** The background selected by the owner is on by default. It's a smooth sky (cosmic color nebula), a calmly colored pixel star, a planet, a moon (made from seed `shipkit-1`, `backdrop/`). It's like playing with a background. To see the cost of the background, turn it on and off on the same device once (space sky and planes or `--sky=0`) to compare the two results. The result is written as `space backdrop on`/`off` at the end of the fleet line at the first head.
 
 - Sky: Take 1024px 6 as a sky shader, and get ambient light from the sky. Cotton textures compress VRAM like a game (PC for BPTC, and phone ASTC, 1 for each face). The smaller S3TC/ETC2 (0.5 MB each) made the dark nebula darker and did not use the star green.
-- The basic star system has stars (150 km), gas planets (55 km), terrestrial planets (12 km) and moons. If you fly sideways, the nearest terrestrial planet moves more on the screen than the distant gas planet. As you approach the surface, you can see the shadows under the clouds and the sunsets on the horizon. You can see it in [Compare Flight Screens](../../plans/archive/30_planet_depth.en.md#compare-flight-screens).
-- The first line is `shipkit benchmark 12`. Even if you turn off the background in the basic arrangement, the direction of light on the spacecraft is the same. The `system` line shows the number of star system seeds and planets and moons. Please see [Post-war results measured with the same 100](../../plans/archive/16_celestial_detail.en.md#pc-measurement).
+- The default system contains a star at 150 km, a gas giant at 55 km, a terrestrial planet at 12 km and a moon. When you fly sideways, the closer planet moves farther across the screen. Approach it to see cloud shadows and the sunset at the horizon.
+- The first line reads `shipkit benchmark 12`. Turning the background off in the default layout leaves the light direction unchanged. The `system` line shows the seed and the number of planets and moons.
 - If you want to do it in a different background, add `--backdrop 폴더` (the `backdrop/bodies_test.py` result). In `godot/benchmark/backdrop/`, copy only the background and terrain required for the star system. If the required files are missing, stop before copying.
 
 ## Sample measurements

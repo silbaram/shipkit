@@ -13,7 +13,7 @@ body:
     attributes:
       label: 버전과 실행 환경 · Version and environment
       description: Shipkit 버전 또는 커밋, 운영체제, 사용한 도구를 적어 주세요. Include your Shipkit version or commit, OS and relevant tools.
-      placeholder: Shipkit 0.1.0, Windows 11, Python 3.13, Godot 4.7.2
+      placeholder: Shipkit 0.1.1, Windows 11, Python 3.13, Godot 4.7.2
     validations:
       required: true
   - type: dropdown

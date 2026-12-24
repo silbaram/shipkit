@@ -12,11 +12,11 @@ from zipfile import ZipFile
 
 from check_docs import ROOT, check
 
-VERSION = '0.1.0'
+VERSION = '0.1.1'
 RELEASE_DATE = '2026-12-24'
 NAME = f'shipkit-{VERSION}'
 SOURCE_DIRS = ('backdrop', 'design_system', 'docs', 'godot', 'licenses', 'pixelplanets',
-               'plans', 'shipkit', 'tests')
+               'shipkit', 'tests')
 SOURCE_FILES = (
     'README.md', 'README.en.md', 'LICENSE', 'setup.cmd', 'studio.cmd', 'shipkit.py',
     'requirements.txt', 'requirements-2d.txt', '.gitattributes', '.gitignore',

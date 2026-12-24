@@ -116,7 +116,6 @@ godot/addons/shipkit/      Godot add-on for LODs, forward direction (-Z), collis
 godot/examples/            Turret aiming and light flare examples
 godot/benchmark/           shipkit.py bench copies the scene, backdrop, add-on, lights and ships into bench/
 godot/prototype/           shipkit.py proto copies the battle prototype, add-on, both examples, backdrop and ships into proto/
-plans/                     Development priorities and sequence
 docs/                      User and developer guides
 pixelplanets/              12 types of pixel bodies, Godot editor, examples and shaders
 shipkit/pixels/            2D specifications, sheet, star system and ship conversion

@@ -4,3 +4,4 @@ bpyenv/
 out/
 bench/
 proto/
+/plans/

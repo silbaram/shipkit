@@ -17,7 +17,7 @@ To use a ship in both 3D and 2D, start by checking the selected GLB in Studio. C
 | Task | Steps | What to check |
 |---|---|---|
 | Start with one planet | In **Celestial bodies**, create a live backdrop with `Terran Wet`, seed 1234, diameter 256 px and period 120 s. Select **Apply to game… → Create new example → Run**. | Reopen the [new project’s](../pixelplanets/README.en.md#run-a-standalone-example) `project.godot` in Godot 4 and press F5. |
-| Place a ship in front of a planet | Click **Add to scene** for both results. Press `Ctrl+5`, select the ship and click **Bring forward**, then **Save → Preview ↗**. | Compare the same layout [in the editor](../plans/samples/phase31_layout.png) and [in Godot](../plans/samples/phase31_game.png). |
+| Place a ship in front of a planet | Click **Add to scene** for both results. Press `Ctrl+5`, select the ship and click **Bring forward**, then **Save → Preview ↗**. | Compare the same layout [in the editor](images/studio_layout.png) and [in Godot](images/studio_game.png). |
 | Connect to the combat example | Under **Connect to existing game**, choose the example’s `project.godot` and click **Connect for the first time**. In Godot, place the generated `main.tscn` under `Battle` after `Planet` and save. | Try (180, 140). The default planet rotates once every 90 seconds and the new planet every 120 seconds. In the `compare` example, press Tab to switch ships. |
 | Replace an asset in place | Rebuild with seed 1235, click **Replace existing connection → Apply changes** and reopen the game. | [Undo last update](../pixelplanets/README.en.md#connect-to-a-game-and-roll-back-changes) restores 1234. Position and user files stay intact. |
 

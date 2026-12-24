@@ -12,7 +12,7 @@ Some checks run during generation. Others verify the files in a completed bundle
 | Ship class checks (`check`) | Fix the code. | recipe rules, engines, weapons |
 | Reimport (`verify`) | `build` at the end, or by itself. | GLB is equal to `fleet.json`. |
 | The Quality Report`quality`) | Borrowed separately. | Silhouette distribution, real redundancy, splicing, simultaneous slewing, essential features, exclusive build of the selected spacecraft |
-| [by Faction Fleet](../plans/archive/29_fleet_review.en.md#retest) | Adjusting the recipe or paint | Faction of same seed 300, similarity in and out, match of original 3D and 2D seat and slice stack |
+| [Fleet comparison](#generation-quality-report) | After changing a recipe or paint | Compare matching seeds within and across factions and check sheets and slices against the 3D models. |
 | [Studio and 2D](#studio-and-2d-checks) | Convert, Save/Restore, Export When Changing | Run seat/slice stack direction and socket, undo operation, game folder independent |
 | [3D Planet](#planetary-depth-and-lighting) | When changing the star system and background shaders | Camera parallax, side of ring, day and night reflection, frame time |
 
@@ -81,7 +81,7 @@ Just build it without exporting GLB (including the equilibrium test). Checking e
 
 A ship with less weapons than you want (with only one gun in the short section) and a ship with less triangles than the bottom end of the target (the first value of `"tris"`) will only last for a few centuries and not fail (because light is not a performance issue. Now we have 24 of the 150's, mostly battleships: 5~6 cloth, with its shape and triangles as it grows to 60~80 m). In the end, you get an unusual number of spacecraft, a re-built number, a smaller number of weapons, and a lighter number of spacecraft than your target.
 
-When the two turrets can be reached, check once more with the 2.5° and 7.5° intervals, up and down, left and right within the two rotational limits. I don't want to re-calculate the combination of both of these. A single turret inspection of the hull and fixed equipment uses existing spacing. The [Phase 14 Recording](../plans/archive/14_silhouettes_and_families.en.md#14-5--check-interference-near-rotation-limits) has a reproducible angle and measurement result.
+If two turrets could touch, check both turrets within their rotation limits at intervals of at most 2.5° in yaw and 7.5° in pitch. Skip pairs of angles that were already tested. Single-turret checks against the hull and fixed equipment keep the original spacing.
 
 ## Variants and wear
 
@@ -104,7 +104,7 @@ godot --headless --path bench_escort --script res://check_aim.gd
 ```
 
 1. Test for six-type x seed 30 dogs. One seed will fail if the hull, cross-section, chamfer, rider, length, engine number and propulsion are different or the weapon is reduced. Check whether each bundle of vertical launcher has a socket and whether the reconnaissance and reconnaissance type have sensors. `--wear` checks if the color has changed and if the protective side remains the same.
-2. `similarity.csv` lists every pair within a class. For each category, `similarity.html` shows top and side views and equipment differences for up to 30 pairs. Change thresholds with `--contour 90 --equipment 70`. As the [example assessment](../plans/archive/12_generator_expansion.en.md#similarity-criteria) shows, identical equipment can still produce different silhouettes. This check is read-only.
+2. `similarity.csv` lists every pair within a class. For each category, `similarity.html` shows top and side views and equipment differences for up to 30 pairs. Change thresholds with `--contour 90 --equipment 70`. Identical equipment can still produce different silhouettes. This check is read-only.
 3. `check_paint.gd` checks the vertex colors attribute of the imported hull and whether the material is applied, and the alpha blend of the marking. When viewing other groups together, write down the path in the project, such as `-- res://ships/game res://ships/hi`, at the end of the command. A spacecraft with markings checks that the `lights` material has texture and a side with UV is more than a marking triangle count. The material is shared with the indicator lens, so check with the renderer for text reading and equipment.
 4. [`check_aim.gd`](../godot/benchmark/check_aim.gd) uses the same routing method. Contrast the socket and rotational limit of the imported turret with `fleet.json`, check the reverse direction of the abdominal turret, whether the limit is passed, the mid-angle and boundary of the firing range, and then return to the stop position after aiming. When you re-create `bench`, the aiming example and the inspection script are copied together.
 
@@ -117,7 +117,7 @@ python tests/check_profiles.py out/profile_check
 
 [Check Profile Comparison](../tests/check_profiles.py) reads `game` and `hi` of the same group. The blueprint, map, equipment, socket and rotation limits must match, except for file names, final seeds, and chamfer options. In each profile, the fixed weapon must be frontal and the turret must have an angle of 90° or higher. Turret field of view difference according to the chamfer is output per spacecraft and socket. For a detailed angle range, see [List of weapons](06_output_format.en.md#weapons) in your profile.
 
-You can check multiple groups of parent folders by space at once. `quality --also` checks each group separately. We've summarized the scope of the two tests in [15-6 Test results](../plans/15_generator_usability.en.md#15-6-test-results).
+Pass several parent folders separated by spaces to check multiple bundles together. The `quality --also` command checks each bundle separately.
 
 ## Generation quality report
 
@@ -137,11 +137,11 @@ python -m unittest discover -s tests
 | Review Candidates | Top view and side 48 pixel contour overlap rate of 90% or higher, and equipment match rate of 70% or higher, including mounting position and part setting. The same action, ship class, sequence, and sequence seed are separate forms, except in the counting and distribution. Changes in the number of candidates and overlapping rates are not used for auto-recurrence or failure conditions. |
 | Sole Regeneration Failure | Find the names specified by `--rebuild` in each group and recreate them one by one in the temporary folder. All `all` is skipped. A basic balance check is required. Manual selection contrasts the list with the `manual_part` in blueprint and recreates it with `--seed` and `--part`. GLB·Details and reference textures are byte, compared to the fleet items except `seconds`. |
 
-Exit codes are 0 for success, 1 for failed checks and 2 for invalid input. Set `--baseline` to a previous `snapshot.json` for comparison against the first bundle. Match file numbers, classes, factions, families, variants, output profiles and criteria, as in the [fixed sample of 90 ships](../plans/samples/phase12_sample.json). The report flags final seeds that changed on retry. It writes a new `snapshot.json` for the first bundle in the report folder. Choose a different folder to keep the existing baseline.
+Exit codes are 0 for success, 1 for failed checks and 2 for invalid input. Set `--baseline` to a previous `snapshot.json` for comparison against the first bundle. Match file numbers, classes, factions, families, variants, output profiles and criteria. The report flags final seeds that changed on retry. It writes a new `snapshot.json` for the first bundle in the report folder. Choose a different folder to keep the existing baseline.
 
-When you contrast 7 ship class 210 ships, including frigate and miner, distinguish [Stage 14](../plans/samples/phase14_other.json) from [15-5](../plans/samples/phase15_other.json) before and after molding improvements. The `shape` in the base model only reflects the configuration, and the equipment match rate is calculated as `parts`. The interception and strike types of the same series seed are classified into different types of the same series in the report, so check the [Lateral Overlap Rate and Abdominal Shape](../plans/15_generator_usability.en.md#sovereign-fighter) separately.
+The base `shape` contributes only to the silhouette. Equipment similarity uses `parts`. Interceptors and strike ships with the same family seed count as different variants within a family. Check side overlap and underside geometry separately.
 
-`stats` is the number of pairs, top view median·P95 ·Max, side median·P95 ·Max order. P95 is the order by which the pair of 95%s are rounded up. Please see [Example step-by-step execution](../plans/archive/13_family_and_detail.en.md#13-6--automated-generation-quality-checks).
+The `stats` row lists the number of pairs, followed by the median, P95 and maximum for the top view and then the side view. For P95, sort values in ascending order and take the one-based rank obtained by rounding up 95% of the pair count.
 
 ## Mesh checks before export
 
@@ -211,13 +211,13 @@ Devices that adhere to this property (for more information, see CLAUDE.md "Mesh 
 
 - [Full Unit Inspection](10_dev_guide.en.md#checks-after-a-change) includes [Pixel Conversion](../tests/test_pixels.py), [Recent Results](../tests/test_studio_results.py), and [_Other Organiser](../tests/test_studio_jobs.py). Run the actual window and render check separately below.
 - [Studio Integrated Inspection](../tests/check_studio_workflow.py) uses the Tk window and the actual generator. [Slice Stack Repeat Check](../tests/check_stack_stability.py) checks the use of resources after iteration and closing the free spins window.
-- See the socket projected in [2D Scan for Games](../pixelplanets/tools/tests/README.en.md), the contours and engine glow during rotation, and the difference between the entire layer and the optimized area. The [Phase 28 Measurement](../plans/archive/28_refinement.en.md) and [Phase 29 Fleet Checker](../plans/archive/29_fleet_review.en.md) records the specimens and environment of the time.
+- The [2D game checks](../pixelplanets/tools/tests/README.en.md) cover projected sockets, silhouettes and engine glow during rotation, and comparisons of full layers with optimised regions.
 
 ## Planetary depth and lighting
 
-[Batch Unit Inspection](../tests/test_backdrop.py) checks the depth and screen size of the front two planets in the first 1,000 seed, as well as the margins of the spacecraft and the celestial body. [30 step additional sample 5,000 pieces](../plans/archive/30_planet_depth.en.md#pc-measurement) is a star checker.
+[Layout tests](../tests/test_backdrop.py) check the first 1,000 seeds for depth, apparent size differences between the first two planets and clearance around the ship.
 
-[Peripheral Inspection](../tests/check_planet_depth.gd) flies from 1280×720 to `fighter_01`. Move the camera 500 m to the side and check the difference between the expected amount of travel and the actual screen coordinates, the center of the moon and asteroid belt, the day and night reflectors and the side of the ring. [Frame Measurement](../tests/profile_planets.gd) runs only on the default star system, and after preheating the scene-specific 24 frame, it prints the median of the 120 frame and P95. See also [Execute command](../plans/archive/30_planet_depth.en.md#retest).
+The [depth check](../tests/check_planet_depth.gd) flies `fighter_01` at 1280×720. It compares expected and actual screen positions after a 500 m lateral camera move and checks moon and belt centres, reflected light and ring edges. The [frame profiler](../tests/profile_planets.gd) uses the default system, warms each scene for 24 frames, then reports the median and P95 over 120 frames.
 
 ## Testing in Godot
 
@@ -380,7 +380,7 @@ godot --path proto --windowed --resolution 1280x720 --disable-vsync --rendering-
 
 ### Earlier measurements
 
-The 4 step records below are the results of the draw calls, triangles, and pixel comparisons measured in the Godot 4.6.3 software rendering. Godot 4.7.2's [PC Benchmark](../plans/archive/12_generator_expansion.en.md#device-tests) was recorded separately.
+The following draw calls, triangle counts, pixel comparisons and physics results were measured with Godot 4.6.3 using software rendering.
 
 | The Assembly | Date | Grouped | Find and fix. |
 |---|---|---|---|
@@ -408,4 +408,4 @@ Detailed figures are in README "Write in Godot" and CLAUDE.md "Known / Open".
 - The number of frames in mobile handset that have the same 30 type as the 100.
 - Z-Fighting of markings on real-world GLES3 devices: While llvmpipe didn't blink at the 3.4 mm markings, the kit assumes an 24 bit depth.
 - On the mobile, the marking shadows in the direction of sunlight and flicker on the move.
-- Check for real user tasks and speakers/headphones on the [First use observation and practical verification](../plans/development_plan.en.md#device-tests). PC's Mobile renderer measurement and mobile device measurement are different.
+- Observe first-time users and test audio through both speakers and headphones. Report desktop Mobile renderer measurements separately from tests on mobile hardware.

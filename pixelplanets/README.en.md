@@ -40,7 +40,7 @@ Studio **3D model**(`Ctrl+1`),**2D conversion**(`Ctrl+2`),**Celestial bodies**(f
 
 ### Preview a planet in Godot
 
-Make **Celestial bodies → Live backdrop**to `Terran Wet`, seed 1234, diameter 256 px, period 120 seconds. Press**Preview ↗** on the right to view [Rotating Planets](../plans/samples/phase31_turn.png) in a separate Godot window. Godot If 4 is not found, select Executable. No need for a star game project or spaceship.
+Make **Celestial bodies → Live backdrop**to `Terran Wet`, seed 1234, diameter 256 px, period 120 seconds. Press**Preview ↗** on the right to view [Rotating Planets](../docs/images/studio_planet_preview.png) in a separate Godot window. Godot If 4 is not found, select Executable. No need for a star game project or spaceship.
 
 - Stop or resume rotation with **Space**. Results with a period of 0 are still static.
 - **1**is the original pixel size, and**F** is the screen customization including rings and halo.
@@ -57,10 +57,10 @@ Previews are executed in a temporary project. If you like the results, press **A
 ### Arrange assets in a 2D scene
 
 - Click **Add to scene** on the result or **2D scene → Add asset**. For top or oblique views, select the ship’s JSON. For slices, select one ship from the game bundle’s `ships.json`. You can reopen these results under **Recent work**.
-- In [Batch Screen](../plans/samples/phase31_layout.png), drag or type the center X·Y and press **Input Reflection**. The top-left corner (0, 0) is the top-right corner of the list. Switch between **Placement list**and**Properties** in a narrow window.
+- In [Batch Screen](../docs/images/studio_layout.png), drag or type the center X·Y and press **Input Reflection**. The top-left corner (0, 0) is the top-right corner of the list. Switch between **Placement list**and**Properties** in a narrow window.
 - Leave the same result multiple times with **Duplicate**and replace only one selected with**Replace**. A real-time planet can change its diameter/rotation period per configuration and revert to **Use original values**. The direction of the spacecraft is 0° on the right and increases clockwise. Replacement between sheet and slice stack is possible at the same source and scale.
 - **Save**records the placement and origin location of JSON for editing. Keep the original folder too. If you have moved the folder, look for the same result with**Open → Relink**. Select **Replace**to use a different seed. Orbital motion is edited and saved in**2D star system**.
-- [Real size, lighting and movement.](../plans/samples/phase31_game.png) is checked by **Preview ↗**. **Apply to game…** uses the current batch and does not automatically save JSON for editing.
+- [Real size, lighting and movement.](../docs/images/studio_game.png) is checked by **Preview ↗**. **Apply to game…** uses the current batch and does not automatically save JSON for editing.
 
 ### Connect to a game and roll back changes
 
@@ -235,9 +235,9 @@ See [Star system](examples/system/make.sh) and [2D Combat](tools/ships/README.en
 
 ## Test results
 
-In [24-7 Integration tests](../plans/24_studio_ux.en.md#24-7--integration-tests-and-first-use-observations), we compared Studio and CLI's 139 spacecraft, the star system, and the celestial body 12 species, and the live backdrop files. The results of the same input all matched, and we identified a sheet in the 30 ships 480 direction and a Godot socket rotation 6,864 case. [How to reproduce inspections](tools/tests/README.en.md#studio-and-cli-integration-tests) also includes a process that requires a real renderer.
+The Studio and CLI integration checks compared 139 files for ships, star systems, twelve celestial body types and live backgrounds. Matching inputs produced identical results. Tests also covered 480 views of 30 ships and 6,864 socket rotations in Godot. Some [test procedures](tools/tests/README.en.md#studio-and-cli-integration-tests) require a real renderer.
 
-[Phase 23](../plans/archive/23_pixelplanets.en.md) was verified on a Windows PC on 2026-12-23. The results below are from the initial integration. See the [code review and 145 regression tests](../plans/archive/23_pixelplanets.en.md#phase-24-review) for subsequent fixes.
+The results below are from the first integration tests on a Windows PC on 2026-12-23.
 
 | Destination | Result |
 |---|---|
@@ -249,4 +249,4 @@ In [24-7 Integration tests](../plans/24_studio_ux.en.md#24-7--integration-tests-
 | Existing Creation Path | Unit Test 136, ship class Test 150, game·hi Pass 30 ships verification each. 3 action fighter repeat build matches except for the time it takes for both profiles |
 | 3D Linkage | Fleet·celestial body background test and observation mode boundary inspection of basic·pixel background |
 
-The byte comparison with the original is limited to the environment with less fixed specifications above. Color differences in other background pictures saved in the past have been left on [Pre-review](../plans/archive/23_pixelplanets_review.en.md). The old picture has not been replaced.
+The byte comparisons apply only to the specifications and environment above. Existing background images were preserved.

@@ -116,7 +116,6 @@ godot/addons/shipkit/      Godot 애드온: LOD, 앞 방향(-Z), 충돌 몸체, 
 godot/examples/            Godot 예제 스크립트 (포탑 조준, 불빛 플레어)
 godot/benchmark/           벤치마크 장면과 우주 배경 (shipkit.py bench가 애드온, 불빛 예제, 배와 함께 bench/ 에 복사)
 godot/prototype/           함대전 게임 시제품 (shipkit.py proto가 애드온, 예제 둘, 우주 배경, 배와 함께 proto/ 에 복사)
-plans/                     개발 계획 (다음에 할 일과 순서)
 docs/                      사용 안내와 개발 문서
 pixelplanets/              픽셀 천체 12종, Godot 편집기, 예제와 셰이더
 shipkit/pixels/            2D 천체 사양, 시트·항성계·함선 변환

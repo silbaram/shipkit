@@ -154,7 +154,7 @@ After selecting the equipment, use a separate random number for seeding, parts, 
 
 The fighter, frigate, cruiser, miner, and Vanguard, Sovereign, corvette, destroyer, and battleship pick up the equipment, and select each dimension as an independent random number, `shape.<이름>`, and store it in the `shape` of the blueprint. This does not apply to mission variants and old blueprints that do not have this field. The direct value of `parts` is preferred.
 
-by fraction `looks.<세력>.shape_ranges` adds the dimensions of the fraction to the common dimensions of the ship class. The same principle applies to the action setting. For example, Vanguard destroyer adds `rear` and `engine_gap` to `front`. If you specify an empty object `{}` like Corsair destroyer, it does not apply to the common dimensions. `proportion_ranges` uses the entire by-faction list, so specifying `[]` as the Corsair cruiser maintains the basic ratio of the central section. You can see the same seed change in [by ship class.](../plans/archive/29_fleet_review.en.md#before-and-after-by-ship-class).
+Faction-specific `looks.<faction>.shape_ranges` extend the shared class dimensions and override matching keys. A Vanguard destroyer adds `front` to the shared `rear` and `engine_gap`. An empty object `{}` disables the shared dimensions, as on the Corsair destroyer. A faction’s `proportion_ranges` replaces the entire list. The empty list `[]` on a Corsair cruiser preserves the base proportions of the centre section.
 
 | Dimensions | How to use for assembly |
 |---|---|

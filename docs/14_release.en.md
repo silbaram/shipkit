@@ -1,28 +1,27 @@
-# Shipkit 0.1.0 release notes
+# Shipkit 0.1.1 release notes
 
 [한국어](14_release.md) · **English**
 
 [Shipkit](../README.en.md) · [Installation](guide/README.en.md#setup) · [Studio screens](12_studio_screen_guide.en.md) · [Credits](13_licenses.en.md)
 
-Shipkit 0.1.0 comes as a **source ZIP with Windows setup scripts**. Build ships across ten classes and three factions, then convert the same models to 2D sheets or slice stacks. Studio can also create twelve types of celestial bodies and planetary systems for Godot games.
+Shipkit 0.1.1 comes as a **source ZIP with Windows setup scripts**. Build ships across ten classes and three factions, then convert the same models to 2D sheets or slice stacks. Studio can also create twelve types of celestial bodies and planetary systems for Godot games.
 
-## Changes in 0.1.0
+## Changes in 0.1.1
 
-- Studio highlights a ready task on the welcome screen. After fixing a missing tool, check again to retry with the same inputs.
-- Faint Corsair hull numbers use brighter ink. Sheet conversion skips palette matching on transparent margins and stabilizes normals at thin edges.
-- Setup tries to restore missing pip in the virtual environment and checks for dependency conflicts after installation.
+- The guides and flyby animation now use `docs/images/`. The distribution excludes development plans and internal review files.
+- The generator and file formats are unchanged from 0.1.0. Existing ships and systems work without conversion.
 
 ## Check the download
 
 | File | Contents |
 |---|---|
-| `shipkit-0.1.0.zip` | Studio and CLI source, recipes, textures, Godot examples and add-on, PixelPlanets, Korean and English guides, tests and licenses |
-| `shipkit-0.1.0.zip.sha256` | SHA-256 checksum and filename of this ZIP |
+| `shipkit-0.1.1.zip` | Studio and CLI source, recipes, textures, Godot examples and add-on, PixelPlanets, Korean and English guides, tests and licenses |
+| `shipkit-0.1.1.zip.sha256` | SHA-256 checksum and filename of this ZIP |
 
 Put both files in the same directory and run the following in PowerShell. A result of `True` means the ZIP matches the checksum. If you see `False`, check the versions and download both files again. GitHub's automatically generated source archives have different checksums.
 
 ```powershell
-$zip = 'shipkit-0.1.0.zip'
+$zip = 'shipkit-0.1.1.zip'
 $expected = ((Get-Content -Raw -LiteralPath "$zip.sha256") -split '\s+')[0]
 (Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash -eq $expected
 ```

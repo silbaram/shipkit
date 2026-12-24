@@ -70,7 +70,8 @@ class ReleaseTests(unittest.TestCase):
             self.files[guide] = original
 
     def test_rejects_private_generated_and_ambiguous_paths(self):
-        for name in ('out/ship.png', 'bpyenv/pyvenv.cfg', 'tests/.env', 'pixelplanets/.godot/state',
+        for name in ('plans/private.md', 'plans/samples/review.png',
+                     'out/ship.png', 'bpyenv/pyvenv.cfg', 'tests/.env', 'pixelplanets/.godot/state',
                      'tests/../private', 'docs/14_RELEASE.md', 'shipkit/node_modules/package.json',
                      'shipkit/local.exe', 'shipkit/link', 'tests/.env.local', 'docs/.ENV',
                      'tests/Node_Modules/local.js', 'docs/AUX.txt', 'docs/name. /file',

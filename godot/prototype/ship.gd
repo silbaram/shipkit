@@ -42,7 +42,6 @@ const TORPEDO := {"dmg": 120.0, "reload": 8.5, "speed": 135.0, "range": 920.0, "
 # reach), by weapon and mount. Includes downtime from arcs, range and steering as well as misses.
 # tests/profile_combat.gd measures total credited damage / total possible damage across seeded battles.
 # For the four faction weapons and torpedoes, blend 75% of the pooled estimate with 25% of the prior.
-# See plans/archive/19_preview_and_quality.md for both calibration runs and the separate 60-ship check.
 const LANDS := {"cannon": 0.29, "laser": 0.26, "railgun": 0.3, "missile": 0.41,
 		"cannon fixed": 0.13, "laser fixed": 0.12, "railgun fixed": 0.2,
 		"rail_cannon": 0.35, "rotary": 0.16, "rotary fixed": 0.07, "rocket fixed": 0.09, "prism_beam fixed": 0.25,

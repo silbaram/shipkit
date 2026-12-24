@@ -8,7 +8,7 @@ Keep the class and seed fixed and switch factions to compare hulls and equipment
 
 [The three factions](#the-three-factions) · [Silhouettes](#silhouettes) · [Hull families](#hull-families) · [Anatomy by class](#anatomy-by-class) · [Paint and light.](appearance.en.md)
 
-![Comparison of Vanguard, Corsair and Sovereign jets from seed 0 to 9 for each action](../../plans/samples/phase29_fighter.png)
+![Comparison of Vanguard, Corsair and Sovereign jets from seed 0 to 9 for each action](../images/fighter_factions.png)
 
 ## The three factions
 

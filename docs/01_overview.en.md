@@ -105,9 +105,6 @@ backdrop/                   3D sky, body placement, surfaces, shaders and test s
 pixelplanets/               2D shaders, editor, ship rendering and battle examples
 design_system/              Shape, paint and weapon standards and tokens by faction
 tests/                      Python unit tests and Godot project checks
-plans/development_plan.md   Current plan and progress
-plans/README.md             Index of phase plans and records
-plans/archive/              Earlier plans and dated progress logs
 docs/                       User and developer documentation
 ```
 

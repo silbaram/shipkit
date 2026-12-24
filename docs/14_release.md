@@ -1,28 +1,27 @@
-# Shipkit 0.1.0 릴리스 안내
+# Shipkit 0.1.1 릴리스 안내
 
 **한국어** · [English](14_release.en.md)
 
 [Shipkit](../README.md) · [설치 안내](guide/README.md#준비) · [Studio 화면](12_studio_screen_guide.md) · [크레딧](13_licenses.md)
 
-Shipkit 0.1.0은 **Windows용 설치 스크립트를 포함한 소스 ZIP**입니다. 함종 10가지와 세력 3개를 조합해 함선을 만들고, 같은 모델을 2D 시트나 슬라이스로 변환할 수 있어요. 천체 12종과 항성계도 Studio에서 만들고 Godot 게임에 적용할 수 있습니다.
+Shipkit 0.1.1은 **Windows용 설치 스크립트를 포함한 소스 ZIP**입니다. 함종 10가지와 세력 3개를 조합해 함선을 만들고, 같은 모델을 2D 시트나 슬라이스로 변환할 수 있어요. 천체 12종과 항성계도 Studio에서 만들고 Godot 게임에 적용할 수 있습니다.
 
-## 0.1.0에서 달라진 점
+## 0.1.1에서 달라진 점
 
-- Studio 시작 화면에서 준비된 작업을 강조합니다. 도구 오류를 해결하고 다시 확인하면 입력값을 유지한 채 재시도할 수 있습니다.
-- 커세어의 어두운 선체에서 읽기 힘든 함번을 밝게 조정했습니다. 2D 변환은 투명한 여백의 색 계산을 줄이고 얇은 모서리의 노멀맵을 보정합니다.
-- 설치 중 가상 환경에 pip가 없으면 복구를 시도하고 설치 후 의존성 충돌을 확인합니다.
+- 문서에 사용하는 이미지와 비행 애니메이션을 `docs/images/`에 모으고 개발 계획과 내부 검수 자료를 배포본에서 제외했습니다.
+- 생성기와 파일 형식은 0.1.0과 같습니다. 이전에 만든 함선과 항성계는 그대로 사용할 수 있습니다.
 
 ## 받은 파일 확인
 
 | 파일 | 내용 |
 |---|---|
-| `shipkit-0.1.0.zip` | Studio·CLI 소스, 레시피와 텍스처, Godot 예제와 애드온, PixelPlanets, 한영 문서, 테스트와 라이선스 |
-| `shipkit-0.1.0.zip.sha256` | 위 ZIP의 SHA-256 값과 파일명 |
+| `shipkit-0.1.1.zip` | Studio·CLI 소스, 레시피와 텍스처, Godot 예제와 애드온, PixelPlanets, 한영 문서, 테스트와 라이선스 |
+| `shipkit-0.1.1.zip.sha256` | 위 ZIP의 SHA-256 값과 파일명 |
 
 두 파일을 같은 폴더에 두고 PowerShell에서 아래 명령을 실행하세요. 결과가 `True`이면 ZIP이 확인 파일과 일치합니다. `False`이면 두 파일의 버전과 다운로드 상태를 확인하세요. GitHub가 자동 생성하는 소스 압축 파일은 이 확인 파일과 짝이 맞지 않습니다.
 
 ```powershell
-$zip = 'shipkit-0.1.0.zip'
+$zip = 'shipkit-0.1.1.zip'
 $expected = ((Get-Content -Raw -LiteralPath "$zip.sha256") -split '\s+')[0]
 (Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash -eq $expected
 ```

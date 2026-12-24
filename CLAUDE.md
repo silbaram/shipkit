@@ -14,10 +14,8 @@ mipmaps for the shared textures, the far mesh shown beyond its distance (visibil
 Reply to the owner in Korean. README.md (Korean) is the user guide; keep it in step with the code.
 docs/ (Korean) is the developer documentation (pipeline, part/recipe fields, roles, output format, Godot add-on,
 checks, dev rules); keep it in step too, above all docs/06_output_format.md (the contract game code relies on).
-plans/development_plan.md (Korean) is the agreed plan: tech freeze (pipeline changes only for bugs, failed checks or
-real game needs), then silhouette variety, battleship looks, new roles, a field test in Godot; other engines only
-after the Godot work is done (step 9: keep Godot-only work in the add-on, the GLB plain glTF). Read it before
-picking new work; log finished steps and plan changes in its 진행 기록.
+Limit pipeline changes to fixes for bugs, failed checks or concrete game requirements.
+Keep Godot-specific logic in the add-on and the GLB compliant with glTF.
 
 ## Run
 Needs a Python with bpy (Blender as a module, tested with PyPI bpy 5.3.1). Import bpy before bmesh.
@@ -572,7 +570,7 @@ Always run `check` and a `build` (it verifies) after a change. Same seed -> same
   (2026-12-19) have 3.2 x the hit points (6.4k -> 20k) and 1.4 x the damage; the battle is now a duel of the two
   battleships and the outlaws won 7 of 7 (seeds 1-7; LANDS and the 9 of 24 were measured with 30-45 m battleships).
   Before phase 19-5 the alliance won 7 of 7 on the three-faction 60-pack (x8, seeds 1-7).
-  The current comparison and limitations are in plans/archive/19_preview_and_quality.md. Keep the socket weapon "missile".
+  Keep the socket weapon "missile".
   Select TORPEDO by launcher only, before rolling cooldown and applying ship scale. VLS retains its lift.
   On-screen text (menu, help, HUD, end panel) is Korean (owner's ask; KO names roles/looks/weapons: 이지스, 커세어,
   소버린; _josa picks 을/를, 이/가; Hangul comes from a system font: checked on Windows); the --auto summary
@@ -598,7 +596,7 @@ Always run `check` and a `build` (it verifies) after a change. Same seed -> same
   all four identical (navy wins 2:26, 6 left), 0 script errors, import 14 s, 0 warnings, draws mean/max 180/320
   (Compat), 91/180 (Mobile, no stall), 173/266 (Forward+). With the fighter and sovereign battleship/cruiser variants (headless only):
   navy wins 2:17, 6 left, 0 script errors, import 0 warnings.
-- backdrop/ (adopted 2026-12-18 for the benchmark, see godot/benchmark; plans/archive/00_10_plan.md "시험: 우주 배경"; never
+- backdrop/ (adopted 2026-12-18 for the benchmark, see godot/benchmark, never
   touches shipkit/ or the add-on): space-3d
   sky port (space3d.py -> 6 faces + params.json, sun pos in Godot world axes; render_faces.gd; xvfb-run only on Linux
   with no display), pixelate_sky.py (320 px / 24 colours: stars the shrink would average away kept at their peak, 1/6 of
@@ -705,7 +703,6 @@ Always run `check` and a `build` (it verifies) after a change. Same seed -> same
 ## Known / open
 - 2026-12-21 phase 15-6: 45 tests passed. Use tests/check_profiles.py on folders containing game/hi pairs.
   Godot 4.7.2 headless checked 140 ships including two edits. The first-use walkthrough was automated.
-  See plans/15_generator_usability.md for results and gaps.
 - Opened in Godot 4.6.3 (game pack, default import settings): imports with no errors or warnings; materials, emission
   strength, normal maps, sockets (get_meta("extras")) and convex collision come through; Godot makes tangents.
   COLOR_0 -> FLAG_ALBEDO_FROM_VERTEX_COLOR, linear (no sRGB flag), as glTF means it. metallicRoughness texture read (G/B).
@@ -737,10 +734,10 @@ Always run `check` and a `build` (it verifies) after a change. Same seed -> same
   imported with project defaults (mipmaps off until the editor draws it in 3D; extracted glTF images get mipmaps on at
   once): plugin.gd, on resources_reimported (emitted after importing = false, so reimport_files is allowed there),
   turns mipmaps on for a shipkit GLB's textures still in that state and reimports them.
-- New roles (step 3, plans/archive/2026-12-17.md): carrier avoids the naval look (no offset island, no
+- New roles: carrier avoids the naval look (no offset island, no
   full-length flat deck): runway + hangar block on the front segment, side bays, low centred command block.
   Carrier turrets are 'set' count 1 (two-gun turrets fit one gun on the short segments; 'fewer weapons' was 14 of 15).
-- Battleships (plans/archive/2026-12-16.md): the owner found the step-2 battleships (towers, masts, stacked guns,
+- Battleships: the owner found the step-2 battleships (towers, masts, stacked guns,
   long low hulls) naval and picked both space concepts: wedge (hull_wedge, hull_arrow) and spine (hull_hammer, hull_drive),
   low command blocks, ventral keel, belly main guns, belts mid-side. Battleship turrets are big, so short segments often
   fit one gun where the part asks two ('fewer weapons than asked' ~12 of 15 battleships; counted, not failed).
@@ -792,7 +789,7 @@ Always run `check` and a `build` (it verifies) after a change. Same seed -> same
   LOD on/off pixels: <= 0.8% within 92 m, 6% at 147 m, 12-15% at a few px. 128 ships (64 x 2, shadows to 3000 m,
   1280x720), far on (off) at 1500 m: Compatibility 768 incl. shadows (3870), Mobile 128 (612), Forward+ 144 (707),
   shadow 282 (1425); at 700/400/150 m: 1092/2029/3797, 128/199/298, 140/213/330.
-  Found and fixed (bugs, plans/archive/2026-12-18.md): smooth_round shaded whole ships smooth (see export):
+  Found and fixed: smooth_round shaded whole ships smooth (see export):
   pixels changed at the first LOD switch, median by role, 7-18% -> 5-9.5%; far mesh windows went dark (see Far mesh):
   switch median 5.1% -> 2.0%, max 32% -> 12.7% (33 of 128 views > 3.3%: scattered 1-2 px of ~250, lamp lens colours,
   canopy tint, an edge row; field test 2's pack gives 0.76% with the same scripts: the new small details); two full

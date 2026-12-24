@@ -86,6 +86,8 @@ def main():
     listing = subprocess.check_output(
         ['git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], cwd=ROOT)
     files = {name for name in listing.decode('utf8').split('\0') if name and (ROOT / name).is_file()}
+    if any(name.casefold().startswith('plans/') for name in files):
+        sys.exit('Keep internal development plans out of the published repository.')
     pages = {name: (ROOT / name).read_text('utf-8-sig') for name in files if name.endswith('.md')}
     if not pages:
         sys.exit('No Markdown files found')
