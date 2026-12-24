@@ -1,0 +1,29 @@
+name: 기능 제안 · Feature request
+description: 작업 중 불편한 점과 개선 방법을 알려주세요. Suggest a way to improve your workflow.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        한국어 또는 영어로 작성하세요. 이미 등록된 제안이 있으면 그 이슈에 사용 사례를 추가해 주세요.
+
+        Write in Korean or English. If the idea already exists, add your use case to that issue.
+  - type: textarea
+    id: problem
+    attributes:
+      label: 하려는 작업과 어려움 · Goal and current obstacle
+      description: 무엇을 만들고 있었고 어느 단계에서 막혔나요? What were you making and where did you get stuck?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 제안하는 변경 · Proposed change
+      description: 어떤 동작이나 결과가 도움이 될까요? Describe the interaction or output that would help.
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: 사용 예시 또는 현재 해결 방법 · Example or workaround
+      description: 원하는 결과나 지금 쓰는 방법을 알려주세요. Show a sample result or explain how you handle this today.

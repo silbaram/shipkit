@@ -1,0 +1,58 @@
+name: 버그 신고 · Bug report
+description: 오류나 예상과 다른 결과를 알려주세요. Report a problem or unexpected result.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        한국어 또는 영어로 작성하세요. 첨부 파일과 로그에서 개인 경로, 키, 비공개 자료를 지워 주세요.
+
+        Write in Korean or English. Remove personal paths, keys and private data from logs and attachments.
+  - type: input
+    id: environment
+    attributes:
+      label: 버전과 실행 환경 · Version and environment
+      description: Shipkit 버전 또는 커밋, 운영체제, 사용한 도구를 적어 주세요. Include your Shipkit version or commit, OS and relevant tools.
+      placeholder: Shipkit 0.1.0, Windows 11, Python 3.13, Godot 4.7.2
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 문제가 발생한 곳 · Affected area
+      options:
+        - 설치와 실행 · Setup and launch
+        - Studio
+        - 3D 함선 · 3D ships
+        - 2D 시트와 슬라이스 · Sprite sheets and slices
+        - 천체와 항성계 · Planets and star systems
+        - Godot 게임 적용 · Godot integration
+        - 기타 · Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 재현 순서 · Steps to reproduce
+      description: 누른 버튼이나 실행한 명령어를 순서대로 적어 주세요. List the buttons you clicked or commands you ran.
+    validations:
+      required: true
+  - type: input
+    id: settings
+    attributes:
+      label: 씨앗과 생성 설정 · Seed and generation settings
+      description: 생성 문제라면 함종과 세력 또는 천체 종류, 씨앗, 내보내기 설정을 적어 주세요. For generation issues, include the ship class and faction or planet type, seed and export settings.
+      placeholder: fighter, vanguard, seed 42, 32 directions
+  - type: textarea
+    id: expected
+    attributes:
+      label: 기대한 결과 · Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 실제 결과 · Actual result
+      description: 오류 메시지 또는 화면을 첨부할 수 있어요. Include relevant errors or screenshots if available.
+    validations:
+      required: true

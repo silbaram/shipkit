@@ -2,11 +2,17 @@
 
 **한국어** · [English](README.en.md)
 
+[![Shipkit CI](https://github.com/silbaram/shipkit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/silbaram/shipkit/actions/workflows/ci.yml)
+[![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB)](docs/guide/README.md#준비)
+[![Godot 4.7.2](https://img.shields.io/badge/Godot-4.7.2-478CBF)](docs/10_dev_guide.md#환경)
+[![코드 · MIT](https://img.shields.io/badge/Code-MIT-287764)](LICENSE)
+[![생성 함선 · CC BY 3.0](https://img.shields.io/badge/Ships-CC_BY_3.0-805B22)](docs/13_licenses.md)
+
 함종과 세력, 씨앗을 골라 우주선을 만들고 **3D 모델과 2D 픽셀 시트**로 내보내세요. Godot에서 직접 만든 항성계를 비행할 수도 있어요.
 
 ![푸른 행성 위로 해가 떠오르는 가운데 Shipkit 호위함과 전투기 두 대가 고리 행성을 향해 선회하는 모습](plans/samples/shipkit_flyby.webp)
 
-[릴리스 안내와 ZIP 확인](docs/14_release.md) · [설치하기](docs/guide/README.md#준비) · [Studio 화면 안내](docs/12_studio_screen_guide.md) · [문서 목차](docs/README.md)
+[릴리스 목록](https://github.com/silbaram/shipkit/releases) · [ZIP 확인](docs/14_release.md) · [설치하기](docs/guide/README.md#준비) · [Studio 화면 안내](docs/12_studio_screen_guide.md) · [문서 목차](docs/README.md)
 
 ## 빠른 시작
 
@@ -36,5 +42,7 @@ Windows에서 Tcl/Tk가 포함된 64비트 Python 3.13을 준비하세요. ZIP�
 행성 하나로 시작하려면 **천체 → 실시간 배경 → 실시간 배경 만들기**를 누르세요. **게임에 적용…**에서 [새 예제를 만들거나 기존 게임에 연결](docs/12_studio_screen_guide.md#게임에-적용)할 수 있어요.
 
 [명령어와 출력 파일](docs/guide/cli.md) · [3D 함선 가져오기](docs/guide/godot.md) · [디자인 시스템](design_system/README.md) · [개발 계획](plans/development_plan.md)
+
+[버그 신고](https://github.com/silbaram/shipkit/issues/new?template=bug_report.yml) · [기능 제안](https://github.com/silbaram/shipkit/issues/new?template=feature_request.yml)
 
 [SpaceshipGenerator를 바탕으로 만든 키트](docs/01_overview.md#원본-생성기와-무엇이-다른가) · [코드 MIT](LICENSE) · [생성 함선 CC BY 3.0과 게임 배포 안내](docs/13_licenses.md)
