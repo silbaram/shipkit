@@ -1,0 +1,410 @@
+{
+ "name": "carrier",
+ "proportion_ranges": [[0.86, 1.16], [0.82, 1.16], [0.82, 1.17]],
+ "size": [
+  28,
+  40
+ ],
+ "tris": [
+  4800,
+  8500
+ ],
+ "hull": [
+  "hull_carrier",
+  "hull_carrier_long",
+  "hull_carrier_wedge",
+  "hull_carrier_twin",
+  "hull_carrier_stepped"
+ ],
+ "nose": [
+  "nose_blunt",
+  "nose_prow",
+  "nose_stepped"
+ ],
+ "engines": [
+  3,
+  4
+ ],
+ "anchors": {
+  "deck": "F0",
+  "bays": [
+   "base",
+   "R0"
+  ],
+  "command": "R2",
+  "keel": "base",
+  "guns": "R0",
+  "aft": "R0",
+  "bay": "R1"
+ },
+ "slots": [
+  {
+   "at": "deck",
+   "pick": [
+    "deck_flight",
+    "deck_wide"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "outlaw"
+   ]
+  },
+  {
+   "at": "bays",
+   "pick": [
+    "hangar_bays",
+    "hangar_bays3"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "outlaw"
+   ]
+  },
+  {
+   "at": "command",
+   "pick": [
+    "command_visor",
+    "command_ridge"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "outlaw"
+   ]
+  },
+  {
+   "at": "keel",
+   "pick": [
+    "ventral_keel"
+   ],
+   "chance": 0.5,
+   "looks": [
+    "outlaw"
+   ]
+  },
+  {
+   "at": "aft",
+   "pick": [
+    "turret_rotary"
+   ],
+   "chance": 0.8,
+   "set": {
+    "count": 1
+   },
+   "looks": [
+    "outlaw"
+   ]
+  },
+  {
+   "at": "guns",
+   "pick": [
+    "turret_rotary_belly"
+   ],
+   "chance": 0.5,
+   "set": {
+    "count": 1
+   },
+   "looks": [
+    "outlaw"
+   ]
+  },
+  {
+   "at": "bay",
+   "pick": [
+    "bay_truss"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "outlaw"
+   ]
+  },
+  {
+   "at": "deck",
+   "pick": [
+    "deck_flight",
+    "deck_wide"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "regular"
+   ]
+  },
+  {
+   "at": "deck",
+   "pick": [
+    "deck_flight",
+    "deck_wide"
+   ],
+   "set": {
+    "height": 0.035,
+    "hangar": [0.34, 0.16, 0.72],
+    "taper": 0.92
+   },
+   "chance": 1.0,
+   "looks": [
+    "sovereign"
+   ]
+  },
+  {
+   "at": "bays",
+   "pick": [
+    "hangar_bays",
+    "hangar_bays3"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "regular"
+   ]
+  },
+  {
+   "at": "bays",
+   "pick": [
+    "hangar_split"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "sovereign"
+   ]
+  },
+  {
+   "at": "command",
+   "pick": [
+    "command_flush"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "regular"
+   ]
+  },
+  {
+   "at": "command",
+   "pick": [
+    "command_panoramic"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "sovereign"
+   ]
+  },
+  {
+   "at": "keel",
+   "pick": [
+    "ventral_keel"
+   ],
+   "chance": 0.5,
+   "looks": [
+    "regular",
+    "sovereign"
+   ]
+  },
+  {
+   "at": "aft",
+   "pick": [
+    "turret_rail_dual"
+   ],
+   "chance": 0.8,
+   "set": {
+    "count": 1
+   },
+   "looks": [
+    "regular"
+   ]
+  },
+  {
+   "at": "guns",
+   "pick": [
+    "turret_rail_belly"
+   ],
+   "chance": 0.5,
+   "set": {
+    "count": 1
+   },
+   "looks": [
+    "regular"
+   ]
+  },
+  {
+   "at": "aft",
+   "pick": [
+    "laser_turret"
+   ],
+   "chance": 0.8,
+   "set": {
+    "count": 1
+   },
+   "looks": [
+    "sovereign"
+   ]
+  },
+  {
+   "at": "guns",
+   "pick": [
+    "laser_turret_belly"
+   ],
+   "chance": 0.5,
+   "set": {
+    "count": 1,
+    "weapon": "laser"
+   },
+   "looks": [
+    "sovereign"
+   ]
+  }
+ ],
+ "pod_rate": 0.03,
+ "style": {
+  "top": [
+   [
+    "plates",
+    0.5
+   ],
+   [
+    "none",
+    0.3
+   ],
+   [
+    "cylinder",
+    0.2
+   ]
+  ],
+  "side": [
+   [
+    "plates",
+    0.45
+   ],
+   [
+    "lights",
+    0.45
+   ],
+   [
+    "none",
+    0.1
+   ]
+  ],
+  "front": [
+   [
+    "lights",
+    0.5
+   ],
+   [
+    "plates",
+    0.5
+   ]
+  ],
+  "bottom": [
+   [
+    "plates",
+    0.35
+   ],
+   [
+    "disc",
+    0.2
+   ],
+   [
+    "none",
+    0.45
+   ]
+  ]
+ },
+ "must": {
+  "has": [
+   "deck_",
+   "hangar_",
+   "command_"
+  ],
+  "not": [
+   "arm_",
+   "cargo_"
+  ]
+ },
+ "marks": {
+  "prefix": [
+   "CV"
+  ],
+  "digits": 2,
+  "emblems": [
+   0
+  ],
+  "labels": 0.1,
+  "hazard": 0.35
+ },
+ "looks": {
+  "regular": {
+   "family": {
+    "id": "citadel", "hull": "hull_carrier_bastion", "engines": 4,
+    "slots": [
+     {"at":"command","pick":["command_flush"]},
+     {"at":"aft","pick":["turret_rail_dual"],"set":{"count":1}},
+     {"at":"guns","pick":["turret_rail_belly"],"set":{"count":1}}
+    ],
+    "variants": {
+     "launch": [
+      {"at":"deck","pick":["deck_wide"],"set":{"runway":0.55,"lights":10,"height":0.05,"hangar":[0.21,0.23,0.8]}},
+      {"at":"bays","pick":["hangar_bays"],"set":{"count":1,"plate":0.055,"cover":[0.95,0.85],"frame":0.09,"depth":0.66}}
+     ],
+     "service": [
+      {"at":"deck","pick":["deck_flight"],"set":{"cover":[0.88,0.78],"runway":0.29,"lights":5,"hangar":[0.46,0.31,0.52]}},
+      {"at":"bays","pick":["hangar_bays3"],"set":{"count":3,"plate":0.235,"cover":[0.93,0.87],"frame":0.135,"depth":0.49}},
+      {"at":"keel","pick":["ventral_keel"],"set":{"foot":[0.92,0.83],"tiers":[[0.17,0.88,0.87,0.02],[0.14,0.86,0.78,0.02]]}}
+     ]
+    }
+   },
+   "hull": [
+    "hull_carrier_wedge",
+    "hull_carrier_stepped",
+    "hull_carrier_bastion"
+   ]
+  },
+  "outlaw": {
+   "family": {
+    "id": "hive", "hull": "hull_carrier_rig", "engines": 4,
+    "slots": [
+     {"at":"command","pick":["command_visor"]},
+     {"at":"aft","pick":["turret_rotary"],"set":{"count":1}},
+     {"at":"guns","pick":["turret_rotary_belly"],"set":{"count":1}},
+     {"at":"bay","pick":["bay_truss"]}
+    ],
+    "variants": {
+     "launch": [
+      {"at":"deck","pick":["deck_wide"],"set":{"runway":0.55,"lights":10,"height":0.05,"hangar":[0.21,0.23,0.8]}},
+      {"at":"bays","pick":["hangar_bays"],"set":{"count":1,"plate":0.055,"cover":[0.95,0.85],"frame":0.09,"depth":0.66}}
+     ],
+     "service": [
+      {"at":"deck","pick":["deck_flight"],"set":{"cover":[0.88,0.78],"runway":0.29,"lights":5,"hangar":[0.46,0.31,0.52]}},
+      {"at":"bays","pick":["hangar_bays3"],"set":{"count":3,"plate":0.235,"cover":[0.93,0.87],"frame":0.135,"depth":0.49}},
+      {"at":"keel","pick":["ventral_keel"],"set":{"foot":[0.92,0.83],"tiers":[[0.17,0.88,0.87,0.02],[0.14,0.86,0.78,0.02]]}}
+     ]
+    }
+   },
+   "hull": [
+    "hull_carrier_twin",
+    "hull_carrier_long",
+    "hull_carrier_rig"
+   ]
+  },
+  "sovereign": {
+   "family": {
+    "id": "aurora", "hull": "hull_carrier_arc", "engines": 4,
+    "slots": [
+     {"at":"command","pick":["command_panoramic"]},
+     {"at":"aft","pick":["laser_turret"],"set":{"count":1}},
+     {"at":"guns","pick":["laser_turret_belly"],"set":{"count":1}}
+    ],
+    "variants": {
+     "launch": [
+      {"at":"deck","pick":["deck_wide"],"set":{"runway":0.55,"lights":10,"height":0.035,"hangar":[0.21,0.16,0.8]}},
+      {"at":"bays","pick":["hangar_split"],"set":{"count":2,"plate":0.13,"cover":[0.95,0.85],"frame":0.09,"depth":0.66}}
+     ],
+     "service": [
+      {"at":"deck","pick":["deck_flight"],"set":{"cover":[0.88,0.78],"runway":0.29,"lights":5,"hangar":[0.46,0.22,0.52]}},
+      {"at":"bays","pick":["hangar_split"],"set":{"count":3,"plate":0.235,"cover":[0.93,0.87],"frame":0.135,"depth":0.49}},
+      {"at":"keel","pick":["ventral_keel"],"set":{"foot":[0.92,0.83],"tiers":[[0.17,0.88,0.87,0.02],[0.14,0.86,0.78,0.02]]}}
+     ]
+    }
+   },
+   "hull": [
+    "hull_carrier_arc",
+    "hull_carrier_saber"
+   ]
+  }
+ }
+}

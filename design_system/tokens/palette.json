@@ -1,0 +1,124 @@
+{
+  "$schema": "shipkit-design-system/palette/v1",
+  "version": "1.0.0",
+  "notes": "Colors are provided in HEX, sRGB [0..1], and shipkit HLS [hue, lightness, saturation] (Python colorsys.hls_to_rgb convention) for direct use in shipkit/paint.py and shipkit/roles/*.json.",
+  "shared_materials": {
+    "tile_meters": 4.0,
+    "windows_emission_strength": 4.0,
+    "lamp_emission_strength": 8.0,
+    "exhaust_emission_strength": 3.5,
+    "nav_lights": {
+      "port_red":       { "hex": "#FF140D", "srgb": [1.0, 0.0784, 0.051], "hls": [0.0048, 0.5255, 1.0] },
+      "starboard_green":{ "hex": "#14FF38", "srgb": [0.0784, 1.0, 0.2196], "hls": [0.3589, 0.5392, 1.0] },
+      "stern_white":    { "hex": "#FFF7E6", "srgb": [1.0, 0.9686, 0.902], "hls": [0.1133, 0.951, 1.0] },
+      "beacon_amber":   { "hex": "#FF8C1A", "srgb": [1.0, 0.549, 0.102], "hls": [0.083, 0.551, 1.0] }
+    }
+  },
+  "factions": {
+    "vanguard": {
+      "type_id": "TYPE_1",
+      "shipkit_look": "regular",
+      "display_name_ko": "이지스 스텔스 네이비",
+      "display_name_en": "Vanguard Tactical Navy",
+      "tone_jitter": 0.025,
+      "patch_share": 0.0,
+      "grime": [1.0, 1.0],
+      "pbr": {
+        "hull":       { "metallic": 0.20, "roughness_range": [0.46, 0.64], "finish": "matte_composite_titanium" },
+        "hull_dark":  { "metallic": 0.35, "roughness_range": [0.42, 0.58], "finish": "gunmetal_mechanical" },
+        "canopy":     { "metallic": 0.15, "roughness": 0.08, "tint_srgb": [0.03, 0.06, 0.09] },
+        "accent":     { "metallic": 0.12, "roughness": 0.50, "pattern": "thin_tactical_stripe" }
+      },
+      "colors": {
+        "hull_primary":   { "name": "Slate Titanium",     "hex": "#465362", "srgb": [0.2745, 0.3255, 0.3843], "hls": [0.5893, 0.3294, 0.1667] },
+        "hull_upper":     { "name": "Tactical Off-White", "hex": "#D2D8DF", "srgb": [0.8235, 0.8471, 0.8745], "hls": [0.5897, 0.849, 0.1688] },
+        "hull_belly":     { "name": "Deep Charcoal",      "hex": "#222933", "srgb": [0.1333, 0.1608, 0.2],    "hls": [0.598, 0.1667, 0.2] },
+        "gunmetal":       { "name": "Navy Gunmetal",      "hex": "#313944", "srgb": [0.1922, 0.2235, 0.2667], "hls": [0.5965, 0.2294, 0.1624] },
+        "accent_crimson": { "name": "Crimson Stripe",     "hex": "#C9383C", "srgb": [0.7882, 0.2196, 0.2353], "hls": [0.9954, 0.5039, 0.5731] },
+        "accent_cobalt":  { "name": "Cobalt Stripe",      "hex": "#2D7DD2", "srgb": [0.1765, 0.4902, 0.8235], "hls": [0.5859, 0.5, 0.6471] },
+        "emissive_main":  { "name": "Ice Cyan Plasma",    "hex": "#38E8FF", "srgb": [0.2196, 0.9098, 1.0],    "hls": [0.5193, 0.6098, 1.0], "glow_hls": [0.5193, 0.61] },
+        "window_light":   { "name": "Warm Cabin White",   "hex": "#FFF1D6", "srgb": [1.0, 0.9451, 0.8392],    "hls": [0.1098, 0.9196, 1.0] }
+      },
+      "markings": {
+        "style": "clean",
+        "ink_light_hls": [0.58, 0.88, 0.05],
+        "ink_dark_hls": [0.60, 0.12, 0.10],
+        "prefix_examples": ["BB-01", "CR-14", "DD-42", "07"],
+        "emblem_family": "navy_geometric_star_chevron",
+        "hazard_rate": 0.05
+      }
+    },
+    "corsair": {
+      "type_id": "TYPE_2",
+      "shipkit_look": "outlaw",
+      "display_name_ko": "아이언 오비탈 커세어",
+      "display_name_en": "Iron Orbital Corsair (Hybrid)",
+      "tone_jitter": 0.065,
+      "patch_share": 0.12,
+      "grime": [0.92, 0.85],
+      "forbidden_colors": ["olive_drab_army_green", "pastel_pink", "bright_construction_yellow_full_panel"],
+      "pbr": {
+        "hull":       { "metallic": 0.32, "roughness_range": [0.48, 0.72], "finish": "forged_aerospace_graphite" },
+        "hull_dark":  { "metallic": 0.48, "roughness_range": [0.38, 0.62], "finish": "dark_steel_truss" },
+        "cryo_tank":  { "metallic": 0.72, "roughness": 0.28, "finish": "brushed_cryo_titanium" },
+        "radiator":   { "metallic": 0.78, "roughness": 0.30, "finish": "anodized_copper_gold_thermal_foil" },
+        "canopy":     { "metallic": 0.22, "roughness": 0.10, "tint_srgb": [0.05, 0.04, 0.03] },
+        "accent":     { "metallic": 0.10, "roughness": 0.62, "pattern": "diagonal_slash_and_tallies" }
+      },
+      "colors": {
+        "hull_primary":    { "name": "Aerospace Graphite",  "hex": "#373D47", "srgb": [0.2157, 0.2392, 0.2784], "hls": [0.6042, 0.2471, 0.127] },
+        "hull_belly":      { "name": "Dark Forge Iron",     "hex": "#23272E", "srgb": [0.1373, 0.1529, 0.1804], "hls": [0.6061, 0.1588, 0.1358] },
+        "hull_secondary":  { "name": "Brushed Titanium",    "hex": "#8A94A0", "srgb": [0.5412, 0.5804, 0.6275], "hls": [0.5909, 0.5843, 0.1038] },
+        "cryo_sphere":     { "name": "Cryo Tank Silver",    "hex": "#B4BCC6", "srgb": [0.7059, 0.7373, 0.7765], "hls": [0.5926, 0.7412, 0.1364] },
+        "thermal_copper":  { "name": "Copper Radiator",     "hex": "#B97C40", "srgb": [0.7255, 0.4863, 0.251],  "hls": [0.0826, 0.4882, 0.4859] },
+        "accent_orange":   { "name": "Burnt Orange Slash",  "hex": "#E46024", "srgb": [0.8941, 0.3765, 0.1412], "hls": [0.0521, 0.5176, 0.7805] },
+        "accent_rust":     { "name": "Scorched Rust",       "hex": "#A63A24", "srgb": [0.651, 0.2275, 0.1412],  "hls": [0.0282, 0.3961, 0.6436] },
+        "emissive_main":   { "name": "Molten Amber Flame",  "hex": "#FF8C1A", "srgb": [1.0, 0.549, 0.102],      "hls": [0.083, 0.551, 1.0], "glow_hls": [0.083, 0.55] },
+        "emissive_core":   { "name": "Reactor Core Gold",   "hex": "#FFB84D", "srgb": [1.0, 0.7216, 0.302],     "hls": [0.1002, 0.651, 1.0] }
+      },
+      "markings": {
+        "style": "worn",
+        "ink_hls": [[0.10, 0.86, 0.06], [0.052, 0.52, 0.78], [0.12, 0.68, 0.65]],
+        "prefix_examples": ["OL-44", "RK-19", "44"],
+        "emblem_family": "outlaw_claw_skull_tally",
+        "kill_tally_rate": 0.45,
+        "hazard_rate": 0.15
+      }
+    },
+    "sovereign": {
+      "type_id": "TYPE_3",
+      "shipkit_look": "sovereign",
+      "display_name_ko": "소버린 에테르",
+      "display_name_en": "Sovereign Aether Ace Fleet",
+      "tone_jitter": 0.015,
+      "patch_share": 0.0,
+      "grime": [1.0, 1.0],
+      "pbr": {
+        "hull":       { "metallic": 0.08, "roughness_range": [0.22, 0.34], "finish": "satin_ceramic_pearl_white" },
+        "hull_dark":  { "metallic": 0.30, "roughness_range": [0.32, 0.46], "finish": "matte_carbon_obsidian" },
+        "trim_gold":  { "metallic": 0.85, "roughness": 0.24, "finish": "champagne_gold_titanium" },
+        "canopy":     { "metallic": 0.25, "roughness": 0.05, "tint_srgb": [0.06, 0.05, 0.03] },
+        "accent":     { "metallic": 0.85, "roughness": 0.24, "pattern": "precision_gold_bevel_trim" }
+      },
+      "colors": {
+        "hull_primary":    { "name": "Ceramic Pearl White", "hex": "#EDF1F6", "srgb": [0.9294, 0.9451, 0.9647], "hls": [0.5926, 0.9471, 0.3333] },
+        "hull_secondary":  { "name": "Satin Alloy Silver",  "hex": "#CFD6E0", "srgb": [0.8118, 0.8392, 0.8784], "hls": [0.598, 0.8451, 0.2152] },
+        "hull_belly":      { "name": "Carbon Obsidian",     "hex": "#181D26", "srgb": [0.0941, 0.1137, 0.149],  "hls": [0.6071, 0.1216, 0.2258] },
+        "trim_gold":       { "name": "Champagne Gold",      "hex": "#D4AF63", "srgb": [0.8314, 0.6863, 0.3882], "hls": [0.1121, 0.6098, 0.5678] },
+        "trim_bronze":     { "name": "Anodized Bronze",     "hex": "#A8894A", "srgb": [0.6588, 0.5373, 0.2902], "hls": [0.1117, 0.4745, 0.3884] },
+        "emissive_main":   { "name": "Electric Turquoise",  "hex": "#00F0D4", "srgb": [0.0, 0.9412, 0.8314],    "hls": [0.4806, 0.4706, 1.0], "glow_hls": [0.4806, 0.47] },
+        "emissive_sub":    { "name": "Azure Plasma",        "hex": "#38BDF8", "srgb": [0.2196, 0.7412, 0.9725], "hls": [0.5512, 0.5961, 0.932] },
+        "window_light":    { "name": "Cool Precision White","hex": "#E6F7FF", "srgb": [0.902, 0.9686, 1.0],     "hls": [0.5533, 0.951, 1.0] }
+      },
+      "markings": {
+        "style": "clean",
+        "ink_gold_hls": [0.1121, 0.6098, 0.5678],
+        "ink_dark_hls": [0.6071, 0.1216, 0.2258],
+        "decal_roughness": 0.85,
+        "prefix_examples": ["SX-01", "AE-04", "01"],
+        "emblem_family": "minimalist_geometric_wing_ring",
+        "hazard_rate": 0.0
+      }
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+ "type": "Islands",
+ "colors": [
+  "#a46be0",
+  "#6b398f",
+  "#31143f",
+  "#f2d27a",
+  "#b8a554",
+  "#7e7633",
+  "#444318",
+  "#ffffff",
+  "#e6dcf5",
+  "#958a9d",
+  "#423c45"
+ ],
+ "extra": {
+  "Land": {
+   "land_cutoff": 0.52
+  },
+  "Cloud": {
+   "cloud_cover": 0.5
+  }
+ },
+ "seed": 487,
+ "pixels": 100,
+ "light": [
+  0.35,
+  0.35
+ ],
+ "dither": true,
+ "export": {
+  "frames": 16,
+  "columns": 8,
+  "margin": 0
+ }
+}

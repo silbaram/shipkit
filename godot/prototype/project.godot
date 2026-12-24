@@ -1,0 +1,29 @@
+; shipkit fleet battle prototype: `python shipkit.py proto` copies this folder, the add-on, the light and turret
+; examples, the space backdrop and a game pack of ships into one folder (default proto/). Open that folder's
+; project.godot in Godot 4.6+ and run it.
+
+config_version=5
+
+[application]
+
+config/name="shipkit prototype"
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.6")
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/shipkit/plugin.cfg")
+
+[rendering]
+
+renderer/rendering_method="forward_plus"
+renderer/rendering_method.mobile="mobile"
+textures/vram_compression/import_etc2_astc=true

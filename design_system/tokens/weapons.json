@@ -1,0 +1,133 @@
+{
+  "$schema": "shipkit-design-system/weapons/v1",
+  "version": "1.1.0",
+  "notes": "Maps each faction's weapon identity to shipkit socket types (socket_<weapon>_N) and Godot prototype combat/FX parameters (godot/prototype/ship.gd & fx.gd). Keeps fx.gd at 2 MultiMesh draw calls (Streaks + Glows).",
+  "factions": {
+    "vanguard": {
+      "doctrine_ko": "전자기 실탄 · 스마트 유도 미사일 (초장거리 정밀 저격)",
+      "doctrine_en": "Electromagnetic Rail & Guided VLS Salvo",
+      "shot_color_hex": "#38E8FF",
+      "shot_color_srgb": [0.22, 0.91, 1.0],
+      "turret_housing_style": "low_angular_stealth_faceted_with_recoil_shroud",
+      "weapons": {
+        "spinal_railgun": {
+          "socket_weapon": "railgun",
+          "mount": "fixed",
+          "roles": ["battleship", "cruiser"],
+          "model_traits": "twin_parallel_rails_inside_split_bow_with_cyan_glow_coils",
+          "stats": { "dmg": 95.0, "reload": 4.8, "speed": 1800.0, "range": 1050.0, "spread": 0.002, "cone": 8.0 },
+          "vfx": { "mode": "bolt", "len_m": 38.0, "width_m": 0.36, "muzzle_ring": true }
+        },
+        "rail_turret": {
+          "socket_weapon": "rail_cannon",
+          "mount": "turret",
+          "roles": ["corvette", "frigate", "destroyer", "cruiser", "battleship", "carrier"],
+          "model_traits": "sloped_stealth_head_with_2_or_3_long_rail_barrels_and_cyan_trim",
+          "stats": { "dmg": 18.0, "reload": 1.8, "speed": 900.0, "range": 780.0, "spread": 0.007, "traverse_deg_s": 65.0 },
+          "vfx": { "mode": "bolt", "len_m": 16.0, "width_m": 0.28 }
+        },
+        "vls_missile": {
+          "socket_weapon": "missile",
+          "deck_launcher": "vls",
+          "deck_lift_field": "launch_lift_m",
+          "mount": "fixed",
+          "roles": ["fighter", "corvette", "frigate", "destroyer", "cruiser", "battleship"],
+          "model_traits": "recessed_vls_cell_hatch_or_underpod_micro_missile_pack",
+          "stats": { "dmg": 55.0, "reload": 5.5, "speed": 195.0, "range": 1050.0, "turn_rad_s": 2.4, "cone": 75.0 },
+          "vfx": { "mode": "missile", "trail_color": "#BAE6FD", "salvo_count": 3 }
+        },
+        "auto_gauss": {
+          "socket_weapon": "cannon",
+          "mount": "fixed",
+          "roles": ["fighter", "corvette"],
+          "model_traits": "sleek_twin_rail_barrels_mounted_on_canted_outrigger_pods",
+          "stats": { "dmg": 9.0, "reload": 0.55, "speed": 750.0, "range": 560.0, "spread": 0.009, "cone": 20.0 },
+          "vfx": { "mode": "bolt", "len_m": 9.0, "width_m": 0.22 }
+        }
+      }
+    },
+    "corsair": {
+      "doctrine_ko": "중화기 실탄·로터리 기관포 · 다연장 로켓 · 대함 중어뢰 (근·중거리 압도적 탄막)",
+      "doctrine_en": "Heavy Ballistic Rotary Dakka, Unguided Rocket Barrage & Heavy Torpedo",
+      "shot_color_hex": "#FF8C1A",
+      "shot_color_srgb": [1.0, 0.55, 0.10],
+      "turret_housing_style": "heavy_bolted_armored_gun_mantlet_with_exposed_ammo_feed_and_muzzle_brakes",
+      "weapons": {
+        "heavy_ballistic_turret": {
+          "socket_weapon": "cannon",
+          "mount": "turret",
+          "roles": ["frigate", "destroyer", "cruiser", "battleship", "carrier"],
+          "model_traits": "heavy_twin_large_caliber_barrels_with_slotted_muzzle_brakes_on_starboard_boom_and_belly",
+          "stats": { "dmg": 26.0, "reload": 2.1, "speed": 460.0, "range": 660.0, "spread": 0.014, "traverse_deg_s": 58.0 },
+          "vfx": { "mode": "bolt", "len_m": 9.0, "width_m": 0.45, "impact_blast_scale": 1.4 }
+        },
+        "rotary_autocannon": {
+          "socket_weapon": "rotary",
+          "mount": "turret_or_fixed",
+          "roles": ["fighter", "corvette", "frigate", "destroyer", "cruiser", "battleship"],
+          "model_traits": "6_barrel_dark_titanium_gatling_cluster_with_perforated_heat_shroud",
+          "stats": { "dmg": 4.2, "reload": 0.14, "speed": 520.0, "range": 480.0, "spread": 0.028, "cone": 22.0 },
+          "vfx": { "mode": "bolt", "len_m": 5.5, "width_m": 0.26, "tracer_color": "#FFB84D" }
+        },
+        "rocket_salvo_pod": {
+          "socket_weapon": "rocket",
+          "mount": "fixed",
+          "roles": ["fighter", "corvette", "destroyer", "cruiser", "battleship"],
+          "model_traits": "stacked_angular_open_front_rocket_tubes_mounted_on_ordnance_boom",
+          "stats": { "dmg": 22.0, "reload": 4.2, "speed": 310.0, "range": 620.0, "spread": 0.045, "salvo_count": 6, "cone": 32.0 },
+          "vfx": { "mode": "bolt", "len_m": 6.5, "width_m": 0.42, "impact_blast_scale": 1.6 }
+        },
+        "heavy_torpedo": {
+          "socket_weapon": "missile",
+          "launcher": "torpedo",
+          "mount": "fixed",
+          "roles": ["destroyer", "cruiser", "battleship"],
+          "model_traits": "exposed_heavy_external_launch_tubes_with_clamp_bands_and_warhead_noses",
+          "stats": { "dmg": 120.0, "reload": 8.5, "speed": 135.0, "range": 920.0, "turn_rad_s": 1.1, "cone": 45.0 },
+          "vfx": { "mode": "missile", "trail_color": "#FB923C", "glow_size_m": 2.4, "impact_blast_scale": 2.2 }
+        }
+      }
+    },
+    "sovereign": {
+      "doctrine_ko": "정밀 광학 프리즘 빔 · 고속 추적 펄스 레이저 · 자율 광학 비트 (즉발 절단·지속 화력)",
+      "doctrine_en": "Continuous Prism Beam, High-Track Pulse Laser & Autonomous Drone Bits",
+      "shot_color_hex": "#00F0D4",
+      "shot_color_srgb": [0.0, 0.94, 0.83],
+      "turret_housing_style": "sculpted_ceramic_white_dome_with_champagne_gold_collar_and_slit_emitter",
+      "weapons": {
+        "prism_lance_beam": {
+          "socket_weapon": "prism_beam",
+          "mount": "fixed",
+          "roles": ["battleship", "cruiser"],
+          "model_traits": "recessed_centerline_energy_channel_between_split_ceramic_bow_cowls",
+          "stats": { "dmg": 65.0, "reload": 3.6, "speed": 0.0, "range": 780.0, "spread": 0.002, "cone": 12.0 },
+          "vfx": { "mode": "beam", "duration_s": 0.55, "width_m": 0.65, "core_white": true }
+        },
+        "pulse_laser_turret": {
+          "socket_weapon": "laser",
+          "mount": "turret",
+          "roles": ["corvette", "frigate", "destroyer", "cruiser", "battleship", "carrier"],
+          "model_traits": "sleek_gold_collared_twin_focus_emitters_with_turquoise_focus_rings",
+          "stats": { "dmg": 5.5, "reload": 0.38, "speed": 0.0, "range": 540.0, "spread": 0.004, "traverse_deg_s": 105.0 },
+          "vfx": { "mode": "beam", "duration_s": 0.14, "width_m": 0.22 }
+        },
+        "rapid_pulse_pod": {
+          "socket_weapon": "laser",
+          "mount": "fixed",
+          "roles": ["fighter", "corvette"],
+          "model_traits": "forward_swept_cantilevered_ceramic_pods_with_recessed_turquoise_energy_slits",
+          "stats": { "dmg": 4.5, "reload": 0.26, "speed": 0.0, "range": 500.0, "spread": 0.005, "cone": 22.0 },
+          "vfx": { "mode": "beam", "duration_s": 0.10, "width_m": 0.18 }
+        },
+        "autonomous_bits": {
+          "socket_weapon": "drone_bay",
+          "mount": "fixed",
+          "roles": ["carrier", "battleship"],
+          "model_traits": "flush_ceramic_launch_slits_deploying_orbiting_beam_drones",
+          "stats": { "dmg": 4.0, "reload": 0.9, "speed": 0.0, "range": 620.0, "drone_count": 4 },
+          "vfx": { "mode": "beam", "duration_s": 0.12, "width_m": 0.14, "note": "Optional Phase 2 gameplay feature" }
+        }
+      }
+    }
+  }
+}

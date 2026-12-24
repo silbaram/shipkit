@@ -1,0 +1,1 @@
+{"proportions": [0.7, 1.4, 0.75], "spine": {"front": [{"len": 1.15, "scale": [0.68, 0.9]}, {"len": 0.7, "scale": [0.65, 0.85]}], "rear": [{"len": 1.0, "scale": [0.68, 0.95]}, {"len": 0.65}, {"len": 0.2, "scale": [0.9, 0.9]}]}, "anchors": {"second": "F1", "drive": "R1", "flank": ["base"]}}

@@ -1,0 +1,1 @@
+{"kind": "bay", "cage": true, "depth": 0.5, "spheres": 1, "radiators": 0, "core": true, "roof": 5, "pod": {"length": 1.0, "radius": 0.19, "out": 0.0, "shift_x": 0.08, "fins": 0, "pipes": 3, "drop": 0, "cowl": 1.15}, "bays": 2, "rise": 0.14, "armour": true, "core_r": 0.62, "core_h": 0.78, "lamp": true, "roof_len": 0.4, "ledge": 0.18}

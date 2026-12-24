@@ -1,0 +1,1 @@
+{"proportions": [0.7, 0.75, 0.6], "spine": {"front": [{"len": 0.15, "scale": [1.6, 1.4]}, {"len": 1.1}, {"len": 0.5, "scale": [0.8, 0.85]}], "rear": [{"len": 0.15, "scale": [1.7, 1.45]}, {"len": 1.0}, {"len": 0.2, "scale": [0.9, 0.9]}]}, "anchors": {"fore": "F1", "belly": "F1", "second": "F2", "aft": "R1", "drive": "R1", "flank": ["F1", "R1"], "boom": "F1", "bay": "R1"}}

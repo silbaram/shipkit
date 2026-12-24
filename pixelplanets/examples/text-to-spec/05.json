@@ -1,0 +1,30 @@
+{
+ "type": "Lava World",
+ "colors": [
+  "#3a3a44",
+  "#24242c",
+  "#101014",
+  "#2a2a33",
+  "#101014",
+  "#d4ff8f",
+  "#8cf54d",
+  "#45b03c"
+ ],
+ "extra": {
+  "LavaRivers": {
+   "river_cutoff": 0.52
+  }
+ },
+ "seed": 547,
+ "pixels": 100,
+ "light": [
+  0.35,
+  0.35
+ ],
+ "dither": true,
+ "export": {
+  "frames": 1,
+  "columns": 1,
+  "margin": 0
+ }
+}

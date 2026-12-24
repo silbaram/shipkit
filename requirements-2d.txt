@@ -1,0 +1,3 @@
+# Convert existing models and generate normal maps without installing Blender.
+numpy>=2.2,<3
+Pillow>=10

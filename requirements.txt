@@ -1,0 +1,3 @@
+# Full Studio installation, tested with 64-bit CPython 3.13.
+-r requirements-2d.txt
+bpy==5.3.1

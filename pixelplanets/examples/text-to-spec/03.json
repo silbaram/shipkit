@@ -1,0 +1,29 @@
+{
+ "type": "Gas giant 2",
+ "colors": [
+  "#bfe6f5",
+  "#758e9d",
+  "#313c45",
+  "#5a7fa8",
+  "#32456c",
+  "#13182f"
+ ],
+ "extra": {
+  "Ring": {
+   "ring_width": 0.22,
+   "ring_perspective": 4.0
+  }
+ },
+ "seed": 286,
+ "pixels": 100,
+ "light": [
+  0.35,
+  0.35
+ ],
+ "dither": true,
+ "export": {
+  "frames": 1,
+  "columns": 1,
+  "margin": 0
+ }
+}

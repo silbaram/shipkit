@@ -1,0 +1,30 @@
+{
+ "type": "Black Hole",
+ "colors": [
+  "#14141f",
+  "#f0faff",
+  "#4aa8ff",
+  "#c8ecff",
+  "#a1bcd1",
+  "#7b8ea3",
+  "#566275",
+  "#333947"
+ ],
+ "extra": {
+  "Disk": {
+   "disk_width": 0.13
+  }
+ },
+ "seed": 475,
+ "pixels": 100,
+ "light": [
+  0.35,
+  0.35
+ ],
+ "dither": true,
+ "export": {
+  "frames": 1,
+  "columns": 1,
+  "margin": 0
+ }
+}

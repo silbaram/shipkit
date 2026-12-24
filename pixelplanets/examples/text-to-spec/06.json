@@ -1,0 +1,30 @@
+{
+ "type": "Galaxy",
+ "colors": [
+  "#d8fff4",
+  "#bce0d8",
+  "#a1c2bd",
+  "#86a3a0",
+  "#6c8584",
+  "#526666",
+  "#394647"
+ ],
+ "extra": {
+  "Galaxy": {
+   "tilt": 5.5,
+   "swirl": -12.0
+  }
+ },
+ "seed": 27,
+ "pixels": 100,
+ "light": [
+  0.35,
+  0.35
+ ],
+ "dither": true,
+ "export": {
+  "frames": 1,
+  "columns": 1,
+  "margin": 0
+ }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "Terran Wet",
+  "seed": 4271,
+  "pixels": 100,
+  "light": [0.39, 0.39],
+  "rotation": 0.0,
+  "dither": true,
+  "colors": ["#63ab3f", "#3b7d4f", "#2f5753", "#283540", "#4fa4b8", "#404973", "#f5ffe8", "#dfe0e8", "#686f99", "#404973"],
+  "layers": {"Cloud": true},
+  "extra": {"Cloud": {"cloud_cover": 0.47}, "Land": {"river_cutoff": 0.37}},
+  "export": {"frames": 60, "columns": 10, "margin": 0}
+}

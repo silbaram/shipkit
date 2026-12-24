@@ -1,0 +1,1 @@
+{"type": "Terran Wet", "seed": 21, "pixels": 128, "normal_map": true, "extra": {"Land": {"river_cutoff": 0.42}, "Cloud": {"cloud_cover": 0.42}}, "export": {"frames": 1, "columns": 1, "margin": 0}}

@@ -1,0 +1,475 @@
+{
+ "name": "miner",
+ "shape_ranges": {
+  "front": [0.88, 1.16],
+  "rear": [0.88, 1.16],
+  "drill": [0.76, 1.35],
+  "wall": [0.7, 1.32],
+  "cover": [0.73, 0.98],
+  "span": [0.72, 1.7],
+  "sweep": [-0.34, 0.42],
+  "boom_gap": [0.65, 1.6],
+  "boom_shift": [-0.32, 0.35]
+ },
+ "size": [
+  20,
+  32
+ ],
+ "tris": [
+  4000,
+  7000
+ ],
+ "hull": [
+  "hull_miner",
+  "hull_dredge",
+  "hull_rig"
+ ],
+ "nose": [
+  "nose_mount",
+  "nose_snub",
+  "nose_blunt"
+ ],
+ "engines": [
+  2,
+  4
+ ],
+ "anchors": {
+  "hold": [
+   "F0",
+   "base",
+   "R0"
+  ],
+  "crew": "R2",
+  "drive": "R2",
+  "guard": "F2",
+  "head": "F2",
+  "bay": "R0"
+ },
+ "slots": [
+  {
+   "at": "tip",
+   "pick": [
+    "drill_head",
+    "drill_head",
+    "drill_long"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "outlaw"
+   ]
+  },
+  {
+   "at": "hold",
+   "pick": [
+    "ore_hopper_deep"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "outlaw"
+   ]
+  },
+  {
+   "at": "crew",
+   "pick": [
+    "bridge_cab"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "outlaw"
+   ]
+  },
+  {
+   "at": "drive",
+   "pick": [
+    "nacelle_heavy"
+   ],
+   "chance": 0.35,
+   "set": {
+    "radius": 0.22
+   },
+   "looks": [
+    "outlaw"
+   ]
+  },
+  {
+   "at": "drive",
+   "pick": [
+    "belt_heavy",
+    "belt_plate"
+   ],
+   "chance": 0.4,
+   "looks": [
+    "outlaw"
+   ]
+  },
+  {
+   "at": "guard",
+   "pick": [
+    "turret_rotary",
+    "turret_dual"
+   ],
+   "chance": 0.35,
+   "set": {
+    "count": 1
+   },
+   "looks": [
+    "outlaw"
+   ]
+  },
+  {
+   "at": "head",
+   "pick": [
+    "boom_drill"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "outlaw"
+   ]
+  },
+  {
+   "at": "bay",
+   "pick": [
+    "bay_reactor"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "outlaw"
+   ]
+  },
+  {
+   "at": "tip",
+   "pick": [
+    "drill_head",
+    "drill_head",
+    "drill_long"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "regular",
+    "sovereign"
+   ]
+  },
+  {
+   "at": "hold",
+   "pick": [
+    "ore_hopper_sealed"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "regular"
+   ]
+  },
+  {
+   "at": "hold",
+   "pick": [
+    "ore_store_sealed"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "sovereign"
+   ]
+  },
+  {
+   "at": "crew",
+   "pick": [
+    "bridge_cab"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "regular"
+   ]
+  },
+  {
+   "at": "crew",
+   "pick": [
+    "bridge_cab_trim"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "sovereign"
+   ]
+  },
+  {
+   "at": "drive",
+   "pick": [
+    "nacelle_louver"
+   ],
+   "chance": 0.35,
+   "set": {
+    "radius": 0.22
+   },
+   "looks": [
+    "regular"
+   ]
+  },
+  {
+   "at": "drive",
+   "pick": [
+    "nacelle_halo"
+   ],
+   "chance": 0.5,
+   "set": {
+    "radius": 0.22
+   },
+   "looks": [
+    "sovereign"
+   ]
+  },
+  {
+   "at": "drive",
+   "pick": [
+    "belt_heavy",
+    "belt_plate"
+   ],
+   "chance": 0.4,
+   "looks": [
+    "regular"
+   ]
+  },
+  {
+   "at": "guard",
+   "pick": [
+    "turret_rail_dual"
+   ],
+   "chance": 0.35,
+   "set": {
+    "count": 1
+   },
+   "looks": [
+    "regular"
+   ]
+  },
+  {
+   "at": "guard",
+   "pick": [
+    "laser_turret"
+   ],
+   "chance": 0.3,
+   "set": {
+    "count": 1
+   },
+   "looks": [
+    "sovereign"
+   ]
+  },
+  {
+   "at": "head",
+   "pick": [
+    "mining_arm"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "regular",
+    "sovereign"
+   ]
+  },
+  {
+   "at": "cutter",
+   "pick": [
+    "cutter_head"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "regular"
+   ]
+  },
+  {
+   "at": "cutter",
+   "pick": [
+    "cutter_beam"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "sovereign"
+   ]
+  }
+ ],
+ "pod_rate": 0.02,
+ "style": {
+  "top": [
+   [
+    "plates",
+    0.45
+   ],
+   [
+    "none",
+    0.35
+   ],
+   [
+    "cylinder",
+    0.2
+   ]
+  ],
+  "side": [
+   [
+    "plates",
+    0.45
+   ],
+   [
+    "lights",
+    0.3
+   ],
+   [
+    "grid",
+    0.1
+   ],
+   [
+    "none",
+    0.15
+   ]
+  ],
+  "bottom": [
+   [
+    "plates",
+    0.4
+   ],
+   [
+    "disc",
+    0.15
+   ],
+   [
+    "none",
+    0.45
+   ]
+  ],
+  "front": [
+   [
+    "lights",
+    0.5
+   ],
+   [
+    "plates",
+    0.3
+   ],
+   [
+    "none",
+    0.2
+   ]
+  ]
+ },
+ "beacon": "amber",
+ "must": {
+  "has": [
+   "drill_",
+   "ore_"
+  ],
+  "not": [
+   "arm_",
+   "command_"
+  ]
+ },
+ "marks": {
+  "prefix": [
+   "MN",
+   "OR"
+  ],
+  "digits": 4,
+  "emblems": [
+   4,
+   5,
+   6
+  ],
+  "labels": 0.12,
+  "hazard": 0.4
+ },
+ "balance": {
+  "nac": {
+   "cross": 0.8
+  }
+ },
+ "accent_zones": [
+  "nose",
+  "tips",
+  "fins",
+  "bridge"
+ ],
+ "looks": {
+  "regular": {
+   "family": {
+    "id": "quarry",
+    "hull": "hull_miner",
+    "engines": 3,
+    "proportion_ranges": [[0.92, 1.1], [0.92, 1.08], [0.94, 1.08]],
+    "slots": [
+     {"at": "crew", "pick": ["bridge_cab"]},
+     {"at": "drive", "pick": ["nacelle_louver"], "set": {"radius": 0.21}},
+     {"at": "head", "pick": ["mining_arm"]},
+     {"at": "cutter", "pick": ["cutter_head"]}
+    ],
+    "variants": {
+     "bore": [
+      {"at": "tip", "pick": ["drill_long"], "set": {"length": 2, "tiers": 4}},
+      {"at": "hold", "pick": ["ore_hopper_sealed"], "set": {"wall": 0.4}}
+     ],
+     "survey": [
+      {"at": "tip", "pick": ["drill_head"], "set": {"length": 0.81, "tiers": 2, "teeth": 6}},
+      {"at": "hold", "pick": ["ore_hopper_sealed"], "set": {"wall": 0.22}},
+      {"at": "guard", "pick": ["sensor_array"], "set": {"array": "regular", "span": 1.15, "height": 0.54, "panels": 4}}
+     ]
+    }
+   },
+   "hull": [
+    "hull_miner",
+    "hull_rig"
+   ]
+  },
+  "outlaw": {
+   "family": {
+    "id": "excavator",
+    "hull": "hull_dredge",
+    "engines": 3,
+    "proportion_ranges": [[0.92, 1.1], [0.92, 1.08], [0.94, 1.08]],
+    "slots": [
+     {"at": "crew", "pick": ["bridge_cab"]},
+     {"at": "drive", "pick": ["nacelle"], "set": {"radius": 0.21}},
+     {"at": "head", "pick": ["boom_drill"]},
+     {"at": "bay", "pick": ["bay_reactor"]}
+    ],
+    "variants": {
+     "bore": [
+      {"at": "tip", "pick": ["drill_long"], "set": {"length": 2, "tiers": 4}},
+      {"at": ["F0", "base"], "pick": ["ore_hopper_deep"], "set": {"wall": 0.4, "rubble": 2}}
+     ],
+     "survey": [
+      {"at": "tip", "pick": ["drill_head"], "set": {"length": 0.81, "tiers": 2, "teeth": 6}},
+      {"at": ["F0", "base"], "pick": ["ore_hopper_deep"], "set": {"wall": 0.22, "rubble": 2}},
+      {"at": "guard", "pick": ["sensor_array"], "set": {"array": "outlaw", "span": 1.15, "height": 0.54, "panels": 4}}
+     ]
+    }
+   },
+   "hull": [
+    "hull_dredge",
+    "hull_miner"
+   ]
+  },
+  "sovereign": {
+   "family": {
+    "id": "prospector",
+    "hull": "hull_rig",
+    "engines": 3,
+    "proportion_ranges": [[0.92, 1.1], [0.92, 1.08], [0.94, 1.08]],
+    "slots": [
+     {"at": "crew", "pick": ["bridge_cab_trim"]},
+     {"at": "drive", "pick": ["nacelle_halo"], "set": {"radius": 0.21}},
+     {"at": "head", "pick": ["mining_arm"]},
+     {"at": "cutter", "pick": ["cutter_beam"]}
+    ],
+    "variants": {
+     "bore": [
+      {"at": "tip", "pick": ["drill_long"], "set": {"length": 2, "tiers": 4}},
+      {"at": "hold", "pick": ["ore_store_sealed"], "set": {"wall": 0.4}}
+     ],
+     "survey": [
+      {"at": "tip", "pick": ["drill_head"], "set": {"length": 0.81, "tiers": 2, "teeth": 6}},
+      {"at": "hold", "pick": ["ore_store_sealed"], "set": {"wall": 0.22}},
+      {"at": "guard", "pick": ["sensor_array"], "set": {"array": "sovereign", "span": 1.15, "height": 0.54, "panels": 4}}
+     ]
+    }
+   },
+   "hull": [
+    "hull_miner",
+    "hull_rig"
+   ]
+  }
+ }
+}

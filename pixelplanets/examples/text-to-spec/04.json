@@ -1,0 +1,24 @@
+{
+ "type": "Star",
+ "colors": [
+  "#ffb37a",
+  "#ff7a4a",
+  "#c2592a",
+  "#853b14",
+  "#471f06",
+  "#ff9a5a",
+  "#ffd0a0"
+ ],
+ "seed": 684,
+ "pixels": 100,
+ "light": [
+  0.35,
+  0.35
+ ],
+ "dither": true,
+ "export": {
+  "frames": 1,
+  "columns": 1,
+  "margin": 0
+ }
+}

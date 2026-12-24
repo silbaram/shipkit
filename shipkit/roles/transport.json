@@ -1,0 +1,345 @@
+{
+ "name": "transport",
+ "proportion_ranges": [[0.83, 1.18], [0.81, 1.21], [0.82, 1.22]],
+ "size": [
+  18,
+  28
+ ],
+ "tris": [
+  2800,
+  5200
+ ],
+ "hull": [
+  "hull_freighter",
+  "hull_hauler",
+  "hull_barge",
+  "hull_van",
+  "hull_pusher"
+ ],
+ "nose": [
+  "nose_blunt",
+  "nose_snub",
+  "nose_stepped"
+ ],
+ "engines": [
+  2,
+  4
+ ],
+ "anchors": {
+  "hold": [
+   "F0",
+   "base",
+   "R0"
+  ],
+  "crew": "F2",
+  "aft": "R2",
+  "bay": "R2"
+ },
+ "slots": [
+  {
+   "at": "crew",
+   "pick": [
+    "bridge_cab"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "outlaw"
+   ]
+  },
+  {
+   "at": "hold",
+   "pick": [
+    "cargo_rack",
+    "cargo_rack",
+    "cargo_rack_tall",
+    "cargo_tanks"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "outlaw"
+   ]
+  },
+  {
+   "at": "hold",
+   "pick": [
+    "cargo_deck"
+   ],
+   "chance": 0.6,
+   "looks": [
+    "outlaw"
+   ]
+  },
+  {
+   "at": "aft",
+   "pick": [
+    "turret_rotary"
+   ],
+   "chance": 0.7,
+   "set": {
+    "count": 1
+   },
+   "looks": [
+    "outlaw"
+   ]
+  },
+  {
+   "at": "crew",
+   "pick": [
+    "bridge_cab"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "regular"
+   ]
+  },
+  {
+   "at": "hold",
+   "pick": [
+    "cargo_rack",
+    "cargo_rack",
+    "cargo_rack_tall"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "regular"
+   ]
+  },
+  {
+   "at": "hold",
+   "pick": [
+    "cargo_deck"
+   ],
+   "chance": 0.6,
+   "looks": [
+    "regular"
+   ]
+  },
+  {
+   "at": "aft",
+   "pick": [
+    "turret_rail_dual"
+   ],
+   "chance": 0.5,
+   "set": {
+    "count": 1
+   },
+   "looks": [
+    "regular"
+   ]
+  },
+  {
+   "at": "crew",
+   "pick": [
+    "bridge_cab_trim"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "sovereign"
+   ]
+  },
+  {
+   "at": "hold",
+   "pick": [
+    "cargo_cowl"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "sovereign"
+   ]
+  },
+  {
+   "at": "aft",
+   "pick": [
+    "laser_turret"
+   ],
+   "chance": 0.5,
+   "set": {
+    "count": 1
+   },
+   "looks": [
+    "sovereign"
+   ]
+  },
+  {
+   "at": "bay",
+   "pick": [
+    "bay_small"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "outlaw"
+   ]
+  }
+ ],
+ "pod_rate": 0.02,
+ "style": {
+  "top": [
+   [
+    "none",
+    0.5
+   ],
+   [
+    "plates",
+    0.3
+   ],
+   [
+    "cylinder",
+    0.2
+   ]
+  ],
+  "side": [
+   [
+    "lights",
+    0.45
+   ],
+   [
+    "plates",
+    0.35
+   ],
+   [
+    "none",
+    0.2
+   ]
+  ],
+  "bottom": [
+   [
+    "plates",
+    0.35
+   ],
+   [
+    "disc",
+    0.15
+   ],
+   [
+    "none",
+    0.5
+   ]
+  ],
+  "front": [
+   [
+    "lights",
+    0.6
+   ],
+   [
+    "plates",
+    0.2
+   ],
+   [
+    "none",
+    0.2
+   ]
+  ]
+ },
+ "beacon": "amber",
+ "must": {
+  "has": [
+   "cargo_"
+  ],
+  "not": [
+   "arm_",
+   "command_"
+  ]
+ },
+ "marks": {
+  "prefix": [
+   "TX",
+   "TR"
+  ],
+  "digits": 4,
+  "emblems": [
+   3,
+   4,
+   5,
+   6
+  ],
+  "labels": 0.12,
+  "hazard": 0.3
+ },
+ "looks": {
+  "regular": {
+   "family": {
+    "id": "shuttle",
+    "hull": "hull_freighter",
+    "engines": 3,
+    "slots": [
+     {"at": "crew", "pick": ["bridge_cab"]}
+    ],
+    "variants": {
+     "haul": [
+      {"at": "hold", "pick": ["cargo_rack_tall"], "set": {"rows": 3}},
+      {"at": "hold", "pick": ["cargo_deck"], "set": {"rows": 2}}
+     ],
+     "fuel": [
+      {"at": ["F0", "R0"], "pick": ["cargo_tanks"], "set": {"rows": 1, "depth": 1, "cover": [0.93, 0.98]}},
+      {"at": "base", "pick": ["cargo_rack"], "set": {"rows": 2}}
+     ]
+    }
+   },
+   "hull": [
+    "hull_freighter",
+    "hull_hauler",
+    "hull_van"
+   ]
+  },
+  "outlaw": {
+   "hold_ranges": {
+    "cargo_tanks": {"cover": [[0.70, 0.98], [0.72, 0.97]], "rack": [0.09, 0.32]},
+    "cargo_rack": {"cover": [[0.75, 0.97], [0.72, 0.95]], "depth": [0.83, 1.28]},
+    "cargo_rack_tall": {"cover": [[0.76, 0.98], [0.81, 0.98]], "depth": [0.87, 1.3]},
+    "cargo_deck": {"cover": [[0.58, 0.96], [0.7, 0.96]], "depth": [0.58, 1.5]}
+   },
+   "family": {
+    "id": "runner",
+    "hull": "hull_tug",
+    "engines": 3,
+    "slots": [
+     {"at": "crew", "pick": ["bridge_cab"]},
+     {"at": "bay", "pick": ["bay_small"]}
+    ],
+    "variants": {
+     "haul": [
+      {"at": "hold", "pick": ["cargo_rack_tall"], "set": {"rows": 3}},
+      {"at": "hold", "pick": ["cargo_deck"], "set": {"rows": 2}}
+     ],
+     "fuel": [
+      {"at": ["F0", "R0"], "pick": ["cargo_tanks"], "set": {"rows": 1, "depth": 1, "cover": [0.93, 0.98]}},
+      {"at": "base", "pick": ["cargo_tanks"], "set": {"rows": 2}}
+     ]
+    }
+   },
+   "hull": [
+    "hull_barge",
+    "hull_pusher",
+    "hull_tug"
+   ]
+  },
+  "sovereign": {
+   "hold_ranges": {
+    "cargo_cowl": {"cover": [[0.62, 0.97], [0.69, 0.99]], "end": [0.03, 0.32], "rack": [0.08, 0.2]}
+   },
+   "family": {
+    "id": "courier",
+    "hull": "hull_transport_arc",
+    "engines": 3,
+    "slots": [
+     {"at": "crew", "pick": ["bridge_cab_trim"]}
+    ],
+    "variants": {
+     "haul": [
+      {"at": "hold", "pick": ["cargo_cowl"]},
+      {"at": "base", "pick": ["cargo_cowl"], "set": {"face": "top", "cover": [0.8, 0.74]}}
+     ],
+     "fuel": [
+      {"at": "base", "pick": ["cargo_cowl"]},
+      {"at": ["F0", "R0"], "pick": ["cargo_tanks"], "set": {"rows": 2}},
+      {"at": "base", "pick": ["cargo_tanks"], "set": {"face": "top", "rows": 2}}
+     ]
+    }
+   },
+   "hull": [
+    "hull_transport_skiff",
+    "hull_transport_arc"
+   ]
+  }
+ }
+}

@@ -1,0 +1,56 @@
+{
+  "surface": "gas",
+  "body_seed": "shipkit-1",
+  "type": "Gas giant 1",
+  "seed": 58,
+  "frames": 1,
+  "columns": 1,
+  "rows": 1,
+  "fps": 10.0,
+  "relative_scale": 1.0,
+  "loops": true,
+  "sizes": [
+    {
+      "pixels": 16,
+      "cell": 16,
+      "image": "gas_16.png",
+      "normal_map": "gas_16_normal.png"
+    },
+    {
+      "pixels": 32,
+      "cell": 32,
+      "image": "gas_32.png",
+      "normal_map": "gas_32_normal.png"
+    },
+    {
+      "pixels": 64,
+      "cell": 64,
+      "image": "gas_64.png",
+      "normal_map": "gas_64_normal.png"
+    },
+    {
+      "pixels": 128,
+      "cell": 128,
+      "image": "gas_128.png",
+      "normal_map": "gas_128_normal.png"
+    },
+    {
+      "pixels": 256,
+      "cell": 256,
+      "image": "gas_256.png",
+      "normal_map": "gas_256_normal.png"
+    },
+    {
+      "pixels": 512,
+      "cell": 512,
+      "image": "gas_512.png",
+      "normal_map": "gas_512_normal.png"
+    }
+  ],
+  "note": "frame i is at column i % columns, row i // columns; a full turn takes frames / fps seconds",
+  "storm": [
+    0.16718881298672356,
+    -0.32288909336211014,
+    0.145
+  ]
+}

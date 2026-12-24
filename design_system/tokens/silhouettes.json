@@ -1,0 +1,168 @@
+{
+  "$schema": "shipkit-design-system/silhouettes/v1",
+  "version": "1.1.0",
+  "coordinates": {
+    "blender_build": { "forward": "+X", "port_left": "+Y", "up": "+Z", "origin": "centre_of_surface" },
+    "godot_imported": { "forward": "-Z", "port_left": "-X", "up": "+Y", "plugin": "godot/addons/shipkit/ship_import.gd" }
+  },
+  "global_bans": [
+    "thin_airplane_triangular_wings",
+    "vertical_airplane_tail_fins",
+    "sea_battleship_pagoda_bridge_towers",
+    "radar_masts_and_thin_antenna_spires",
+    "flat_deck_with_empty_belly_waterline",
+    "ground_tank_treads_and_olive_drab_camo",
+    "random_high_egg_carton_cube_greebles"
+  ],
+  "mandatory_traits": [
+    "360_zero_g_dorsal_and_ventral_massing",
+    "low_flush_embedded_bridge_or_canopy",
+    "layered_chamfered_or_beveled_armor_plates",
+    "glowing_deck_windows_on_non_fighter_roles",
+    "port_red_starboard_green_navigation_lights",
+    "readable_silhouette_at_48px_far_switch"
+  ],
+  "factions": {
+    "vanguard": {
+      "shipkit_look": "regular",
+      "symmetry": "bilateral_symmetric",
+      "chamfer_range": [0.18, 0.28],
+      "bevel_style": "sharp_stealth_facets",
+      "machinery_share": 0.08,
+      "allow_box_grid": false,
+      "signature_hull_motifs": [
+        "split_twin_prong_bow_for_spinal_railgun",
+        "stepped_angular_wedge_armor",
+        "flush_recessed_armored_bridge",
+        "heavy_ventral_keel_with_belly_turrets",
+        "quad_rectangular_radiator_shrouded_ion_pods",
+        "forward_canted_double_strut_weapon_outriggers"
+      ],
+      "preferred_existing_hulls": {
+        "fighter": ["hull_split_interceptor", "hull_split_interceptor_long", "hull_split_interceptor_wide"],
+        "corvette": ["hull_cutter", "hull_stepped"],
+        "frigate": ["hull_broadstern", "hull_stepped", "hull_wide"],
+        "destroyer": ["hull_destroyer", "hull_knife", "hull_forecastle"],
+        "cruiser": ["hull_split_wedge", "hull_split_arrow"],
+        "battleship": ["hull_split_wedge", "hull_split_arrow"],
+        "carrier": ["hull_carrier_wedge", "hull_carrier_stepped", "hull_carrier_bastion"],
+        "transport": ["hull_freighter", "hull_hauler", "hull_van"]
+      },
+      "required_part_prefixes": {
+        "fighter": ["prow_fighter", "arm_canted"],
+        "corvette": ["bridge_flush", "arm_"],
+        "frigate": ["bridge_flush", "nacelle_louver", "vls_cells"],
+        "destroyer": ["bridge_flush", "vls_cells"],
+        "cruiser": ["prow_rail", "bridge_flush", "nacelle_louver"],
+        "battleship": ["prow_rail", "command_flush", "nacelle_louver"],
+        "carrier": ["deck_", "hangar_bays", "command_flush"],
+        "transport": ["cargo_rack"],
+        "miner": ["ore_hopper_sealed", "cutter_head"],
+        "freighter": ["cargo_", "bridge_cab"]
+      }
+    },
+    "corsair": {
+      "shipkit_look": "outlaw",
+      "symmetry": "asymmetric_orbital",
+      "asymmetry_rule": {
+        "starboard_minus_y": "extended_heavy_ordnance_boom_with_ballistic_and_rocket_mounts",
+        "port_plus_y": "exposed_aerospace_truss_bay_with_cryo_spheres_copper_radiators_and_amber_reactor_core",
+        "balance_check": "centre_of_surface_kept_within_12pct_of_hull_width"
+      },
+      "chamfer_range": [0.14, 0.22],
+      "bevel_style": "industrial_structural_frame",
+      "machinery_share": 0.35,
+      "allow_box_grid": false,
+      "signature_hull_motifs": [
+        "asymmetric_starboard_weapon_boom",
+        "port_exposed_truss_bay_with_cryo_spheres",
+        "angled_copper_gold_thermal_radiator_vanes",
+        "caged_glowing_molten_amber_fusion_core",
+        "low_dark_visor_orbital_cockpit_and_bridge",
+        "clustered_annular_ring_fusion_thrusters"
+      ],
+      "preferred_existing_hulls": {
+        "fighter": ["hull_corsair_fighter", "hull_corsair_fighter_long", "hull_corsair_fighter_heavy"],
+        "corvette": ["hull_hammerhead", "hull_gunboat", "hull_brick"],
+        "frigate": ["hull_spine", "hull_hook", "hull_ribbed"],
+        "destroyer": ["hull_rapier", "hull_destroyer"],
+        "cruiser": ["hull_twinblock", "hull_hook", "hull_citadel"],
+        "battleship": ["hull_hammer", "hull_drive", "hull_anvil"],
+        "carrier": ["hull_carrier_twin", "hull_carrier_long", "hull_carrier_rig"],
+        "transport": ["hull_barge", "hull_pusher", "hull_tug"]
+      },
+      "required_part_prefixes": {
+        "fighter": ["canopy_visor", "boom_fighter", "bay_fighter", "sight_red"],
+        "corvette": ["bridge_visor", "boom_rotary"],
+        "frigate": ["boom_turret", "bay_small"],
+        "destroyer": ["torpedo_tubes", "boom_torpedo"],
+        "cruiser": ["boom_ordnance", "bay_truss"],
+        "battleship": ["boom_ordnance", "bay_truss"],
+        "carrier": ["hangar_bays", "bay_truss"],
+        "transport": ["cargo_", "bay_small"],
+        "miner": ["ore_hopper_deep", "boom_drill", "bay_reactor"],
+        "freighter": ["cargo_sphere", "bay_reactor"]
+      }
+    },
+    "sovereign": {
+      "shipkit_look": "sovereign",
+      "symmetry": "bilateral_symmetric",
+      "chamfer_range": [0.24, 0.34],
+      "bevel_style": "sculpted_hypercar_multi_bevel",
+      "machinery_share": 0.04,
+      "allow_box_grid": false,
+      "signature_hull_motifs": [
+        "split_ceramic_cowl_revealing_obsidian_gold_inner_frame",
+        "centerline_glowing_turquoise_prism_energy_channel",
+        "seamless_flush_panoramic_obsidian_gold_visor",
+        "cantilevered_sculpted_halo_ring_engine_nacelles",
+        "forward_swept_armored_plasma_pods_on_fighters",
+        "zero_external_clutter_ultra_clean_panel_lines"
+      ],
+      "preferred_existing_hulls": {
+        "fighter": ["hull_ace_twin_needle", "hull_ace_twin_needle_long", "hull_ace_twin_needle_wide"],
+        "corvette": ["hull_blade", "hull_cutter"],
+        "frigate": ["hull_blade", "hull_knife"],
+        "destroyer": ["hull_knife", "hull_rapier"],
+        "cruiser": ["hull_sovereign_blade", "hull_sovereign_blade_long", "hull_sovereign_blade_broad"],
+        "battleship": ["hull_sovereign_blade", "hull_sovereign_blade_long", "hull_sovereign_blade_broad"],
+        "carrier": ["hull_carrier_arc", "hull_carrier_saber"],
+        "transport": ["hull_transport_skiff", "hull_transport_arc"],
+        "freighter": ["hull_bulk_stream", "hull_bulk4", "hull_bulk_long"]
+      },
+      "required_part_prefixes": {
+        "fighter": ["prow_needle", "arm_cantilever"],
+        "corvette": ["bridge_panoramic", "laser_turret"],
+        "frigate": ["bridge_panoramic", "arm_sponson_", "nacelle_halo"],
+        "destroyer": ["bridge_panoramic", "laser_turret"],
+        "cruiser": ["prow_lance", "bridge_panoramic", "nacelle_halo"],
+        "battleship": ["prow_lance", "command_panoramic", "nacelle_halo"],
+        "carrier": ["deck_", "hangar_split", "command_panoramic"],
+        "transport": ["cargo_cowl", "bridge_cab_trim"],
+        "miner": ["ore_store_sealed", "cutter_beam"],
+        "freighter": ["bridge_cab_trim", "nacelle_halo"]
+      }
+    }
+  },
+  "roles": {
+    "fighter":    { "size_m": [5, 8],   "category": "combat",   "windows": false, "beacon": "red",   "game_lod0_tris_target": [2200, 4200],  "far_m_approx": [75, 120] },
+    "corvette":   { "size_m": [9, 12],  "category": "combat",   "windows": true,  "beacon": "red",   "game_lod0_tris_target": [3000, 5500],  "far_m_approx": [140, 185] },
+    "frigate":    { "size_m": [12, 18], "category": "combat",   "windows": true,  "beacon": "red",   "game_lod0_tris_target": [3200, 6000],  "far_m_approx": [190, 270] },
+    "destroyer":  { "size_m": [16, 22], "category": "combat",   "windows": true,  "beacon": "red",   "game_lod0_tris_target": [3800, 6800],  "far_m_approx": [250, 340] },
+    "cruiser":    { "size_m": [20, 30], "category": "combat",   "windows": true,  "beacon": "red",   "game_lod0_tris_target": [4500, 8000],  "far_m_approx": [310, 460] },
+    "battleship": { "size_m": [60, 80], "category": "capital",  "windows": true,  "beacon": "red",   "game_lod0_tris_target": [6000, 11000], "far_m_approx": [920, 1220] },
+    "carrier":    { "size_m": [28, 40], "category": "capital",  "windows": true,  "beacon": "red",   "game_lod0_tris_target": [4800, 8500],  "far_m_approx": [430, 610] },
+    "transport":  { "size_m": [18, 28], "category": "civilian", "windows": true,  "beacon": "amber", "game_lod0_tris_target": [2800, 5200],  "far_m_approx": [270, 420] },
+    "miner":      { "size_m": [20, 32], "category": "civilian", "windows": true,  "beacon": "amber", "game_lod0_tris_target": [4000, 7000],  "far_m_approx": [310, 490] },
+    "freighter":  { "size_m": [40, 60], "category": "civilian", "windows": true,  "beacon": "amber", "game_lod0_tris_target": [6500, 12000], "far_m_approx": [610, 920] }
+  },
+  "lod_and_export": {
+    "profiles": {
+      "game": { "bevel_segments": 1, "bevel_limit": "VGROUP", "texture_px": 1024, "lods": [0.5, 0.25, 0.12], "far_px": 48 },
+      "hi":   { "bevel_segments": 2, "bevel_limit": "ANGLE",  "texture_px": 2048, "lods": [0.5, 0.25, 0.12], "far_px": 48 }
+    },
+    "smooth_round_angle_deg": 50.0,
+    "smooth_parts": ["#pod", "#tank", "#cryo", "lgt@", "nac_ring@"],
+    "far_mesh_max_materials": 2
+  }
+}

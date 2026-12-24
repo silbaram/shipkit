@@ -1,0 +1,51 @@
+{
+  "surface": "terran",
+  "body_seed": "shipkit-1",
+  "type": "Terran Wet",
+  "seed": 21,
+  "frames": 1,
+  "columns": 1,
+  "rows": 1,
+  "fps": 10.0,
+  "relative_scale": 1.0,
+  "loops": true,
+  "sizes": [
+    {
+      "pixels": 16,
+      "cell": 16,
+      "image": "terran_16.png",
+      "normal_map": "terran_16_normal.png"
+    },
+    {
+      "pixels": 32,
+      "cell": 32,
+      "image": "terran_32.png",
+      "normal_map": "terran_32_normal.png"
+    },
+    {
+      "pixels": 64,
+      "cell": 64,
+      "image": "terran_64.png",
+      "normal_map": "terran_64_normal.png"
+    },
+    {
+      "pixels": 128,
+      "cell": 128,
+      "image": "terran_128.png",
+      "normal_map": "terran_128_normal.png"
+    },
+    {
+      "pixels": 256,
+      "cell": 256,
+      "image": "terran_256.png",
+      "normal_map": "terran_256_normal.png"
+    },
+    {
+      "pixels": 512,
+      "cell": 512,
+      "image": "terran_512.png",
+      "normal_map": "terran_512_normal.png"
+    }
+  ],
+  "note": "frame i is at column i % columns, row i // columns; a full turn takes frames / fps seconds"
+}

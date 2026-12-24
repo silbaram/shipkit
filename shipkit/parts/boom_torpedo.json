@@ -1,0 +1,1 @@
+{"kind": "boom", "length": 2.2, "width": 0.38, "height": 0.3, "out": 0.35, "shift_x": 0.1, "top": {"weapon": "missile", "launcher": "torpedo", "count": 1, "tubes": [2, 1], "size": 1.4}, "bottom": {"weapon": "rotary", "count": 1, "size": 1.0}}

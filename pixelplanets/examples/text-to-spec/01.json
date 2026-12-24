@@ -1,0 +1,22 @@
+{
+ "type": "Terran Dry",
+ "colors": [
+  "#e0794a",
+  "#b86333",
+  "#8f4d21",
+  "#673813",
+  "#3f2308"
+ ],
+ "seed": 959,
+ "pixels": 100,
+ "light": [
+  0.35,
+  0.35
+ ],
+ "dither": true,
+ "export": {
+  "frames": 1,
+  "columns": 1,
+  "margin": 0
+ }
+}

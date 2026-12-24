@@ -1,0 +1,258 @@
+[
+ {
+  "text": "붉은 사막에 하얀 극지방 만년설이 있는 화성 같은 행성",
+  "spec": {
+   "type": "Terran Dry",
+   "colors": [
+    "#e0794a",
+    "#b86333",
+    "#8f4d21",
+    "#673813",
+    "#3f2308"
+   ],
+   "seed": 959,
+   "pixels": 100,
+   "light": [
+    0.35,
+    0.35
+   ],
+   "dither": true,
+   "export": {
+    "frames": 1,
+    "columns": 1,
+    "margin": 0
+   }
+  },
+  "missing": "극지방 만년설(Terran Dry에는 얼음 층이 없음)"
+ },
+ {
+  "text": "보라색 바다에 노란 모래섬이 드문드문, 구름은 조금",
+  "spec": {
+   "type": "Islands",
+   "colors": [
+    "#a46be0",
+    "#6b398f",
+    "#31143f",
+    "#f2d27a",
+    "#b8a554",
+    "#7e7633",
+    "#444318",
+    "#ffffff",
+    "#e6dcf5",
+    "#958a9d",
+    "#423c45"
+   ],
+   "extra": {
+    "Land": {
+     "land_cutoff": 0.52
+    },
+    "Cloud": {
+     "cloud_cover": 0.5
+    }
+   },
+   "seed": 487,
+   "pixels": 100,
+   "light": [
+    0.35,
+    0.35
+   ],
+   "dither": true,
+   "export": {
+    "frames": 16,
+    "columns": 8,
+    "margin": 0
+   }
+  },
+  "missing": ""
+ },
+ {
+  "text": "토성처럼 넓은 고리가 있는 연한 하늘색 가스 행성, 고리는 비스듬히",
+  "spec": {
+   "type": "Gas giant 2",
+   "colors": [
+    "#bfe6f5",
+    "#758e9d",
+    "#313c45",
+    "#5a7fa8",
+    "#32456c",
+    "#13182f"
+   ],
+   "extra": {
+    "Ring": {
+     "ring_width": 0.22,
+     "ring_perspective": 4.0
+    }
+   },
+   "seed": 286,
+   "pixels": 100,
+   "light": [
+    0.35,
+    0.35
+   ],
+   "dither": true,
+   "export": {
+    "frames": 1,
+    "columns": 1,
+    "margin": 0
+   }
+  },
+  "missing": ""
+ },
+ {
+  "text": "꺼져 가는 붉은 왜성",
+  "spec": {
+   "type": "Star",
+   "colors": [
+    "#ffb37a",
+    "#ff7a4a",
+    "#c2592a",
+    "#853b14",
+    "#471f06",
+    "#ff9a5a",
+    "#ffd0a0"
+   ],
+   "seed": 684,
+   "pixels": 100,
+   "light": [
+    0.35,
+    0.35
+   ],
+   "dither": true,
+   "export": {
+    "frames": 1,
+    "columns": 1,
+    "margin": 0
+   }
+  },
+  "missing": ""
+ },
+ {
+  "text": "초록색 독성 용암이 강처럼 많이 흐르는 검은 행성",
+  "spec": {
+   "type": "Lava World",
+   "colors": [
+    "#3a3a44",
+    "#24242c",
+    "#101014",
+    "#2a2a33",
+    "#101014",
+    "#d4ff8f",
+    "#8cf54d",
+    "#45b03c"
+   ],
+   "extra": {
+    "LavaRivers": {
+     "river_cutoff": 0.52
+    }
+   },
+   "seed": 547,
+   "pixels": 100,
+   "light": [
+    0.35,
+    0.35
+   ],
+   "dither": true,
+   "export": {
+    "frames": 1,
+    "columns": 1,
+    "margin": 0
+   }
+  },
+  "missing": ""
+ },
+ {
+  "text": "옆에서 본 납작한 청록색 소용돌이 은하",
+  "spec": {
+   "type": "Galaxy",
+   "colors": [
+    "#d8fff4",
+    "#bce0d8",
+    "#a1c2bd",
+    "#86a3a0",
+    "#6c8584",
+    "#526666",
+    "#394647"
+   ],
+   "extra": {
+    "Galaxy": {
+     "tilt": 5.5,
+     "swirl": -12.0
+    }
+   },
+   "seed": 27,
+   "pixels": 100,
+   "light": [
+    0.35,
+    0.35
+   ],
+   "dither": true,
+   "export": {
+    "frames": 1,
+    "columns": 1,
+    "margin": 0
+   }
+  },
+  "missing": ""
+ },
+ {
+  "text": "호수가 거의 없고 구름이 잔뜩 낀 얼음 행성",
+  "spec": {
+   "type": "Ice World",
+   "extra": {
+    "Lakes": {
+     "lake_cutoff": 0.65
+    },
+    "Clouds": {
+     "cloud_cover": 0.3
+    }
+   },
+   "seed": 522,
+   "pixels": 100,
+   "light": [
+    0.35,
+    0.35
+   ],
+   "dither": true,
+   "export": {
+    "frames": 1,
+    "columns": 1,
+    "margin": 0
+   }
+  },
+  "missing": ""
+ },
+ {
+  "text": "원반이 두꺼운 푸른 블랙홀",
+  "spec": {
+   "type": "Black Hole",
+   "colors": [
+    "#14141f",
+    "#f0faff",
+    "#4aa8ff",
+    "#c8ecff",
+    "#a1bcd1",
+    "#7b8ea3",
+    "#566275",
+    "#333947"
+   ],
+   "extra": {
+    "Disk": {
+     "disk_width": 0.13
+    }
+   },
+   "seed": 475,
+   "pixels": 100,
+   "light": [
+    0.35,
+    0.35
+   ],
+   "dither": true,
+   "export": {
+    "frames": 1,
+    "columns": 1,
+    "margin": 0
+   }
+  },
+  "missing": ""
+ }
+]

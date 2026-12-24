@@ -1,0 +1,1 @@
+{"proportions": [1.0, 1.25, 0.7], "chamfer": 0.14, "spine": {"front": [{"len": 2.0}, {"len": 0.35, "scale": [0.8, 0.85]}], "rear": [{"len": 0.9}, {"len": 0.6}, {"len": 0.25, "scale": [1.15, 1.1]}, {"len": 0.6}, {"len": 0.2, "scale": [0.9, 0.9]}]}, "anchors": {"command": "R3", "bays": ["base", "R0"], "aft": "R1", "bay": "R1"}}

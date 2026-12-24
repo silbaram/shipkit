@@ -1,0 +1,1 @@
+{"proportions": [0.94, 0.62, 0.62], "chamfer": 0.16, "spine": {"front": [{"len": 1.0}, {"len": 0.44, "scale": [1.13, 0.86], "offset_z": 0.11}, {"len": 0.55}], "rear": [{"len": 1.0}, {"len": 0.34, "scale": [1.45, 1.26], "offset_z": 0.09}, {"len": 0.56}, {"len": 0.26, "scale": [0.82, 0.77]}]}}

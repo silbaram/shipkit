@@ -1,0 +1,436 @@
+{
+ "name": "fighter",
+ "shape_ranges": {
+  "front": [0.84, 1.24],
+  "rear": [0.82, 1.24]
+ },
+ "size": [
+  5,
+  8
+ ],
+ "tris": [
+  2200,
+  4200
+ ],
+ "hull": [
+  "hull_fighter",
+  "hull_slim",
+  "hull_brick",
+  "hull_dart",
+  "hull_delta",
+  "hull_boom"
+ ],
+ "nose": [
+  "nose_needle",
+  "nose_wedge",
+  "nose_snub"
+ ],
+ "engines": [
+  1,
+  2
+ ],
+ "slots": [
+  {
+   "at": "F0",
+   "pick": [
+    "canopy_visor",
+    "canopy_visor",
+    "canopy_visor_long"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "outlaw"
+   ]
+  },
+  {
+   "at": "boom",
+   "pick": [
+    "boom_fighter",
+    "boom_fighter",
+    "boom_fighter_gatling",
+    "boom_fighter_rockets"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "outlaw"
+   ]
+  },
+  {
+   "at": "bay",
+   "pick": [
+    "bay_fighter",
+    "bay_fighter",
+    "bay_fighter_open"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "outlaw"
+   ]
+  },
+  {
+   "at": "tip",
+   "pick": [
+    "sight_red"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "outlaw"
+   ]
+  },
+  {
+   "at": "tip",
+   "pick": [
+    "prow_fighter",
+    "prow_fighter",
+    "prow_fighter_long",
+    "prow_fighter_blunt"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "regular"
+   ]
+  },
+  {
+   "at": "R0",
+   "pick": [
+    "arm_canted",
+    "arm_canted",
+    "arm_canted_long",
+    "arm_canted_short"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "regular"
+   ]
+  },
+  {
+   "at": "wingtip",
+   "pick": [
+    "gun_cannon",
+    "gun_cannon",
+    "missile_rail",
+    "nacelle"
+   ],
+   "chance": 1.0,
+   "set": {
+    "radius": 0.15,
+    "length": 1.1,
+    "pylon": 0.08,
+    "pylon_chord": 0.4
+   },
+   "looks": [
+    "regular"
+   ]
+  },
+  {
+   "at": "F0",
+   "pick": [
+    "canopy"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "regular"
+   ]
+  },
+  {
+   "at": "tip",
+   "pick": [
+    "prow_needle",
+    "prow_needle",
+    "prow_needle_short"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "sovereign"
+   ]
+  },
+  {
+   "at": "R0",
+   "pick": [
+    "arm_cantilever",
+    "arm_cantilever",
+    "arm_cantilever_wide",
+    "arm_cantilever_short"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "sovereign"
+   ]
+  },
+  {
+   "at": "wingtip",
+   "pick": [
+    "nacelle_prism",
+    "nacelle_prism",
+    "gun_laser"
+   ],
+   "chance": 1.0,
+   "set": {
+    "radius": 0.15,
+    "length": 1.1,
+    "pylon": 0.06,
+    "pylon_chord": 0.5
+   },
+   "looks": [
+    "sovereign"
+   ]
+  },
+  {
+   "at": "F0",
+   "pick": [
+    "canopy"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "sovereign"
+   ]
+  }
+ ],
+ "pod_rate": 0.0,
+ "style": {
+  "top": [
+   [
+    "none",
+    0.6
+   ],
+   [
+    "grid",
+    0.2
+   ],
+   [
+    "cylinder",
+    0.2
+   ]
+  ],
+  "side": [
+   [
+    "none",
+    0.45
+   ],
+   [
+    "grid",
+    0.35
+   ],
+   [
+    "lights",
+    0.2
+   ]
+  ],
+  "bottom": [
+   [
+    "none",
+    0.5
+   ],
+   [
+    "grid",
+    0.5
+   ]
+  ],
+  "front": [
+   [
+    "none",
+    0.5
+   ],
+   [
+    "lights",
+    0.5
+   ]
+  ]
+ },
+ "windows": false,
+ "must": {
+  "has": [
+   "arm_"
+  ],
+  "not": [
+   "bridge_",
+   "turret_"
+  ]
+ },
+ "marks": {
+  "digits": 2,
+  "emblems": [
+   1,
+   7
+  ],
+  "side_emblem": 0,
+  "labels": 0.12
+ },
+ "looks": {
+  "regular": {
+   "shape_ranges": {
+    "span": [0.88, 1.19],
+    "cant_deg": [-4, 6]
+   },
+   "family": {
+    "id": "dart", "hull": "hull_split_interceptor", "engines": 2,
+    "proportion_ranges": [[0.91,1.09],[0.93,1.09],[0.94,1.06]],
+    "slots": [
+     {"at":"tip","pick":["prow_fighter"]},
+     {"at":"R0","pick":["arm_canted"]},
+     {"at":"F0","pick":["canopy"]}
+    ],
+    "variants": {
+     "interceptor": [
+      {"at":"wingtip","pick":["gun_cannon"],"set":{"size":0.72,"barrel":1.05}}
+     ],
+     "strike": [
+      {"at":"wingtip","pick":["missile_rail"],"set":{"size":1.28}},
+      {"at":"base","pick":["missile_pod"],"set":{"face":"bottom","size":0.79,"tubes":[3,2]}}
+     ]
+    }
+   },
+   "hull": [
+    "hull_split_interceptor",
+    "hull_split_interceptor",
+    "hull_split_interceptor_long",
+    "hull_split_interceptor_wide"
+   ],
+   "nose": [
+    "nose_mount"
+   ]
+  },
+  "outlaw": {
+   "shape_ranges": {
+    "boom_shift": [-0.14, 0.17]
+   },
+   "family": {
+    "id": "shrike", "hull": "hull_corsair_fighter_long", "engines": 2,
+    "proportion_ranges": [[0.91,1.09],[0.93,1.09],[0.94,1.06]],
+    "slots": [
+     {"at":"F0","pick":["canopy_visor"]},
+     {"at":"bay","pick":["bay_fighter"]},
+     {"at":"tip","pick":["sight_red"]}
+    ],
+    "variants": {
+     "interceptor": [
+      {"at":"boom","pick":["boom_fighter_gatling"],"set":{"height":0.5,"width":0.48}}
+     ],
+     "strike": [
+      {"at":"boom","pick":["boom_fighter_rockets"],"set":{"height":0.71,"width":0.65,"z":-0.14}}
+     ]
+    }
+   },
+   "hull": [
+    "hull_corsair_fighter",
+    "hull_corsair_fighter",
+    "hull_corsair_fighter_long",
+    "hull_corsair_fighter_heavy"
+   ],
+   "nose": [
+    "nose_chisel_fighter",
+    "nose_chisel_fighter",
+    "nose_chisel_short",
+    "nose_chisel_long"
+   ],
+   "anchors": {
+    "boom": "base",
+    "bay": "R0"
+   },
+   "must": {
+    "has": [
+     "boom_",
+     "bay_",
+     "sight_"
+    ],
+    "not": [
+     "bridge_",
+     "turret_"
+    ]
+   },
+   "marks": {
+    "labels": 0.12,
+    "digits": 2,
+    "number_at": "top",
+    "accent": "band",
+    "band": {
+     "at": [
+      0.24,
+      0.36
+     ],
+     "width": 0.08,
+     "tilt": -20
+    },
+    "tally": 0.8
+   },
+   "style": {
+    "top": [
+     [
+      "none",
+      0.75
+     ],
+     [
+      "grid",
+      0.25
+     ]
+    ],
+    "side": [
+     [
+      "none",
+      0.7
+     ],
+     [
+      "grid",
+      0.3
+     ]
+    ],
+    "bottom": [
+     [
+      "none",
+      0.8
+     ],
+     [
+      "grid",
+      0.2
+     ]
+    ],
+    "front": [
+     [
+      "none",
+      1.0
+     ]
+    ]
+   },
+   "rough": 0.1,
+   "machinery": 0.1,
+   "engines": [
+    2,
+    2
+   ],
+   "beacon": "amber"
+  },
+  "sovereign": {
+   "shape_ranges": {
+    "span": [0.82, 1.24],
+    "sweep": [-0.2, 0.2]
+   },
+   "family": {
+    "id": "needle", "hull": "hull_ace_twin_needle", "engines": 2,
+    "proportion_ranges": [[0.91,1.09],[0.93,1.09],[0.94,1.06]],
+    "slots": [
+     {"at":"tip","pick":["prow_needle"]},
+     {"at":"R0","pick":["arm_cantilever"]},
+     {"at":"F0","pick":["canopy"]}
+    ],
+    "variants": {
+     "interceptor": [
+      {"at":"wingtip","pick":["gun_laser"],"set":{"size":0.72,"barrel":1.1}}
+     ],
+     "strike": [
+      {"at":"wingtip","pick":["gun_laser"],"set":{"size":1.76,"barrel":0.54,"drop":0.62}},
+      {"at":"base","pick":["chin_gun"],"set":{"fixed":true,"weapon":"laser","size":1.2}}
+     ]
+    }
+   },
+   "hull": [
+    "hull_ace_twin_needle",
+    "hull_ace_twin_needle",
+    "hull_ace_twin_needle_long",
+    "hull_ace_twin_needle_wide"
+   ],
+   "nose": [
+    "nose_mount"
+   ]
+  }
+ }
+}

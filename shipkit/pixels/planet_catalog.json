@@ -1,0 +1,763 @@
+{
+ "Asteroid": {
+  "relative_scale": 1.0,
+  "n_colors": 3,
+  "default_colors": [
+   "#a3a7c2",
+   "#4c6885",
+   "#3a3f5e"
+  ],
+  "color_slots": [
+   {
+    "from": 0,
+    "to": 3,
+    "layer": "Asteroid",
+    "meaning": "암석, 밝은→어두운"
+   }
+  ],
+  "layers": [
+   "Asteroid"
+  ],
+  "knobs": [],
+  "advanced": {
+   "Asteroid": [
+    "octaves",
+    "size"
+   ]
+  },
+  "has_light": true
+ },
+ "Black Hole": {
+  "relative_scale": 2.0,
+  "n_colors": 8,
+  "default_colors": [
+   "#272736",
+   "#ffffeb",
+   "#ed7b39",
+   "#ffffeb",
+   "#fff540",
+   "#ffb84a",
+   "#ed7b39",
+   "#bd4035"
+  ],
+  "color_slots": [
+   {
+    "from": 0,
+    "to": 1,
+    "layer": "BlackHole",
+    "meaning": "중심(아주 어둡게)"
+   },
+   {
+    "from": 1,
+    "to": 2,
+    "layer": "BlackHole",
+    "meaning": "빛 테두리(가장 밝게)"
+   },
+   {
+    "from": 2,
+    "to": 3,
+    "layer": "BlackHole",
+    "meaning": "테두리 바깥 색"
+   },
+   {
+    "from": 3,
+    "to": 8,
+    "layer": "Disk",
+    "meaning": "강착 원반, 밝은→어두운"
+   }
+  ],
+  "layers": [
+   "BlackHole",
+   "Disk"
+  ],
+  "knobs": [
+   {
+    "layer": "Disk",
+    "name": "disk_width",
+    "min": 0.03,
+    "max": 0.15,
+    "default": 0.065,
+    "meaning": "클수록 원반이 두꺼움"
+   },
+   {
+    "layer": "BlackHole",
+    "name": "radius",
+    "min": 0.15,
+    "max": 0.35,
+    "default": 0.247,
+    "meaning": "클수록 중심 구멍이 큼"
+   }
+  ],
+  "advanced": {
+   "BlackHole": [
+    "light_width",
+    "radius"
+   ],
+   "Disk": [
+    "disk_width",
+    "ring_perspective",
+    "size"
+   ]
+  },
+  "has_light": true
+ },
+ "Galaxy": {
+  "relative_scale": 1.0,
+  "n_colors": 7,
+  "default_colors": [
+   "#ffffeb",
+   "#ffe98d",
+   "#b5e066",
+   "#65a566",
+   "#395d64",
+   "#32394d",
+   "#322947"
+  ],
+  "color_slots": [
+   {
+    "from": 0,
+    "to": 7,
+    "layer": "Galaxy",
+    "meaning": "은하, 밝은 중심→어두운 바깥 (앞 6칸이 주로 쓰임)"
+   }
+  ],
+  "layers": [
+   "Galaxy"
+  ],
+  "knobs": [
+   {
+    "layer": "Galaxy",
+    "name": "swirl",
+    "min": -14,
+    "max": -4,
+    "default": -9.0,
+    "meaning": "더 작을수록(음수로 클수록) 나선이 촘촘함"
+   },
+   {
+    "layer": "Galaxy",
+    "name": "tilt",
+    "min": 1.5,
+    "max": 6,
+    "default": 3.0,
+    "meaning": "클수록 옆에서 본 듯 납작함"
+   }
+  ],
+  "advanced": {
+   "Galaxy": [
+    "dither_size",
+    "layer_height",
+    "n_layers",
+    "size",
+    "swirl",
+    "tilt",
+    "zoom"
+   ]
+  },
+  "has_light": true
+ },
+ "Gas giant 1": {
+  "relative_scale": 1.0,
+  "n_colors": 8,
+  "default_colors": [
+   "#3b2027",
+   "#3b2027",
+   "#000000",
+   "#21181b",
+   "#f0b541",
+   "#cf752b",
+   "#ab5130",
+   "#7d3833"
+  ],
+  "color_slots": [
+   {
+    "from": 0,
+    "to": 4,
+    "layer": "Cloud",
+    "meaning": "뒤쪽 어두운 대기층, 밝은→어두운"
+   },
+   {
+    "from": 4,
+    "to": 8,
+    "layer": "Cloud2",
+    "meaning": "앞쪽 밝은 띠, 밝은→어두운"
+   }
+  ],
+  "layers": [
+   "Cloud",
+   "Cloud2"
+  ],
+  "knobs": [
+   {
+    "layer": "Cloud2",
+    "name": "cloud_cover",
+    "min": 0.2,
+    "max": 0.6,
+    "default": 0.538,
+    "meaning": "클수록 밝은 띠가 줄고 어두운 층이 드러남"
+   }
+  ],
+  "advanced": {
+   "Cloud": [
+    "cloud_cover",
+    "cloud_curve",
+    "light_border_1",
+    "light_border_2",
+    "size",
+    "stretch"
+   ],
+   "Cloud2": [
+    "cloud_cover",
+    "cloud_curve",
+    "light_border_1",
+    "light_border_2",
+    "size",
+    "stretch"
+   ]
+  },
+  "has_light": true
+ },
+ "Gas giant 2": {
+  "relative_scale": 3.0,
+  "n_colors": 6,
+  "default_colors": [
+   "#eec39a",
+   "#d9a066",
+   "#8f563b",
+   "#663931",
+   "#45283c",
+   "#222034"
+  ],
+  "color_slots": [
+   {
+    "from": 0,
+    "to": 3,
+    "layer": "GasLayers+Ring",
+    "meaning": "행성과 고리의 밝은 면, 밝은→어두운"
+   },
+   {
+    "from": 3,
+    "to": 6,
+    "layer": "GasLayers+Ring",
+    "meaning": "그늘진 면, 밝은→어두운"
+   }
+  ],
+  "layers": [
+   "GasLayers",
+   "Ring"
+  ],
+  "knobs": [
+   {
+    "layer": "Ring",
+    "name": "ring_width",
+    "min": 0.0,
+    "max": 0.3,
+    "default": 0.127,
+    "meaning": "0에 가까우면 고리가 사라지고, 클수록 넓음"
+   },
+   {
+    "layer": "Ring",
+    "name": "ring_perspective",
+    "min": 3,
+    "max": 12,
+    "default": 6.0,
+    "meaning": "클수록 고리가 옆에서 본 듯 납작함"
+   }
+  ],
+  "advanced": {
+   "GasLayers": [
+    "bands",
+    "cloud_cover",
+    "cloud_curve",
+    "light_border_1",
+    "light_border_2",
+    "size",
+    "stretch"
+   ],
+   "Ring": [
+    "light_border_1",
+    "light_border_2",
+    "ring_perspective",
+    "ring_width",
+    "scale_rel_to_planet",
+    "size"
+   ]
+  },
+  "has_light": true
+ },
+ "Ice World": {
+  "relative_scale": 1.0,
+  "n_colors": 10,
+  "default_colors": [
+   "#faffff",
+   "#c7d4e1",
+   "#928fb8",
+   "#4fa4b8",
+   "#4c6885",
+   "#3a3f5e",
+   "#e1f2ff",
+   "#c0e3ff",
+   "#5e70a5",
+   "#404973"
+  ],
+  "color_slots": [
+   {
+    "from": 0,
+    "to": 3,
+    "layer": "Land",
+    "meaning": "얼음 지면, 밝은→어두운"
+   },
+   {
+    "from": 3,
+    "to": 6,
+    "layer": "Lakes",
+    "meaning": "호수, 밝은→어두운"
+   },
+   {
+    "from": 6,
+    "to": 10,
+    "layer": "Clouds",
+    "meaning": "구름, 밝은→어두운"
+   }
+  ],
+  "layers": [
+   "Clouds",
+   "Lakes",
+   "Land"
+  ],
+  "knobs": [
+   {
+    "layer": "Lakes",
+    "name": "lake_cutoff",
+    "min": 0.3,
+    "max": 0.7,
+    "default": 0.55,
+    "meaning": "클수록 호수가 적음. 호수 비율: 0.3→91%, 0.4→75%, 0.5→46%, 0.6→17%, 0.7→3%"
+   },
+   {
+    "layer": "Clouds",
+    "name": "cloud_cover",
+    "min": 0.2,
+    "max": 0.65,
+    "default": 0.546,
+    "meaning": "클수록 구름이 적음. 구름이 덮는 비율(Terran Wet 기준): 0.2→86%, 0.35→40%, 0.5→10%, 0.65→0%"
+   }
+  ],
+  "advanced": {
+   "Clouds": [
+    "cloud_cover",
+    "cloud_curve",
+    "light_border_1",
+    "light_border_2",
+    "size",
+    "stretch"
+   ],
+   "Lakes": [
+    "lake_cutoff",
+    "light_border_1",
+    "light_border_2",
+    "size"
+   ],
+   "Land": [
+    "dither_size",
+    "light_border_1",
+    "light_border_2",
+    "size"
+   ]
+  },
+  "has_light": true
+ },
+ "Islands": {
+  "relative_scale": 1.0,
+  "n_colors": 11,
+  "default_colors": [
+   "#92e8c0",
+   "#4fa4b8",
+   "#2c354d",
+   "#c8d45d",
+   "#63ab3f",
+   "#2f5753",
+   "#283540",
+   "#dfe0e8",
+   "#a3a7c2",
+   "#686f99",
+   "#404973"
+  ],
+  "color_slots": [
+   {
+    "from": 0,
+    "to": 3,
+    "layer": "Water",
+    "meaning": "바다, 밝은→어두운"
+   },
+   {
+    "from": 3,
+    "to": 7,
+    "layer": "Land",
+    "meaning": "섬, 밝은→어두운"
+   },
+   {
+    "from": 7,
+    "to": 11,
+    "layer": "Cloud",
+    "meaning": "구름, 밝은→어두운"
+   }
+  ],
+  "layers": [
+   "Cloud",
+   "Land",
+   "Water"
+  ],
+  "knobs": [
+   {
+    "layer": "Land",
+    "name": "land_cutoff",
+    "min": 0.2,
+    "max": 0.55,
+    "default": 0.633,
+    "meaning": "클수록 섬이 적음. 땅 비율: 0.2→99%, 0.3→80%, 0.4→42%, 0.45→19%, 0.55→2%"
+   },
+   {
+    "layer": "Cloud",
+    "name": "cloud_cover",
+    "min": 0.2,
+    "max": 0.65,
+    "default": 0.415,
+    "meaning": "클수록 구름이 적음. 구름이 덮는 비율(Terran Wet 기준): 0.2→86%, 0.35→40%, 0.5→10%, 0.65→0%"
+   },
+   {
+    "layer": "Land",
+    "name": "size",
+    "min": 3,
+    "max": 8,
+    "default": 4.292,
+    "meaning": "클수록 섬이 잘고 많음"
+   }
+  ],
+  "advanced": {
+   "Cloud": [
+    "cloud_cover",
+    "cloud_curve",
+    "light_border_1",
+    "light_border_2",
+    "size",
+    "stretch"
+   ],
+   "Land": [
+    "dither_size",
+    "land_cutoff",
+    "light_border_1",
+    "light_border_2",
+    "size"
+   ],
+   "Water": [
+    "dither_size",
+    "light_border_1",
+    "light_border_2",
+    "size"
+   ]
+  },
+  "has_light": true
+ },
+ "Lava World": {
+  "relative_scale": 1.0,
+  "n_colors": 8,
+  "default_colors": [
+   "#8f4d57",
+   "#52333f",
+   "#3d2936",
+   "#52333f",
+   "#3d2936",
+   "#ff8933",
+   "#e64539",
+   "#ad2f45"
+  ],
+  "color_slots": [
+   {
+    "from": 0,
+    "to": 3,
+    "layer": "Land",
+    "meaning": "식은 지면, 밝은→어두운"
+   },
+   {
+    "from": 3,
+    "to": 5,
+    "layer": "Craters",
+    "meaning": "크레이터, 밝은→어두운"
+   },
+   {
+    "from": 5,
+    "to": 8,
+    "layer": "LavaRivers",
+    "meaning": "용암, 밝은→어두운"
+   }
+  ],
+  "layers": [
+   "Craters",
+   "Land",
+   "LavaRivers"
+  ],
+  "knobs": [
+   {
+    "layer": "LavaRivers",
+    "name": "river_cutoff",
+    "min": 0.3,
+    "max": 0.6,
+    "default": 0.579,
+    "meaning": "클수록 용암이 적음. 용암 비율: 0.3→100%, 0.4→69%, 0.5→19%, 0.6→1%"
+   },
+   {
+    "layer": "Craters",
+    "name": "size",
+    "min": 2,
+    "max": 6,
+    "default": 3.5,
+    "meaning": "클수록 크레이터가 작고 많음"
+   }
+  ],
+  "advanced": {
+   "Craters": [
+    "light_border",
+    "size"
+   ],
+   "Land": [
+    "dither_size",
+    "light_border_1",
+    "light_border_2",
+    "size"
+   ],
+   "LavaRivers": [
+    "light_border_1",
+    "light_border_2",
+    "river_cutoff",
+    "size"
+   ]
+  },
+  "has_light": true
+ },
+ "No atmosphere": {
+  "relative_scale": 1.0,
+  "n_colors": 5,
+  "default_colors": [
+   "#a3a7c2",
+   "#4c6885",
+   "#3a3f5e",
+   "#4c6885",
+   "#3a3f5e"
+  ],
+  "color_slots": [
+   {
+    "from": 0,
+    "to": 3,
+    "layer": "Ground",
+    "meaning": "지면, 밝은→어두운"
+   },
+   {
+    "from": 3,
+    "to": 5,
+    "layer": "Craters",
+    "meaning": "크레이터, 밝은→어두운"
+   }
+  ],
+  "layers": [
+   "Craters",
+   "Ground"
+  ],
+  "knobs": [
+   {
+    "layer": "Craters",
+    "name": "size",
+    "min": 3,
+    "max": 8,
+    "default": 5.0,
+    "meaning": "클수록 크레이터가 작고 많음"
+   }
+  ],
+  "advanced": {
+   "Craters": [
+    "light_border",
+    "size"
+   ],
+   "Ground": [
+    "dither_size",
+    "light_border_1",
+    "light_border_2",
+    "size"
+   ]
+  },
+  "has_light": true
+ },
+ "Star": {
+  "relative_scale": 2.0,
+  "n_colors": 7,
+  "default_colors": [
+   "#ffffe4",
+   "#f5ffe8",
+   "#77d6c1",
+   "#1c92a7",
+   "#033e5e",
+   "#77d6c1",
+   "#ffffe4"
+  ],
+  "color_slots": [
+   {
+    "from": 0,
+    "to": 1,
+    "layer": "Blobs",
+    "meaning": "주변 빛무리"
+   },
+   {
+    "from": 1,
+    "to": 5,
+    "layer": "Star",
+    "meaning": "별 표면, 밝은→어두운"
+   },
+   {
+    "from": 5,
+    "to": 7,
+    "layer": "StarFlares",
+    "meaning": "플레어, 안쪽→바깥쪽"
+   }
+  ],
+  "layers": [
+   "Blobs",
+   "Star",
+   "StarFlares"
+  ],
+  "knobs": [],
+  "advanced": {
+   "Blobs": [
+    "circle_amount",
+    "circle_size",
+    "size"
+   ],
+   "Star": [
+    "size"
+   ],
+   "StarFlares": [
+    "circle_amount",
+    "circle_scale",
+    "scale",
+    "size",
+    "storm_dither_width",
+    "storm_width"
+   ]
+  },
+  "has_light": false
+ },
+ "Terran Dry": {
+  "relative_scale": 1.0,
+  "n_colors": 5,
+  "default_colors": [
+   "#ff8933",
+   "#e64539",
+   "#ad2f45",
+   "#52333f",
+   "#3d2936"
+  ],
+  "color_slots": [
+   {
+    "from": 0,
+    "to": 5,
+    "layer": "Land",
+    "meaning": "땅, 밝은→어두운"
+   }
+  ],
+  "layers": [
+   "Land"
+  ],
+  "knobs": [],
+  "advanced": {
+   "Land": [
+    "dither_size",
+    "light_distance1",
+    "light_distance2",
+    "size"
+   ]
+  },
+  "has_light": true
+ },
+ "Terran Wet": {
+  "relative_scale": 1.0,
+  "n_colors": 10,
+  "default_colors": [
+   "#63ab3f",
+   "#3b7d4f",
+   "#2f5753",
+   "#283540",
+   "#4fa4b8",
+   "#404973",
+   "#f5ffe8",
+   "#dfe0e8",
+   "#686f99",
+   "#404973"
+  ],
+  "color_slots": [
+   {
+    "from": 0,
+    "to": 4,
+    "layer": "Land",
+    "meaning": "땅, 밝은→어두운"
+   },
+   {
+    "from": 4,
+    "to": 6,
+    "layer": "Land",
+    "meaning": "강과 물, 밝은→어두운"
+   },
+   {
+    "from": 6,
+    "to": 10,
+    "layer": "Cloud",
+    "meaning": "구름, 밝은→어두운"
+   }
+  ],
+  "layers": [
+   "Cloud",
+   "Land"
+  ],
+  "knobs": [
+   {
+    "layer": "Cloud",
+    "name": "cloud_cover",
+    "min": 0.2,
+    "max": 0.65,
+    "default": 0.47,
+    "meaning": "클수록 구름이 적음. 구름이 덮는 비율(시드 1234 측정): 0.2→86%, 0.35→40%, 0.5→10%, 0.65→0%"
+   },
+   {
+    "layer": "Land",
+    "name": "river_cutoff",
+    "min": 0.2,
+    "max": 0.6,
+    "default": 0.368,
+    "meaning": "클수록 물이 많음. 물 비율: 0.2→1%, 0.3→17%, 0.4→48%, 0.5→83%, 0.6→99%"
+   },
+   {
+    "layer": "Land",
+    "name": "size",
+    "min": 3,
+    "max": 8,
+    "default": 4.6,
+    "meaning": "클수록 땅 무늬가 잘고 많음"
+   }
+  ],
+  "advanced": {
+   "Cloud": [
+    "cloud_cover",
+    "cloud_curve",
+    "light_border_1",
+    "light_border_2",
+    "size",
+    "stretch"
+   ],
+   "Land": [
+    "dither_size",
+    "light_border_1",
+    "light_border_2",
+    "river_cutoff",
+    "size"
+   ]
+  },
+  "has_light": true
+ }
+}

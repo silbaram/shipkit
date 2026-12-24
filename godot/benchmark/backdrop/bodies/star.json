@@ -1,0 +1,51 @@
+{
+  "surface": "star",
+  "body_seed": "shipkit-1",
+  "type": "Star",
+  "seed": 3,
+  "frames": 1,
+  "columns": 1,
+  "rows": 1,
+  "fps": 10.0,
+  "relative_scale": 2.0,
+  "loops": true,
+  "sizes": [
+    {
+      "pixels": 16,
+      "cell": 32,
+      "image": "star_16.png",
+      "normal_map": null
+    },
+    {
+      "pixels": 32,
+      "cell": 64,
+      "image": "star_32.png",
+      "normal_map": null
+    },
+    {
+      "pixels": 64,
+      "cell": 128,
+      "image": "star_64.png",
+      "normal_map": null
+    },
+    {
+      "pixels": 128,
+      "cell": 256,
+      "image": "star_128.png",
+      "normal_map": null
+    },
+    {
+      "pixels": 256,
+      "cell": 512,
+      "image": "star_256.png",
+      "normal_map": null
+    },
+    {
+      "pixels": 512,
+      "cell": 1024,
+      "image": "star_512.png",
+      "normal_map": null
+    }
+  ],
+  "note": "frame i is at column i % columns, row i // columns; a full turn takes frames / fps seconds"
+}

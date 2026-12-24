@@ -1,0 +1,379 @@
+{
+ "name": "frigate",
+ "shape_ranges": {
+  "front": [0.8, 1.28],
+  "rear": [0.8, 1.3],
+  "span": [0.74, 1.4],
+  "sweep": [-0.35, 0.4],
+  "engine_gap": [0, 0.18],
+  "boom_gap": [0.75, 1.4]
+ },
+ "size": [
+  12,
+  18
+ ],
+ "tris": [
+  3200,
+  6000
+ ],
+ "hull": [
+  "hull_ribbed",
+  "hull_spine",
+  "hull_stepped",
+  "hull_wide",
+  "hull_broadstern",
+  "hull_hook"
+ ],
+ "nose": [
+  "nose_blunt",
+  "nose_needle",
+  "nose_prow",
+  "nose_wedge",
+  "nose_chisel"
+ ],
+ "engines": [
+  2,
+  3
+ ],
+ "slots": [
+  {
+   "at": "R0",
+   "pick": [
+    "bridge_visor"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "outlaw"
+   ]
+  },
+  {
+   "at": "F0",
+   "pick": [
+    "turret_dual",
+    "turret_rotary",
+    "missile_pod",
+    "rocket_pod"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "outlaw"
+   ]
+  },
+  {
+   "at": "boom",
+   "pick": [
+    "boom_turret"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "outlaw"
+   ]
+  },
+  {
+   "at": "bay",
+   "pick": [
+    "bay_small"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "outlaw"
+   ]
+  },
+  {
+   "at": "R0",
+   "pick": [
+    "bridge_flush"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "regular"
+   ]
+  },
+  {
+   "at": "F0",
+   "pick": [
+    "turret_rail_dual",
+    "turret_rail"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "regular"
+   ]
+  },
+  {
+   "at": "R1",
+   "pick": [
+    "arm_sponson"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "regular"
+   ]
+  },
+  {
+   "at": "wingtip",
+   "pick": [
+    "nacelle_louver"
+   ],
+   "chance": 1.0,
+   "set": {
+    "radius": 0.2,
+    "length": 1.3,
+    "pylon": 0.1,
+    "pylon_chord": 0.5
+   },
+   "looks": [
+    "regular"
+   ]
+  },
+  {
+   "at": "R0",
+   "pick": [
+    "bridge_panoramic"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "sovereign"
+   ]
+  },
+  {
+   "at": "F0",
+   "pick": [
+    "laser_turret"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "sovereign"
+   ]
+  },
+  {
+   "at": "R1",
+   "pick": [
+    "arm_sponson_swept",
+    "arm_sponson_long"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "sovereign"
+   ]
+  },
+  {
+   "at": "wingtip",
+   "pick": [
+    "nacelle_halo"
+   ],
+   "chance": 1.0,
+   "set": {
+    "radius": 0.16,
+    "length": 1.3,
+    "pylon": 0.09,
+    "pylon_chord": 0.5
+   },
+   "looks": [
+    "sovereign"
+   ]
+  },
+  {
+   "at": "base",
+   "pick": [
+    "vls_cells"
+   ],
+   "chance": 1.0,
+   "looks": [
+    "regular"
+   ]
+  },
+  {
+   "at": "stern",
+   "pick": [
+    "nacelle_louver"
+   ],
+   "chance": 1.0,
+   "set": {
+    "radius": 0.2,
+    "length": 1.3,
+    "pylon": 0.04,
+    "pylon_chord": 0.7
+   },
+   "looks": [
+    "regular"
+   ]
+  }
+ ],
+ "pod_rate": 0.03,
+ "must": {
+  "has": [
+   "bridge_"
+  ],
+  "not": [
+   "arm_block",
+   "arm_strut",
+   "arm_drop",
+   "command_"
+  ]
+ },
+ "marks": {
+  "prefix": [
+   "FF"
+  ],
+  "digits": 3,
+  "emblems": [
+   0
+  ],
+  "labels": 0.1
+ },
+ "anchors": {
+  "boom": "F0",
+  "bay": "R0"
+ },
+ "looks": {
+  "regular": {
+   "family": {
+    "id": "escort",
+    "hull": "hull_escort",
+    "engines": 3,
+    "slots": [
+     {"at": "R0", "pick": ["bridge_flush"]},
+     {"at": "R2", "pick": ["nacelle_louver"], "set": {"radius": 0.2, "length": 1.36, "pylon": 0.12, "pylon_chord": 0.66}},
+     {"at": "base", "pick": ["vls_cells"]}
+    ],
+    "variants": {
+     "early": [
+      {"at": "F0", "pick": ["turret_rail"], "set": {"size": 1.1}, "options": [{"barrels": 1}, {"barrels": 2}]}
+     ],
+     "refit": [
+      {"at": "F0", "pick": ["turret_rail_dual"]},
+      {"at": "F1", "pick": ["belt_plate"], "options": [{"cover": [0.92, 0.62]}, {"cover": [0.81, 0.75]}]}
+     ],
+     "heavy": [
+      {"at": ["F0", "F1"], "pick": ["turret_rail"]},
+      {"at": "F0", "pick": ["turret_rail_belly"], "set": {"count": 1}},
+      {"at": ["F1", "F0", "base"], "pick": ["belt_heavy"], "options": [{"depth": 0.11}, {"depth": 0.14}]}
+     ],
+     "aa": [
+      {"at": "F0", "pick": ["turret_dual"], "set": {"size": 0.92}, "options": [{"barrels": 2}, {"barrels": 1}]},
+      {"at": "F1", "pick": ["turret_dual"], "set": {"count": 1, "size": 0.88}},
+      {"at": "R2", "pick": ["turret_belly"], "set": {"count": 1, "size": 0.85}}
+     ],
+     "missile": [
+      {"at": "F0", "pick": ["vls_cells"], "options": [{"tubes": [4, 3]}, {"tubes": [4, 2]}]},
+      {"at": "F1", "pick": ["vls_cells"], "set": {"tubes": [3, 3]}},
+      {"at": "F0", "pick": ["turret_rail_belly"], "set": {"count": 1}}
+     ],
+     "recon": [
+      {"at": "F0", "pick": ["sensor_array"], "options": [{"span": 1.22, "panels": 4}, {"span": 1.48, "panels": 6}]},
+      {"at": "F1", "pick": ["turret_rail"], "set": {"size": 0.95}}
+     ]
+    }
+   },
+   "hull": [
+    "hull_broadstern",
+    "hull_stepped",
+    "hull_wide"
+   ]
+  },
+  "outlaw": {
+   "family": {
+    "id": "raider",
+    "hull": "hull_citadel",
+    "engines": 2,
+    "proportion_ranges": [[0.93, 1.08], [0.93, 1.07], [0.93, 1.07]],
+    "slots": [
+     {"at": "base", "pick": ["bridge_visor"]},
+     {"at": "boom", "pick": ["boom_turret"]},
+     {"at": "bay", "pick": ["bay_small"]}
+    ],
+    "variants": {
+     "early": [
+      {"at": "F1", "pick": ["turret_main_twin"], "set": {"size": 1.13, "count": 1}, "options": [{"barrels": 2}, {"barrels": 1}]}
+     ],
+     "refit": [
+      {"at": "F1", "pick": ["turret_main_twin"], "set": {"size": 1.13, "count": 1}, "options": [{"barrels": 2}, {"barrels": 1}]},
+      {"at": "R1", "pick": ["turret_rotary"], "set": {"size": 1.17, "count": 1}},
+      {"at": "base", "pick": ["belt_plate"], "set": {"cover": [0.8, 0.62]}}
+     ],
+     "heavy": [
+      {"at": "F1", "pick": ["turret_main_twin"], "set": {"size": 1.13, "count": 1}, "options": [{"barrels": 2}, {"barrels": 1}]},
+      {"at": "R1", "pick": ["turret_rotary"], "set": {"size": 1.17, "count": 1}},
+      {"at": "F1", "pick": ["turret_rotary_belly"], "set": {"size": 1.12, "count": 1}},
+      {"at": ["base"], "pick": ["belt_heavy"], "options": [{"depth": 0.09}, {"depth": 0.14}]}
+     ],
+     "aa": [
+      {"at": "F1", "pick": ["turret_rotary"], "set": {"size": 0.86, "count": 1}},
+      {"at": "R1", "pick": ["turret_rotary"], "set": {"size": 0.88, "count": 1}},
+      {"at": "F1", "pick": ["turret_rotary_belly"], "set": {"size": 0.9, "count": 1}},
+      {"at": "F2", "pick": ["turret_rotary"], "set": {"size": 0.84, "count": 1}}
+     ],
+     "missile": [
+      {"at": "F2", "pick": ["torpedo_tubes"], "set": {"tubes": [3, 1], "size": 1.18}},
+      {"at": "R1", "pick": ["turret_rotary"], "set": {"size": 1.17, "count": 1}},
+      {"at": "F1", "pick": ["turret_rotary_belly"], "set": {"size": 1.12, "count": 1}}
+     ],
+     "recon": [
+      {"at": "F1", "pick": ["sensor_array"], "set": {"array": "outlaw"}, "options": [{"span": 1.22, "panels": 4}, {"span": 1.48, "panels": 6}]},
+      {"at": "R1", "pick": ["turret_rotary"], "set": {"size": 1.17, "count": 1}}
+     ]
+    }
+   },
+   "hull": [
+    "hull_spine",
+    "hull_hook",
+    "hull_ribbed"
+   ]
+  },
+  "sovereign": {
+   "family": {
+    "id": "watch",
+    "hull": "hull_knife",
+    "engines": 2,
+    "proportion_ranges": [[0.93, 1.08], [0.93, 1.07], [0.93, 1.07]],
+    "slots": [
+     {"at": "R0", "pick": ["bridge_panoramic"]},
+     {"at": "R1", "pick": ["arm_sponson_swept"]},
+     {"at": "wingtip", "pick": ["nacelle_halo"], "set": {"radius": 0.14, "length": 1.2, "pylon": 0.21, "pylon_chord": 0.52}}
+    ],
+    "variants": {
+     "early": [
+      {"at": "F0", "pick": ["laser_turret"], "set": {"size": 1.13, "count": 1}, "options": [{"size": 1.1}, {"size": 1.4}]}
+     ],
+     "refit": [
+      {"at": "F0", "pick": ["laser_turret"], "set": {"size": 1.13, "count": 1}, "options": [{"size": 1.1}, {"size": 1.4}]},
+      {"at": "base", "pick": ["laser_turret"], "set": {"size": 1.17, "count": 1}},
+      {"at": "base", "pick": ["belt_plate"], "set": {"cover": [0.8, 0.62]}}
+     ],
+     "heavy": [
+      {"at": "F0", "pick": ["laser_turret"], "set": {"size": 1.13, "count": 1}, "options": [{"size": 1.1}, {"size": 1.4}]},
+      {"at": "base", "pick": ["laser_turret"], "set": {"size": 1.17, "count": 1}},
+      {"at": "F0", "pick": ["laser_turret_belly"], "set": {"size": 1.12, "count": 1}},
+      {"at": ["base", "F0"], "pick": ["belt_heavy"], "options": [{"depth": 0.09}, {"depth": 0.14}]}
+     ],
+     "aa": [
+      {"at": "F0", "pick": ["laser_turret"], "set": {"size": 0.86, "count": 1}},
+      {"at": "base", "pick": ["laser_turret"], "set": {"size": 0.88, "count": 1}},
+      {"at": "F0", "pick": ["laser_turret_belly"], "set": {"size": 0.9, "count": 1}},
+      {"at": "F1", "pick": ["laser_turret"], "set": {"size": 0.84, "count": 1}}
+     ],
+     "missile": [
+      {"at": "F0", "pick": ["vls_cells"], "set": {"tubes": [2, 4]}},
+      {"at": "F1", "pick": ["vls_cells"], "set": {"tubes": [2, 3]}},
+      {"at": "base", "pick": ["laser_turret"], "set": {"size": 1.17, "count": 1}},
+      {"at": "F0", "pick": ["laser_turret_belly"], "set": {"size": 1.12, "count": 1}}
+     ],
+     "recon": [
+      {"at": "F0", "pick": ["sensor_array"], "set": {"array": "sovereign"}, "options": [{"span": 1.22, "panels": 4}, {"span": 1.48, "panels": 6}]},
+      {"at": "base", "pick": ["laser_turret"], "set": {"size": 1.17, "count": 1}}
+     ]
+    }
+   },
+   "hull": [
+    "hull_blade",
+    "hull_knife"
+   ],
+   "nose": [
+    "nose_needle",
+    "nose_wedge",
+    "nose_chisel"
+   ]
+  }
+ }
+}
