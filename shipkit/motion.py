@@ -121,6 +121,12 @@ def collision(a, b, refine=True):
     return None
 
 
+def pivots(t, mirror):
+    """A turret's yaw and pitch points in glTF axes, build coordinates, and its frame (belly mounts hang upside down)."""
+    at = lambda v: np.array([v.x, v.z, v.y if mirror else -v.y])
+    return at(t['yaw']), at(t['pitch']), np.diag([1, t['up'], t['up']])
+
+
 def joint_hits(me, res, symmetric):
     """Use the same test during assembly. Keep the gun nearer rest free to move."""
     if not res['turrets']: return []
@@ -139,10 +145,7 @@ def joint_hits(me, res, symmetric):
     points = (verts.reshape(-1, 3) + np.array(res['com']))[:, [0, 2, 1]] * [1, 1, -1]
     moving = {}
     for j, i, t, mirror in mounts:
-        def pivot(v):
-            return np.array([v.x, v.z, v.y if mirror else -v.y])
-        yaw, pitch = pivot(t['yaw']), pivot(t['pitch'])
-        up = np.diag([1, t['up'], t['up']])
+        yaw, pitch, up = pivots(t, mirror)
         def local(tag, origin):
             tris = points[faces[tag]]
             if abs(yaw[2]) >= 1e-3:
@@ -158,6 +161,12 @@ def joint_hits(me, res, symmetric):
             other, y, p = hit[1 - k]
             hits.append(((a, b)[k], name, f'weapon {(b, a)[k]} {other} yaw={y} pitch={p}', az, el))
     return hits
+
+
+def hull_level(path, level):
+    """The triangles of one of a ship's hull LODs, in the ship's own coordinates."""
+    js, data = read(path)
+    return triangles(js, data, next(n for n in js['nodes'] if n['name'] == f'{path.stem}_LOD{level}'))
 
 
 def inspect(path, row, refine=True):

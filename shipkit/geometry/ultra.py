@@ -80,6 +80,10 @@ class Soup:
 
     def polys(self): return np.split(self.loop, np.cumsum(self.count)[:-1])
 
+    def tris(self):
+        """The faces as triangles, fanned from their first corners: points (n, 3, 3)."""
+        return self.co[np.array([(p[0], p[k], p[k + 1]) for p in self.polys() for k in range(1, len(p) - 1)]).reshape(-1, 3)]
+
     def normals(self):
         """Face normals and areas (Newell: right for any flat polygon)."""
         a = self.co[self.loop]; start = np.concatenate([[0], np.cumsum(self.count)[:-1]])

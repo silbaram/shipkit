@@ -59,7 +59,7 @@ class Kit:
         entire recess on the same moving part, even for a luminous lens."""
         faces = {f for v in verts for f in v.link_faces}
         cap = max(faces, key=lambda f: axis.dot(f.calc_center_median()))
-        cap.normal_update()
+        cap.normal = axis            # exactly: a computed one varies in its last bits with the cap's first corner (memory order)
         bmesh.ops.inset_individual(self.bm, faces=[cap], thickness=rim, depth=-depth, use_even_offset=True)
         self._keep([*verts, *cap.verts], mat, part)
         # More specific material overrides are applied last by finish().

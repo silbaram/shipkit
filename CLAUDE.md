@@ -382,7 +382,8 @@ Always run `check` and a `build` (it verifies) after a change. Same seed -> same
   PX_PER_RAD; rays down its normal (5 x 5 per piece, going on under the back of a part over it: a ceiling) plus the
   level's points over it find the decimated plating; lift = top + 2 steps to min(level end, MARK_LOD[1] = 3 px
   distance), else (1 step to the level's end) the most it may float, MARK_LOD[2] = 4 px at the level's start off the
-  lowest point; dropped from that level on if a ray misses, starts under the level's surface, or it won't fit; each
+  lowest point (ultra's plated LOD1: the height a quarter of the rays lie under; the lowest point was the bottom of a
+  seam between plates, and 65 px emblems went at 53 m); dropped from that level on if a ray misses, starts under the level's surface, or it won't fit; each
   level's 'lights' surface stays under LOD0's (smallest go first: Godot rejects a level list not shorter than the
   surface's own). Kept levels are baked (new_from_object) and the lifted decal faces appended. Default pack: marks
   vanish at median 1.25 px (was 3.9), max 3.5 (was 21.4; hi 62.8); +0.8% LOD1-3 tris (hi +0.3%).
@@ -403,13 +404,19 @@ Always run `check` and a `build` (it verifies) after a change. Same seed -> same
   against the hi build, ultra.flatten (triangulates bent faces: plates and the baked mesh must agree), Dresser.layout
   (bevel weights: no edge or corner touching a plated face is bevelled, the bevel threw .4 m spikes there), dress,
   AO on arrays (Soup.occlude, no shadow from glass), then the ordinary build again (reset_scene clears everything).
+  round_spec: the round build stands on the plain build's centre (spec 'origin'), because paint.paint draws patches and
+  tones by a face's place (about its own centre 31% of a corsair battleship was painted anew at the LOD2 switch).
+  --wear: _wear takes the wear of the bevelled hi mesh, _lend lays it on the round build (weather() there picked other
+  plates and edges: 11% of the hull worn, 1% at LOD2). _touching: a turret whose fittings reach another turret in its
+  travel (corsair cruiser_02) loses them. quality compares LOD1 with the unbevelled round build (assembly.inspect).
   apply() after make_far: levels, errors (sources COCKPIT and THROAT are left out), decals moved onto the plates,
   far errors + the hi level's. Collision, sockets, arcs, far mesh stay hi's. Same seed -> byte-identical.
   STYLE (by look): 'mix' = share of regions with big/medium/small plates (no small ones in any faction: their clusters
   read as brickwork, on a corsair battleship as rows of 'ㅁㅁ'); cells(): a triangle or nearly one is cut across its
   length only (cuts both ways left shards along its long edge: 4 triangles a face, now 1.2). Dresser.marked: plates under a marking stay plain; a number wholly inside a plate with the gap between
   its digits at the plate's centre was missed once (a thruster block on "33"): tests/test_ultra.py.
-  Textures: closeup.textures draws make_textures.main(4096, folder) once into shipkit/textures/4096 (gitignored),
+  Textures: closeup.textures draws make_textures.main(4096, folder) once into shipkit/textures/4096 (gitignored; 'done'
+  holds the hash of make_textures.py: drawn again when it changes; files are moved in whole, builds may run side by side),
   paint.MAPS overrides TEX; export_image_quality (not export_jpeg_quality) sets the exporter's JPEG quality (92).
   The fighters' canopy is BLEND (closeup.GLASS); the add-on makes it plain alpha as 'lights', or its shadow darkens the cockpit.
   Trial (Godot 4.6.3, Compatibility): 30 ships, 10 classes x 3 factions: validator 0 errors, import 0 warnings.
@@ -682,7 +689,10 @@ Always run `check` and a `build` (it verifies) after a change. Same seed -> same
   in its last bits with its first loop (memory order again): sg.extrude_face zeroes components under 1e-6, so an
   axis-aligned face moves along its axis exactly (until 2026-12 hold tank caps and cargo racks moved off it by 1e-9
   differently per process, which reordered points: freighter_07 and transport_07 of an 8-per-role pack differed
-  between two full builds, LOD1 by 2 tris). The same for the centre of mass: Blender's origin_set moved a ship by
+  between two full builds, LOD1 by 2 tris). weapons.Kit._recess (muzzles, lenses) sets the cap's normal to its axis for
+  the same reason (create_cone starts a cap at a corner picked by memory order: corsair cruiser_02's ultra gun differed
+  in 1 of 4 builds), and res['nozzles'] is sorted by place (an engine block's cells come in memory order: freighter_01's
+  ultra petals changed order in half the builds). The same for the centre of mass: Blender's origin_set moved a ship by
   +-1e-8 differently from build to build, which rounded points apart. And for the mirror: symmetrize cuts each edge
   crossing y = 0 from its first point and dissolve_degenerate keeps a short edge's second point, so centre points
   moved by their last bit (freighter_04 differed in each of 4 processes, built alone): cut_centre splits those edges

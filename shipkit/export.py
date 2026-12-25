@@ -291,7 +291,7 @@ def decal_lift(d):
     """How far a decal stands off the plating to win the depth test at d metres (DECAL_DEPTH): 2 depth steps."""
     return DECAL_DEPTH[2] * d ** 2 / (DECAL_DEPTH[0] * 2 ** DECAL_DEPTH[1])
 
-def mark_lods(me, groups, lods, err, far_m, off):
+def mark_lods(me, groups, lods, err, far_m, off, plated=0):
     """The markings in the LOD levels too (until 2026-12 LOD0 alone drew them: a hull number 3-23 px tall vanished
     where LOD1 took over). Level k is drawn from err[k] * PX_PER_RAD metres (its error looks 1 px tall there) to the
     next level or the far mesh. A marking (decal_groups) stays in it while it is MARK_LOD[0] px or more there, laid on
@@ -299,8 +299,9 @@ def mark_lods(me, groups, lods, err, far_m, off):
     them, peaks between the rays) find the decimated plating, going on under the back of a part that stands over the
     marking (the room under it, a ceiling, as in LOD0). The decal stands 2 depth steps (decal_lift) above the
     highest point as far as it is MARK_LOD[1] px or more, and at least 1 step to the level's end; it may float at
-    most MARK_LOD[2] px (at the level's start) off the lowest point and stays under the ceiling. Else it goes, from
-    this level on, as where a ray misses or finds the level's surface above it. Godot takes a level's surface only
+    most MARK_LOD[2] px (at the level's start) off the lowest point and stays under the ceiling. In the first `plated`
+    levels (an ultra ship's armour plates) a quarter of the rays may end lower: the seams between plates are narrow and
+    deep, and a decal over one doesn't float. Else it goes, from this level on, as where a ray misses or finds the level's surface above it. Godot takes a level's surface only
     with fewer triangles than LOD0's, so each level's 'lights' surface (lamp lenses and its markings) keeps under
     LOD0's: the smallest markings go first. Levels that get markings are baked (Decimate applied). me: LOD0, its
     decals `off` metres off the plating; err: the levels' errors (metres).
@@ -343,7 +344,7 @@ def mark_lods(me, groups, lods, err, far_m, off):
             n, u, v, h0, size, pts, boxes, tris = info[gi]
             hs = [surface(bvh, p, n, cap) for p in pts]
             if None in hs: continue
-            top = max(h for h, _ in hs); low = min(h for h, _ in hs); ceil = min(c for _, c in hs)
+            top = max(h for h, _ in hs); low = sorted(h for h, _ in hs)[len(hs) // 4 if k < plated else 0]; ceil = min(c for _, c in hs)
             for a0, a1, b0, b1 in boxes:                           # the level's points over a piece: peaks between rays
                 c = u * ((a0 + a1) / 2) + v * ((b0 + b1) / 2) + n * h0
                 for co, _, _ in kd.find_range(c, math.hypot(a1 - a0, b1 - b0) / 2 + cap):
@@ -687,7 +688,7 @@ def export_fleet(out, profile='game', per_role=3, role_list=ROLES, only=None, pr
                 for t in tlist:
                     t['lod_tris'] = {k: [tri_n(lo) for lo in tlods[t[n]][0]] for k, n in (('head', 'node'), ('gun', 'gun'))}
                     t['lod_error_m'] = {k: tlods[t[n]][1] for k, n in (('head', 'node'), ('gun', 'gun'))}
-            mlods = mark_lods(*shown, lods, err, fd if far else None, off) if dpolys else []   # markings in the levels too
+            mlods = mark_lods(*shown, lods, err, fd if far else None, off, plated=int(bool(rich))) if dpolys else []   # markings in the levels too
             mtris = sum(len(shown[0].polygons[i].vertices) - 2 for g in shown[1] for i in g) if dpolys else 0
             bm = bmesh.new()                                       # hull of the points alone, so no ship face is left inside it
             for co in [v.co for v in bo.data.vertices] + at_rest: bm.verts.new(co)   # turrets as they stand, no markings

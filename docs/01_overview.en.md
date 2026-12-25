@@ -154,4 +154,5 @@ python shipkit.py build --profile ultra --only fighter_01,battleship_01 --roles 
 | Carrier, freighter, battleship | Armour plates with real gaps all over the hull | 58k to 245k | 6.7 to 24.9 MB |
 
 - **How it was measured:** 30 ships, one per class and faction. The textures lie outside the GLBs and are not counted. With four batches running at once a ship took 10 to 75 seconds. Frame rates on a real graphics card have not been measured yet.
-- **First run:** the 4096 px textures are drawn once into `shipkit/textures/4096/` (about 80 seconds). That folder stays out of the repository.
+- **First run:** the 4096 px textures are drawn once into `shipkit/textures/4096/` (about 80 seconds). They are drawn again by themselves when the texture generator (`make_textures.py`) changes. That folder stays out of the repository.
+- **Studio:** the blueprint (`.spec.json`) of an `ultra` ship opens at high quality (`hi`). Use the command above to build it as `ultra` again.

@@ -41,7 +41,8 @@ bind(sg)
 
 
 def build(spec):
-    """Assemble one ship. Spec 'round' (the ultra profile): this many times the sides on tubes, nozzles and lamps."""
+    """Assemble one ship. Spec 'round' (the ultra profile): this many times the sides on tubes, nozzles and lamps; 'origin':
+    build about this point instead of the ship's own centre (the paint is drawn by place, so equal faces look equal)."""
     topology.ROUND = spec.get('round', 1)
     try: return _build(spec)
     finally: topology.ROUND = 1
@@ -309,7 +310,8 @@ def _build(spec):
     if loose: bmesh.ops.delete(bm, geom=loose, context='EDGES')
     loose = [v for v in bm.verts if not v.link_faces]
     if loose: bmesh.ops.delete(bm, geom=loose, context='VERTS')
-    resolved['nozzles'] = list(engines.BUILT)    # in build coordinates, one of each mirrored pair
+    # In build coordinates, one of each mirrored pair, by place: the engine block's cells come in memory order.
+    resolved['nozzles'] = sorted(engines.BUILT, key=lambda z: tuple(round(x, 5) for x in z['c']))
     resolved['names'] = list(T.names)           # face 'addr' attribute -> part name, for balance checks
     if s.get('role') and s.get('windows', True): ensure_windows(bm, T.names)
     canonical_order(bm)                          # same seed, same order: the centre of mass and the paint read it
@@ -318,6 +320,7 @@ def _build(spec):
     bpy.context.view_layer.objects.active = ob; ob.select_set(True)
     com = centre_of_surface(me)                 # the origin at the centre of mass (surface), y = 0 on a mirrored ship
     if s['symmetry_y'] and not asym['parts']: com.y = 0.0   # exactly: a shift by the sum's last bits would break the mirror
+    if s.get('origin'): com = Vector(s['origin'])
     resolved['asym'] = sorted(asym['parts'])    # a corsair's one-sided parts: the ship is not mirrored (export: LODs)
     # A decal adjustment must not change the origin or the rounding of vertices passed to Decimate.
     place_side_numbers(me, T.names, number_moves)

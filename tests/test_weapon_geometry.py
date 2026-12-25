@@ -40,6 +40,19 @@ class WeaponGeometryTests(unittest.TestCase):
         self.assertTrue(all(f.calc_area() > 1e-7 for f in bm.faces))
         return bm, layer
 
+    def test_muzzle_does_not_depend_on_its_first_corner(self):
+        """Blender starts a cap at a corner picked by memory order: the same seed must still sink the same muzzle."""
+        for at in (Vector((.8937, -.0266, .3818)), Vector((1.2884, .0612, -.4643)), Vector((1.9004, .9443, .2089))):
+            ring = [at + Vector((0, math.cos(a), math.sin(a))) * .0237 for a in (math.pi * i / 9 for i in range(18))]
+            made = set()
+            for first in range(18):
+                bm = self.mesh()
+                verts = [bm.verts.new(p) for p in ring]
+                bm.faces.new(verts[first:] + verts[:first])
+                weapons.Kit(bm)._recess(verts, Vector((1, 0, 0)), .0067, .0112, None, Material.hull_dark, None)
+                made.add(tuple(sorted(tuple(v.co) for v in bm.verts)))
+            self.assertEqual(len(made), 1)
+
     def test_wide_end_of_bearing_always_faces_deck(self):
         for kind in weapons.PIVOTS:
             for sign in (-1, 1):

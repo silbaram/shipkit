@@ -2,20 +2,26 @@
 its levels, sockets, turrets, collision and far mesh stay. Two richer levels go in front of it (geometry/ultra.py):
 LOD0 with every plate, vent and pipe, LOD1 with the same plates without bevels and small parts, then the hi ship and
 its own levels. Turret heads and guns get the same two."""
+import contextlib
+import hashlib
+from itertools import combinations
 import os
 import sys
+import tempfile
 
 import bmesh
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 import arcs
 import catalog
+import motion
 import paint
 import shipspec as S
 import spaceship_generator as sg
-from geometry import ultra
+from geometry import mesh as topology, ultra
 
 M = sg.Material
 PLATED_M = 28              # a class whose smallest ship is this long wears armour plates; smaller ones keep a clean hull
@@ -27,14 +33,29 @@ AO_RAYS = 24
 
 
 def textures():
-    """The kit's hull textures at PX, drawn on first use (about a minute) next to the committed ones -> their folder."""
+    """The kit's hull textures at PX, next to the committed ones -> their folder. Drawn on first use and again when
+    make_textures.py changes (about a minute): 'done' holds its hash. Another build may be reading the folder, so
+    finished files are moved in whole; 'done' goes first and comes back last."""
     folder = os.path.join(paint.TEX, str(PX)); done = os.path.join(folder, 'done')
-    if not os.path.exists(done):
+    with open(os.path.join(paint.TEX, 'make_textures.py'), 'rb') as fh: want = hashlib.sha256(fh.read()).hexdigest()
+
+    def finished():
+        try:
+            with open(done, encoding='utf8') as fh: return fh.read().strip() == want
+        except FileNotFoundError: return False
+
+    if not finished():
         if paint.TEX not in sys.path: sys.path.append(paint.TEX)
         import make_textures
         print(f'[ultra] drawing the {PX} px textures once into {folder}', flush=True)
-        os.makedirs(folder, exist_ok=True); make_textures.main(PX, folder)
-        with open(done, 'w') as fh: fh.write('drawn by shipkit/textures/make_textures.py\n')
+        os.makedirs(folder, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=folder, prefix='draw-') as new:
+            make_textures.main(PX, new); files = sorted(os.listdir(new)); stamp = os.path.join(new, 'done')
+            if finished(): return folder                         # another build was quicker
+            with open(stamp, 'w', encoding='utf8') as fh: fh.write(want + '\n')
+            with contextlib.suppress(FileNotFoundError): os.remove(done)
+            for name in files: os.replace(os.path.join(new, name), os.path.join(folder, name))
+            os.replace(stamp, done)
     return folder
 
 
@@ -46,8 +67,60 @@ def armoured(sp):
     return size >= PLATED_M
 
 
+def round_spec(sp, com):
+    """The spec of a ship's round build, which its close-up levels stand on. It is built about the ship's own centre
+    (com): its own lies a little off, and paint patches and tones go by a face's place."""
+    return {**sp, 'round': ROUND[not armoured(sp)], 'origin': tuple(com)}
+
+
 def _corners(me, faces):
     return [[tuple(me.vertices[v].co) for v in me.polygons[i].vertices] for i in faces]
+
+
+def _face_colors(me):
+    c = me.color_attributes['Color'].data; return [[Vector(c[i].color[:3]) for i in p.loop_indices] for p in me.polygons]
+
+
+def _wear(ob, s, names):
+    """The hi ship's wear (--wear), as export.export_fleet lays it on the bevelled ship: paint.weather picks plates and
+    edges by number and fold, so the round build would draw its own and swap it for this one at the hi level.
+    -> what _lend needs: the points, and per part and material its faces with the change at their corners."""
+    dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
+    bm = bmesh.new(); bm.from_mesh(me); topology.canonical_order(bm); bm.to_mesh(me); bm.free(); topology.orient_edges(me)
+    plain = _face_colors(me); paint.weather(me, names, s); worn = _face_colors(me); tags = me.attributes['addr'].data; parts = {}
+    co = [v.co.copy() for v in me.vertices]
+    for p, a, b in zip(me.polygons, plain, worn):
+        parts.setdefault((names[tags[p.index].value], p.material_index), []).append((tuple(p.vertices), [y - x for x, y in zip(a, b)]))
+    bpy.data.meshes.remove(me)
+    return co, {k: v for k, v in parts.items() if any(d.length > 1e-6 for _, ds in v for d in ds)}
+
+
+def _lend(me, names, wear):
+    """Lay the hi ship's wear on its round build: every corner takes the change of the nearest corner of the face
+    under it (the same part and material; the flat faces are the same ones, only without their bevels)."""
+    co, parts = wear; colors = me.color_attributes['Color'].data; tags = me.attributes['addr'].data; trees = {}
+    for p in me.polygons:
+        key = names[tags[p.index].value], p.material_index
+        if key not in parts: continue
+        faces = parts[key]
+        if key not in trees: trees[key] = BVHTree.FromPolygons(co, [vs for vs, _ in faces], epsilon=0.0)
+        hit = trees[key].find_nearest(p.center)[2]
+        if hit is None: continue
+        vs, change = faces[hit]
+        for li in p.loop_indices:
+            v = me.vertices[me.loops[li].vertex_index].co; d = change[min(range(len(vs)), key=lambda k: (co[vs[k]] - v).length_squared)]
+            if d.length > 1e-6: colors[li].color = (*(min(max(a + b, 0.0), 1.0) for a, b in zip(colors[li].color[:3], d)), 1.0)
+
+
+def _touching(pieces, mounts, limits, com, f):
+    """The turrets whose heads or barrels touch another turret's somewhere in their travel. The hi ship's never do
+    (clearance.py sets the limits of the travel), but armour and hatches on a housing reach a few centimetres further."""
+    if len(pieces) < 2: return set()
+    moving = {}; c = np.array([com.x, com.z, -com.y]); axes = lambda x: x.tris()[..., [0, 2, 1]] * [1, 1, -1]
+    for j, (head, gun) in pieces.items():
+        t, mirrored = mounts[j]; yaw, pitch, up = motion.pivots(t, mirrored); yaw, pitch = (yaw - c) * f, (pitch - c) * f
+        moving[j] = motion.Turret(limits[j] if limits else {}, yaw, (axes(head[0]) - yaw) @ up, (axes(gun[0]) - pitch) @ up, (pitch - yaw) @ up, up)
+    return {j for pair in combinations(moving, 2) if motion.collision(moving[pair[0]], moving[pair[1]]) for j in pair}
 
 
 def prepare(built):
@@ -60,10 +133,12 @@ def prepare(built):
     shift = com - mid; marks = [[(Vector(v) + shift) * f for v in m] for m in _corners(ob.data, [i for i, d in enumerate(decal.data) if d.value])] if decal else []
     where = lambda x: [(k, tuple(round(c, 3) for c in p)) for k, p, *_ in x['sockets']]; sockets = where(res)
 
-    armour = armoured(sp); ob, rs, rr = S.build({**sp, 'round': ROUND[not armour]}); me = ob.data
+    wear = _wear(ob, s, res['names']) if s.get('wear') else None
+    armour = armoured(sp); ob, rs, rr = S.build(round_spec(sp, com)); me = ob.data
     if where(rr) != sockets: raise SystemExit(f"{sp['seed']}: the round build of the ship has other sockets: no ultra version")
-    me.transform(Matrix.Translation(rr['com'] - mid)); names = rr['names']
-    if rs.get('wear'): paint.weather(me, names, rs)
+    names = rr['names']
+    if wear: _lend(me, names, wear)
+    me.transform(Matrix.Translation(com - mid))
     ultra.flatten(me, f, sp['size'])
     d = ultra.Dresser(me, names, rr['nozzles'], rs, f, mid, marks, armour); d.layout()
     levels = []
@@ -76,17 +151,28 @@ def prepare(built):
         base = ultra.Soup.of(m, f); shown = np.array(d.decal)[base.src] == 0; levels.append(base.pick(shown))
     sheet = d.dress(levels[0]); plated = np.zeros(len(me.polygons), bool); plated[sorted(d.plated)] = True
     glow = (M.exhaust_burn, M.glow_disc, paint.LIGHTS)
+    bare = []                                                   # the turrets without their fittings
     for i, base in enumerate(levels):
+        guns = base.pick(base.tag > 0); guns.co[:, 1] -= shift.y * f; bare.append(guns)
         floor = plated[base.src] & ~np.isin(base.mat, glow); base.col[floor[base.owner()]] *= .45     # what shows in the gaps
         full = base + sheet.soup(light=i == 1); full.co[:, 1] -= shift.y * f; levels[i] = full
     com_y = com.y * f; pieces = {}; cut = [np.zeros(len(x.count), bool) for x in levels]
-    by_sock = {t['socket']: (n, t) for n, t in enumerate(rr['turrets'])}
+    by_sock = {t['socket']: (n, t) for n, t in enumerate(rr['turrets'])}; mounts = {}
+
+    def piece(j, x, k):
+        """Turret j's faces in a level: 0 its head, 1 its gun."""
+        t, mirrored = mounts[j]; y = t['yaw'].y; side = 0 if abs(y) < 1e-3 else (-1 if mirrored else 1) * (1 if y > 0 else -1)
+        return (x.tag == 2 * by_sock[t['socket']][0] + 1 + k) & ((x.centres()[:, 1] + com_y) * side > 0 if side else True)
+
     for j, (si, mirrored) in enumerate(arcs.weapon_sources(rr, rs.get('symmetry_y'))):
         if si not in by_sock: continue
-        n, t = by_sock[si]; y = t['yaw'].y; side = 0 if abs(y) < 1e-3 else (-1 if mirrored else 1) * (1 if y > 0 else -1); pieces[j] = ([], [])
+        mounts[j] = by_sock[si][1], mirrored; pieces[j] = ([], [])
         for i, x in enumerate(levels):
-            on = (x.centres()[:, 1] + com_y) * side > 0 if side else True
-            for k in (0, 1): mask = (x.tag == 2 * n + 1 + k) & on; cut[i] |= mask; pieces[j][k].append(x.pick(mask))
+            for k in (0, 1): mask = piece(j, x, k); cut[i] |= mask; pieces[j][k].append(x.pick(mask))
+    dressed = set(pieces)
+    while touching := _touching(pieces, mounts, keep.get('arcs'), com, f) & dressed:
+        for j in sorted(touching): pieces[j] = tuple([x.pick(piece(j, x, k)) for x in bare] for k in (0, 1))
+        dressed -= touching
     hull = [x.pick(~c) for x, c in zip(levels, cut)]; reach = export.AO_RADIUS * sp['size']
     for i, x in enumerate(hull):
         rays = AO_RAYS if i == 0 else 16

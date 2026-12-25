@@ -382,7 +382,8 @@ python shipkit.py proto                               # proto/에 Godot 함대�
   PX_PER_RAD; 그것의 정상의 아래 광선 (조각 당 5 x 5, 그것의 부속의 뒤에의 밑에 가는: 천장) 플러스
   그 위에 레벨의 포인트는 decimated 도금을 찾습니다. 리프트 = 상단 + 2 단계 (레벨 끝, MARK_LOD [ 1] = 3 px
   거리), 그렇지 않으면 (수준의 끝에 1 단계) 가장 떠있을 수 있습니다, MARK_LOD [ 2] = 4 PX는 레벨의 시작에서
-  가장 낮은 지점; 광선이 놓친 경우 그 수준에서 떨어 뜨리거나, 레벨의 표면 아래에서 시작하거나, 맞지 않습니다.
+  가장 낮은 지점(장갑판이 있는 ultra LOD1은 광선의 4분의 1이 더 낮은 높이. 가장 낮은 지점이 판 사이 틈의 바닥이라
+  65 px 문장이 53 m에서 사라졌습니다); 광선이 놓친 경우 그 수준에서 떨어 뜨리거나, 레벨의 표면 아래에서 시작하거나, 맞지 않습니다.
   레벨의 '빛'표면 아래에 남아 LOD0 s (가장 작은 것부터 시작) Godot 보다 짧지 않은 레벨 리스트를 거부한다.
   서페이스의 소유). 유지 된 레벨은 구운 (new_from_object)과 들어 올린 데칼 얼굴이 추가됩니다. 기본 팩: 표시
   중앙값 1.25의 PX에서 사라 (3.9이었다), 최대 3.5 (21.4이었다; 안녕 62.8); +0.8% LOD1 -3 트리스 (안녕하세요 +0.3%).
@@ -402,14 +403,20 @@ python shipkit.py proto                               # proto/에 Godot 함대�
   (geometry.mesh.ROUND: revolve, 관, 등의 변 수. 빌드마다 되돌림) 소켓이 hi와 같은지 확인합니다. ultra.flatten은 휜 면을
   삼각형으로 나누어 판과 구운 메시를 맞춥니다. Dresser.layout은 판이 덮인 면에 닿는 모서리와 꼭짓점에서 모따기를 뺍니다.
   그렇게 하지 않으면 0.4 m 가시가 생깁니다. 이어서 dress, 배열 AO(Soup.occlude, 유리는 그늘을 만들지 않음)를 실행하고
-  보통 배를 다시 짓습니다(reset_scene이 모두 지우기 때문입니다). apply()는 make_far 뒤에 단계와 오차(COCKPIT, THROAT 제외),
+  보통 배를 다시 짓습니다(reset_scene이 모두 지우기 때문입니다).
+  round_spec: 둥근 배는 원래 배의 중심(spec 'origin')에 맞춰 짓습니다. paint.paint가 면의 자리로 수리 자국과 색조를 정하므로,
+  제 중심으로 지으면 커세어 전함 면적의 31%가 LOD2로 바뀔 때 다시 칠해졌습니다.
+  --wear: _wear가 모따기한 hi 메시의 마모를 가져오고 _lend가 둥근 배에 옮깁니다(weather()를 따로 쓰면 다른 판과 모서리를 골라
+  선체의 11%가 닳았다가 LOD2에서 1%가 됩니다). _touching: 장식이 회전 범위 안에서 다른 포탑에 닿는 포탑(커세어 cruiser_02)은
+  장식을 뺍니다. quality는 LOD1을 모따기 없는 둥근 배와 비교합니다(assembly.inspect). apply()는 make_far 뒤에 단계와 오차(COCKPIT, THROAT 제외),
   판 위로 옮긴 마킹, 먼 배 오차를 처리합니다. 충돌, 소켓, 사격 범위, 먼 배 메시는 hi의 것입니다. 같은 씨앗은 바이트까지 같습니다.
   STYLE(모습별)의 'mix'는 큰·중간·작은 판 구역의 비율입니다. 작은 판은 어느 세력에도 쓰지 않습니다. 몰리면 벽돌처럼,
   커세어 전함에서는 'ㅁㅁ' 줄처럼 보입니다. cells()는 삼각형에 가까운 면을 긴 쪽으로만 가로질러 자릅니다. 두 방향으로
   자르면 긴 변을 따라 조각이 남습니다(면마다 삼각형 4개, 지금은 1.2개).
   Dresser.marked는 마킹 밑의 판을 평평하게 둡니다. 숫자 사이 틈이 판 중앙에 오면 놓치던 오류("33" 위의 분사구)는
   tests/test_ultra.py가 검사합니다. 텍스처는 closeup.textures가 make_textures.main(4096, 폴더)로 shipkit/textures/4096에
-  한 번 그립니다(gitignore). paint.MAPS가 TEX보다 우선합니다. JPEG 품질(92)은 export_jpeg_quality가 아니라
+  한 번 그립니다(gitignore. 'done'에 make_textures.py의 해시를 적어 두고 바뀌면 다시 그립니다. 완성한 파일을 통째로 옮기므로
+  여러 빌드를 함께 돌려도 됩니다). paint.MAPS가 TEX보다 우선합니다. JPEG 품질(92)은 export_jpeg_quality가 아니라
   export_image_quality로 정합니다. 전투기의 canopy는 BLEND(closeup.GLASS)이며 애드온이 'lights'처럼 보통 알파로 바꿉니다.
   그대로 두면 유리 그림자가 조종석을 어둡게 합니다. 시험(Godot 4.6.3, Compatibility): 10함종 x 3세력
   30척에서 검증기 오류 0, 가져오기 경고 0. 실제 GPU의 프레임 속도는 재지 않았습니다.
@@ -681,7 +688,9 @@ python shipkit.py proto                               # proto/에 Godot 함대�
   첫 번째 루프를 가진 마지막 비트에서 (다시 메모리 순서): sg. extrude_face은 1 e -6 아래의 구성 요소를 0으로 만듭니다.
   축 정렬 얼굴은 축을 따라 정확하게 움직입니다 (2026-12 홀드 탱크 캡 및화물 랙이 1 e -9로 이동 할 때까지).
   포인트 재정렬 과정마다 다르게: 8의 freighter_07 및 transport_07 -롤 팩당 차이가 있음
-  두 개의 전체 빌드 사이에 LOD1 2 tris). 질량의 중심에 대한 동일한: Blender의 origin_set는에 의해 배를 이동
+  두 개의 전체 빌드 사이에 LOD1 2 tris). 같은 이유로 weapons.Kit._recess(포구, 렌즈)는 덮개 면의 방향을 축 그대로 정합니다
+  (create_cone은 덮개 면을 메모리 순서로 고른 꼭짓점에서 시작합니다. 커세어 cruiser_02의 ultra 포신이 네 번에 한 번 달랐습니다).
+  res['nozzles']도 자리 순서로 정렬합니다(엔진 칸은 메모리 순서로 나오므로 freighter_01의 ultra 노즐 조각 순서가 절반의 빌드에서 달랐습니다). 질량의 중심에 대한 동일한: Blender의 origin_set는에 의해 배를 이동
   빌드마다 ±1e-8 정도 달라져 반올림 후 서로 다른 점이 되었습니다. 미러 처리에서는 symmetrize가 각 모서리를 자릅니다.
   첫 번째 점과 dissolve_degenerate에서 y = 0을 교차하면 짧은 가장자리의 두 번째 점이 유지되므로 중심점이
   마지막 비트에 의해 이동됨 (freighter_04은 4 프로세스 각각에서 다르며 혼자 제작됨): cut_centre은 이러한 가장자리를 분할합니다.

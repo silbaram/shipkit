@@ -4,6 +4,7 @@ from collections import defaultdict
 import bpy
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
+import closeup
 import shipspec as S
 from geometry.mesh import is_hull_part
 from validation.design import design_problems
@@ -45,20 +46,18 @@ def detached(points, groups, tolerance):
     return surfaces
 
 
-def missing_surfaces(ob, res, hull, length):
+def missing_surfaces(mesh, names, hull, length, scale):
     """Check that the fixed surfaces reconstructed from today's parts really occur in the input GLB.
     Export offsets markings and separates the moving pieces into their own nodes."""
     vertices = set(map(tuple, hull.reshape(-1, 3)))
     tree = KDTree(len(vertices))
     for i, v in enumerate(vertices): tree.insert(v, i)
     tree.balance()
-    mesh = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
     addr, turret, decal = (mesh.attributes[k].data for k in ('addr', 'turret', 'decal'))
-    scale = length / ob.dimensions.x
     visited, missing = set(), set()
     for f in mesh.polygons:
         if turret[f.index].value > 0 or decal[f.index].value: continue
-        name = res['names'][addr[f.index].value]
+        name = names[addr[f.index].value]
         if name in missing: continue
         for j in f.vertices:
             if j in visited: continue
@@ -74,10 +73,15 @@ def inspect(spec, row, signatures, hull):
     ob, s, res = S.build(spec)
     res['arcs'] = row['weapons']
     issues = [('design', problem) for problem in design_problems(spec, ob, s, res, signatures)]
-    missing = missing_surfaces(ob, res, hull, spec['size'])
+    finished = ob.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    mesh, scale = finished.data, spec['size'] / finished.dimensions.x
+    mounts = mount_issues(spec, ob, res, signatures[s['look']][spec['role']])
+    if spec.get('detail') == 'ultra':            # hull: its second level, which stands on the round build without bevels
+        ob, _, res = S.build(closeup.round_spec(spec, res['com']))
+        mesh = ob.data
+    missing = missing_surfaces(mesh, res['names'], hull, spec['size'], scale)
     if missing: issues.append(('geometry', ', '.join(missing)))
-    issues.extend(mount_issues(spec, ob, res, signatures[s['look']][spec['role']]))
-    return issues
+    return issues + mounts
 
 
 def mount_issues(spec, ob, res, required):
