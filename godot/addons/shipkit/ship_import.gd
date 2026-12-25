@@ -148,6 +148,8 @@ func _shapes_to_root(root: CollisionObject3D) -> void:
 # Godot imports BLEND with a depth pre-pass: one more draw per ship, and markings (lifted a little off the plating)
 # casting shadows. Plain alpha blending draws them once and casts none. They lie on an opaque hull, so nothing behind
 # them can show through: drawn first among the transparent things (lowest priority), everything in front comes after.
+# The see-through canopy of an ultra ship (material 'canopy', BLEND too) keeps the usual priority: its cockpit would lie
+# in the shadow of the glass.
 # Only the material the file made (no resource path): a material the user put in its place is theirs.
 func _materials(node: Node, done: Dictionary) -> void:
 	if node is MeshInstance3D and (node as MeshInstance3D).mesh:
@@ -162,11 +164,12 @@ func _materials(node: Node, done: Dictionary) -> void:
 					and (mesh as ArrayMesh).surface_get_format(s) & Mesh.ARRAY_FORMAT_COLOR:
 				done[m] = true
 				m.vertex_color_use_as_albedo = true
-			elif m.resource_name == "lights" \
+			elif m.resource_name in ["lights", "canopy"] \
 					and m.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS:
 				done[m] = true
 				m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-				m.render_priority = Material.RENDER_PRIORITY_MIN
+				if m.resource_name == "lights":
+					m.render_priority = Material.RENDER_PRIORITY_MIN
 	for child in node.get_children():
 		_materials(child, done)
 

@@ -14,6 +14,7 @@ cut them out into their own nodes.
 import math
 import bmesh, spaceship_generator as sg
 import paint
+from geometry import mesh as topology
 from mathutils import Vector, Matrix
 
 ROT_X = Matrix.Rotation(math.pi / 2, 4, 'Y')   # turn a z-axis cone/cylinder to point along +x
@@ -42,7 +43,7 @@ class Kit:
         if (mouth or caps == 'front') and (axis != 'x' or not caps):
             raise ValueError('A muzzle needs a capped, forward-facing tube')
         m = Matrix.Translation(cen) @ {'x': ROT_X, 'y': ROT_Y, 'z': Matrix.Identity(4)}[axis]
-        res = bmesh.ops.create_cone(self.bm, cap_ends=bool(caps), segments=segs, radius1=r,
+        res = bmesh.ops.create_cone(self.bm, cap_ends=bool(caps), segments=topology.sides(segs), radius1=r,
                                     radius2=r if r2 is None else r2, depth=length, matrix=m)
         if caps == 'front':
             faces = {f for v in res['verts'] for f in v.link_faces}
@@ -58,7 +59,7 @@ class Kit:
         entire recess on the same moving part, even for a luminous lens."""
         faces = {f for v in verts for f in v.link_faces}
         cap = max(faces, key=lambda f: axis.dot(f.calc_center_median()))
-        cap.normal_update()
+        cap.normal = axis            # exactly: a computed one varies in its last bits with the cap's first corner (memory order)
         bmesh.ops.inset_individual(self.bm, faces=[cap], thickness=rim, depth=-depth, use_even_offset=True)
         self._keep([*verts, *cap.verts], mat, part)
         # More specific material overrides are applied last by finish().
@@ -82,7 +83,7 @@ class Kit:
         self._keep(res['verts'], mat, part)
 
     def sphere(self, cen, r, mat=None, segs=12, rings=8, part=None):
-        res = bmesh.ops.create_uvsphere(self.bm, u_segments=segs, v_segments=rings, radius=r, matrix=Matrix.Translation(cen))
+        res = bmesh.ops.create_uvsphere(self.bm, u_segments=topology.sides(segs), v_segments=topology.sides(rings), radius=r, matrix=Matrix.Translation(cen))
         self._keep(res['verts'], mat, part)
 
     def _keep(self, verts, mat, part=None):

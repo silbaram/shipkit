@@ -6,6 +6,8 @@
                    A marking's own colour is painted per corner (COLOR_0 multiplies the base colour).
   decals_emit.png  512 px RGB: the lamp cells alone, black elsewhere (the material's emission: markings don't glow)
   decals.json      where each cell is, in UV (u0, v0, u1, v1), and the lamp cell centres (paint.py reads it)
+Cells filled to their edge (lamps, hazard, solid) stand GAP px clear of every other cell, round the atlas' own edges too:
+a marking is mapped to its cell's very edge, where filtering and mips read the texels beyond.
 Shapes are drawn as distance tests on a 4x grid and averaged down, so their alpha has a soft one-pixel edge.
 Clear texels carry the adjacent ink colour for filtering.
 Run:  python shipkit/textures/make_decals.py  (bpy and numpy)."""
@@ -14,6 +16,7 @@ import os, json, math, numpy as np, bpy
 HERE = os.path.dirname(os.path.abspath(__file__))
 N = 2048                    # atlas size
 SS = 4                      # supersampling
+GAP = 128                   # clear px round the full cells: the first 7 mip levels read none of them from a marking
 CHARS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-'
 GW, GH = 96, 128            # glyph cell (px); the shape fills a 4 x 6 grid, 18 px a unit, centred
 LAMPS = {'red': (1, .08, .05), 'green': (.08, 1, .22), 'white': (1, .97, .9), 'amber': (1, .55, .1)}
@@ -254,8 +257,9 @@ def main():
         if color is not None: rgb[y:y + h, x:x + w] = color
         cells[name] = [x / N, 1 - (y + h) / N, (x + w) / N, 1 - y / N]  # UV: v up
     lamps = {}
-    for k, (name, c) in enumerate(LAMPS.items()):                          # 2 x 2 cells of 128 px, top left
-        x, y = (k % 2) * 128, (k // 2) * 128
+    full = 1664 + GAP                                                       # the full cells' row, below all the others
+    for k, (name, c) in enumerate(LAMPS.items()):                          # a row of 128 px cells
+        x, y = GAP + k * 128, full
         put(f'lamp.{name}', x, y, 128, 128, 1.0, c); lamps[name] = [(x + 64) / N, 1 - (y + 64) / N]
     u = 18                                                                  # px per glyph grid unit
     for style, y0 in (('clean', 256), ('worn', 512)):
@@ -265,7 +269,7 @@ def main():
             m = np.zeros(X.shape, bool)
             for line in GLYPHS[ch]: m |= stroke(X, Y, line, HW)
             al = down(m); put(f'{style}.{ch}', x, y, GW, GH, wear(al, rng, .14, (0, 2)) if style == 'worn' else al)
-    for k in range(8):                                                     # navy emblems: 7 beside the lamps, 1 below
+    for k in range(8):                                                     # navy emblems: 7 on top, 1 below
         x, y = (256 + k * 256, 0) if k < 7 else (0, 768)
         X, Y = grid(256, 256, -1.08, 1.08, -1.08, 1.08); put(f'navy.{k}', x, y, 256, 256, down(navy(k, X, Y)))
     for k in range(6):
@@ -277,10 +281,10 @@ def main():
         put(f"{'worn' if k >= 8 else 'clean'}.label{k % 8}", (k % 8) * 256, 1024 + (k // 8) * 128, 256, 128, wear(al, rng, .12, (0, 3)) if k >= 8 else al)
     X, Y = grid(256, 64, 0, 4, 0, 1)                                       # hazard stripes: 45 degrees, tile along u
     band = down(((X + Y) % 1) < .5)[..., None]; hz = band * np.array(HAZARD[0], np.float32) + (1 - band) * np.array(HAZARD[1], np.float32)
-    put('hazard', 0, 1280, 256, 64, 1.0, hz)
-    put('hazard_worn', 256, 1280, 256, 64, wear(np.ones((64, 256), np.float32), rng, .3), hz)
+    put('hazard', 768, full, 256, 64, 1.0, hz)
+    put('hazard_worn', 1152, full, 256, 64, wear(np.ones((64, 256), np.float32), rng, .3), hz)
     X, Y = grid(256, 128, -2.1, 2.1, -1.05, 1.05); put('tally', 512, 1280, 256, 128, wear(down(tally(X, Y, rng)), rng, .15))
-    put('solid', 768, 1280, 64, 64, 1.0)
+    put('solid', 1536, full, 64, 64, 1.0)
     for k in range(4):                                                     # sovereign emblems (clean), a row below
         X, Y = grid(256, 256, -1.08, 1.08, -1.08, 1.08)
         put(f'sovereign.{k}', k * 256, 1408, 256, 256, *outlined_gold(sovereign(k, X, Y)))
@@ -289,8 +293,8 @@ def main():
     img = bpy.data.images.new('decals', N, N, alpha=True)
     img.pixels[:] = np.dstack([rgb, a])[::-1].ravel()                      # Blender rows bottom up
     img.filepath_raw = os.path.join(HERE, 'decals.png'); img.file_format = 'PNG'; img.save(); bpy.data.images.remove(img)
-    n = 512; emit = np.zeros((n, n, 3), np.float32); s = n // 16              # the lamp cells alone (32 px each)
-    for k, c in enumerate(LAMPS.values()): emit[(k // 2) * s:(k // 2 + 1) * s, (k % 2) * s:(k % 2 + 1) * s] = c
+    n = 512; emit = np.zeros((n, n, 3), np.float32); s = N // n               # the lamp cells alone (32 px each)
+    for k, c in enumerate(LAMPS.values()): emit[full // s:(full + 128) // s, (GAP + k * 128) // s:(GAP + k * 128 + 128) // s] = c
     img = bpy.data.images.new('decals_emit', n, n)
     img.pixels[:] = np.dstack([emit, np.ones((n, n), np.float32)])[::-1].ravel()
     img.filepath_raw = os.path.join(HERE, 'decals_emit.png'); img.file_format = 'PNG'; img.save(); bpy.data.images.remove(img)

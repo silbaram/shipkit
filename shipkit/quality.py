@@ -70,6 +70,7 @@ def audit(pack, signatures, repeat, baseline=None):
         profile = args[2]
         digest, checks, issues, hull = motion.inspect(path, row)
         geometry[key] = digest
+        if spec.get('detail') == 'ultra': hull = motion.hull_level(path, 1)   # LOD0's bevels are new
         issues.extend(assembly.inspect(spec, row, signatures, hull))
         repeated = key in repeat or 'all' in repeat
         if repeated:

@@ -109,7 +109,7 @@ LOD Nodes and distant spacecraft nodes are outside the scene, so only the body c
 | Key | Value | Meaning. |
 |---|---|---|
 | `shipkit` | `1` | Spaceship created by Kit (form 1: meter, front +X). Godot The add-on will only run files with this mark and check your hand |
-| `lod_error_m` | `[0.0267, 0.0596, 0.2278]` | LOD1 to 3 is the farthest distance from the original shape, meters. Every step. |
+| `lod_error_m` | `[0.0267, 0.0596, 0.2278]` | LOD1 to 3 is the farthest distance from the original shape, meters. Every step. `ultra` has two more close-up levels in front, so LOD1 to 5. Parts inside nozzles and cockpits are left out of its errors |
 | `MSFT_screencoverage` | `[0.0624, 0.0125, 0.0009, 0.0]` | Hint for another engine: The aspect ratio at 1080 p where the error at that stage is 1 pixels. The last 0 is missing. |
 | `far_node` | `"fighter_01_FAR"` | far mesh node name |
 | `far_m` | `123.81` | Distance to distant spacecraft, meters |
@@ -168,7 +168,7 @@ If you have LOD steps on a distant spacecraft, you have `lod_error_m`, `MSFT_scr
 |---|---|---|
 | `hull`, `hull_dark` | Opaque | Panel, roughness and normal textures. Corsair uses `hull_base_worn` for worn panels and `hull_lights_base_worn` for `hull_lights`. The metallic and roughness multipliers for `hull` vary by faction (`paint.FINISH`). Vanguard matte titanium uses 0.2 / 1, Corsair forged graphite 0.32 / 1 and Sovereign satin ceramic 0.08 / 0.48. |
 | `hull_lights`, `exhaust_burn`, `glow_disc` | Opaque, Emission | `KHR_materials_emissive_strength`. `hull_lights` is the same as `hull`. |
-| `canopy` | Opacity | A spaceship with a cockpit. Each glass is faction (Vanguard blue, Corsair almost black visor, Sovereign amber) |
+| `canopy` | Opaque (`alphaMode: BLEND` on `ultra` fighters) | A spaceship with a cockpit. Each glass is faction (Vanguard blue, Corsair almost black visor, Sovereign amber) |
 | `lights` | `alphaMode: BLEND`, emission | Marker Lenses`decals.png`). Corsair fighter's nose under the red sighting lens is also this material, but it's not a back, so there's no `socket_light_N`. |
 | `trim` | Opaque, metallic 0.78~0.85 | Metal Te: Sovereign gold te (with cante, optical miner lens te), Corsair copper heat sink and low temperature sphere, `halo` nozzle te (plate texture) |
 

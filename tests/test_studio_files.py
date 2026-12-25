@@ -14,6 +14,7 @@ import balance
 import catalog
 import quality
 import roles
+from profiles import PROFILES
 from studio import Build, CLI, Design, recent
 import studio_files as files
 
@@ -125,6 +126,16 @@ class SavedSettings(unittest.TestCase):
         path.write_text(json.dumps(spec), encoding='utf8')
         with self.assertRaisesRegex(ValueError, 'lost_drill'):
             files.load_settings(path, self.root)
+
+    def test_ultra_blueprint_opens_at_high_quality(self):
+        spec = roles.ship_from_role('fighter', '4', 'outlaw')
+        spec.update({k: v for k, v in PROFILES['ultra'].items() if k in ('bevel_segments', 'bevel_limit', 'bevel_profile', 'detail')})
+        path = self.root / 'fighter_05.spec.json'
+        path.write_text(json.dumps(spec), encoding='utf8')
+        design, notes = files.load_settings(path, self.root)
+        self.assertEqual(design, Design('fighter', 'outlaw', seed=4, profile='hi', parent=self.root))
+        self.assertTrue(any('ultra' in n for n in notes))
+        design.filename()
 
     def test_save_reopen_rebuild_and_delivery(self):
         def run(design):

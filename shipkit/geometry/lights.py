@@ -7,7 +7,7 @@ from mathutils.bvhtree import BVHTree
 import spaceship_generator as sg
 import paint
 import weapons
-from .mesh import is_hull_part
+from .mesh import is_hull_part, sides
 
 
 # ---- lamps -----------------------------------------------------------------------------
@@ -22,9 +22,9 @@ def _lamp(bm, p, n, e):
     z = n.normalized(); r = Vector((1, 0, 0)) if abs(z.x) < .9 else Vector((0, 0, 1))
     x = (r - z * r.dot(z)).normalized(); y = z.cross(x)
     m = Matrix((x, y, z)).transposed().to_4x4(); m.translation = p
-    base = bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=.55 * e, radius2=.5 * e, depth=.5 * e,
+    base = bmesh.ops.create_cone(bm, cap_ends=True, segments=sides(8), radius1=.55 * e, radius2=.5 * e, depth=.5 * e,
                                  matrix=m @ Matrix.Translation((0, 0, .25 * e)))
-    lens = bmesh.ops.create_uvsphere(bm, u_segments=8, v_segments=4, radius=.44 * e, matrix=m @ Matrix.Translation((0, 0, .5 * e)))
+    lens = bmesh.ops.create_uvsphere(bm, u_segments=sides(8), v_segments=sides(8) // 2, radius=.44 * e, matrix=m @ Matrix.Translation((0, 0, .5 * e)))
     out = []
     for res, mat in ((base, sg.Material.hull), (lens, paint.LIGHTS)):
         vs = set(res['verts']); fs = [f for f in bm.faces if set(f.verts) <= vs]

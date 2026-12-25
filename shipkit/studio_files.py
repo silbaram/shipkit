@@ -75,6 +75,9 @@ def from_spec(path, spec, parent, notes):
     profile = catalog.spec_profile(spec)
     if not profile:
         notes.append('출력 품질을 확인할 수 없어 게임용으로 설정했습니다.')
+    elif profile == 'ultra':                       # Studio builds game and hi; an ultra ship is the hi one with closer levels
+        notes.append('ultra 설계도는 Studio에서 고품질(hi)로 엽니다. ultra로 다시 만들려면 명령줄에서 --profile ultra를 쓰세요.')
+        profile = 'hi'
     manifest = path.parent / 'fleet.json'
     embed = None
     if manifest.is_file():

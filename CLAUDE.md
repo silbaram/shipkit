@@ -382,7 +382,8 @@ Always run `check` and a `build` (it verifies) after a change. Same seed -> same
   PX_PER_RAD; rays down its normal (5 x 5 per piece, going on under the back of a part over it: a ceiling) plus the
   level's points over it find the decimated plating; lift = top + 2 steps to min(level end, MARK_LOD[1] = 3 px
   distance), else (1 step to the level's end) the most it may float, MARK_LOD[2] = 4 px at the level's start off the
-  lowest point; dropped from that level on if a ray misses, starts under the level's surface, or it won't fit; each
+  lowest point (ultra's plated LOD1: the height a quarter of the rays lie under; the lowest point was the bottom of a
+  seam between plates, and 65 px emblems went at 53 m); dropped from that level on if a ray misses, starts under the level's surface, or it won't fit; each
   level's 'lights' surface stays under LOD0's (smallest go first: Godot rejects a level list not shorter than the
   surface's own). Kept levels are baked (new_from_object) and the lifted decal faces appended. Default pack: marks
   vanish at median 1.25 px (was 3.9), max 3.5 (was 21.4; hi 62.8); +0.8% LOD1-3 tris (hi +0.3%).
@@ -390,11 +391,41 @@ Always run `check` and a `build` (it verifies) after a change. Same seed -> same
   level}; verify checks each level's 'lights' tris >= its markings and < LOD0's. arcs.lamp_faces skips 'mrk@' too.
   shipkit/glb.py: rewrites the GLB (off_scene: far node out of the scene with the ship's transform; LOD nodes ->
   MSFT_lod per node, COLOR_0 floats -> normalized RGBA bytes, images -> textures/), reads it for verify.
+- shipkit/closeup.py, geometry/ultra.py: the trial 'ultra' profile (2026-12, asked for by the owner; profiles.py 'detail': 'ultra';
+  not in --profile both). One name, two ways by class (the owner, 2026-12-25; closeup.armoured: recipe size[0] >=
+  PLATED_M 28): carrier, freighter and battleship wear armour plates all over (finish_cells); the other seven keep the
+  hull clean ('sites': only recesses, turrets, engines and cockpit are dressed) and get a few props (Dresser.props:
+  thruster blocks near bow and stern, then vents, hatches, service boxes; sized by S / STYLE size, so alike in every
+  faction; seat() shrinks one to .4 of its size on narrow faces, and one that fits nowhere gives way to another kind).
+  export_fleet runs the hi flow unchanged and closeup puts two levels in front: LOD0 (every plate,
+  vent, pipe, bevels where no plate lies: BEVEL 3 segments plated, 2 clean), LOD1 (the same without bevels and small parts), then the hi
+  mesh (LOD2) and its own levels; turret heads/guns the same. prepare() right after balance: builds the ship again with
+  spec 'round' (ROUND 4 plated, 3 clean; geometry.mesh.ROUND: sides of revolve, tubes, lamps; reset after every build), checks its sockets
+  against the hi build, ultra.flatten (triangulates bent faces: plates and the baked mesh must agree), Dresser.layout
+  (bevel weights: no edge or corner touching a plated face is bevelled, the bevel threw .4 m spikes there), dress,
+  AO on arrays (Soup.occlude, no shadow from glass), then the ordinary build again (reset_scene clears everything).
+  round_spec: the round build stands on the plain build's centre (spec 'origin'), because paint.paint draws patches and
+  tones by a face's place (about its own centre 31% of a corsair battleship was painted anew at the LOD2 switch).
+  --wear: _wear takes the wear of the bevelled hi mesh, _lend lays it on the round build (weather() there picked other
+  plates and edges: 11% of the hull worn, 1% at LOD2). _touching: a turret whose fittings reach another turret in its
+  travel (corsair cruiser_02) loses them. quality compares LOD1 with the unbevelled round build (assembly.inspect).
+  apply() after make_far: levels, errors (sources COCKPIT and THROAT are left out), decals moved onto the plates,
+  far errors + the hi level's. Collision, sockets, arcs, far mesh stay hi's. Same seed -> byte-identical.
+  STYLE (by look): 'mix' = share of regions with big/medium/small plates (no small ones in any faction: their clusters
+  read as brickwork, on a corsair battleship as rows of 'ㅁㅁ'); cells(): a triangle or nearly one is cut across its
+  length only (cuts both ways left shards along its long edge: 4 triangles a face, now 1.2). Dresser.marked: plates under a marking stay plain; a number wholly inside a plate with the gap between
+  its digits at the plate's centre was missed once (a thruster block on "33"): tests/test_ultra.py.
+  Textures: closeup.textures draws make_textures.main(4096, folder) once into shipkit/textures/4096 (gitignored; 'done'
+  holds the hash of make_textures.py: drawn again when it changes; files are moved in whole, builds may run side by side),
+  paint.MAPS overrides TEX; export_image_quality (not export_jpeg_quality) sets the exporter's JPEG quality (92).
+  The fighters' canopy is BLEND (closeup.GLASS); the add-on makes it plain alpha as 'lights', or its shadow darkens the cockpit.
+  Trial (Godot 4.6.3, Compatibility): 30 ships, 10 classes x 3 factions: validator 0 errors, import 0 warnings.
+  Frame rates on a real GPU: not measured.
 - shipkit/checks.py: role check and re-import check (verify counts triangles from the GLB's index accessors: Blender's
   importer drops a face doubled back on another, which Decimate makes; markings: lights alphaMode BLEND, enough tris).
   check_roles also fails a ship with one-sided parts (res['asym']) whose centre (res['com'].y) is more than ASYM_COM
   (.12, design_system 04's asymmetric balance limit) of its width off the centre line ('lopsided'; corsairs reach .097).
-  profiles.py: game/hi settings, LOD ratios, default roles, FACTIONS / LOOK_OF.
+  profiles.py: game/hi (and trial ultra) settings, LOD ratios, default roles, FACTIONS / LOOK_OF.
 - shipkit/parts/*.json, shipkit/roles/*.json: the kit content. Part kind = JSON "kind" (none = wing: the arm_* parts; belt = side armour; drill = miner's bow drill; cutter = drill on a mining arm's tip; cargo shapes: boxes, tank, the HOLDS, hopper). Recipe "style" (optional) = detail table per direction. Recipes hold no colours (paint.FACTIONS
   does). "looks" {look: {share, any recipe keys}}: roles.recipe_for(name, look) lays a look's keys over the shared ones
   and keeps only slots whose "looks" list (if any) holds it; roles.shares (default 1 each); roles.look: ship k of a role
@@ -431,7 +462,10 @@ Always run `check` and a `build` (it verifies) after a change. Same seed -> same
   windows(): DECKS = 4 rows per 4 m tile (1 m
   apart: standard, round, LONG panoramic, slim), rooms of lit (~75%, warm/white/cool/amber LIGHT) and dark windows, seed
   33 (picked for lit rows). textures/make_decals.py (make_textures calls it): decals.png (2048 RGBA atlas), decals_emit
-  (512, lamp cells), decals.json (cells as UV boxes, v up): lamp cells (red, green / white, amber) top left, stencil
+  (512, lamp cells), decals.json (cells as UV boxes, v up): lamp cells (red, green, white, amber), hazard and solid
+  in a row near the bottom, make_decals.GAP (128 px) clear of every other cell, round the atlas' edges too (a marking is
+  mapped to its cell's very edge: until 2026-12-25 the lamps touched the digits 0-2, navy.0 and, round the edge, navy.6,
+  whose borders glowed green, amber or red; hazard drew lines on worn labels; tests/test_finish.py), stencil
   glyphs 0-9 A-Z - (octagonal pen on a 4 x 6 grid, clean and worn rows), emblems navy.0-7 / outlaw.0-5 (worn),
   label0-7 (clean, worn), hazard(_worn) (tiles along u), tally, solid; wear(): noise holes + scratches.
 - godot/addons/shipkit: msft_lod_gltf.gd (GLTFDocumentExtension, preflight OK for every glTF) keeps the off-scene LOD
@@ -655,7 +689,10 @@ Always run `check` and a `build` (it verifies) after a change. Same seed -> same
   in its last bits with its first loop (memory order again): sg.extrude_face zeroes components under 1e-6, so an
   axis-aligned face moves along its axis exactly (until 2026-12 hold tank caps and cargo racks moved off it by 1e-9
   differently per process, which reordered points: freighter_07 and transport_07 of an 8-per-role pack differed
-  between two full builds, LOD1 by 2 tris). The same for the centre of mass: Blender's origin_set moved a ship by
+  between two full builds, LOD1 by 2 tris). weapons.Kit._recess (muzzles, lenses) sets the cap's normal to its axis for
+  the same reason (create_cone starts a cap at a corner picked by memory order: corsair cruiser_02's ultra gun differed
+  in 1 of 4 builds), and res['nozzles'] is sorted by place (an engine block's cells come in memory order: freighter_01's
+  ultra petals changed order in half the builds). The same for the centre of mass: Blender's origin_set moved a ship by
   +-1e-8 differently from build to build, which rounded points apart. And for the mirror: symmetrize cuts each edge
   crossing y = 0 from its first point and dissolve_degenerate keeps a short edge's second point, so centre points
   moved by their last bit (freighter_04 differed in each of 4 processes, built alone): cut_centre splits those edges

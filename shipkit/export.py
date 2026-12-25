@@ -8,6 +8,7 @@ from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 from profiles import PROFILES, ROLES, FACTIONS
 import catalog
+import closeup
 import credits
 from geometry import mesh as topology
 from geometry.blueprint import part as load_part
@@ -290,7 +291,7 @@ def decal_lift(d):
     """How far a decal stands off the plating to win the depth test at d metres (DECAL_DEPTH): 2 depth steps."""
     return DECAL_DEPTH[2] * d ** 2 / (DECAL_DEPTH[0] * 2 ** DECAL_DEPTH[1])
 
-def mark_lods(me, groups, lods, err, far_m, off):
+def mark_lods(me, groups, lods, err, far_m, off, plated=0):
     """The markings in the LOD levels too (until 2026-12 LOD0 alone drew them: a hull number 3-23 px tall vanished
     where LOD1 took over). Level k is drawn from err[k] * PX_PER_RAD metres (its error looks 1 px tall there) to the
     next level or the far mesh. A marking (decal_groups) stays in it while it is MARK_LOD[0] px or more there, laid on
@@ -298,8 +299,9 @@ def mark_lods(me, groups, lods, err, far_m, off):
     them, peaks between the rays) find the decimated plating, going on under the back of a part that stands over the
     marking (the room under it, a ceiling, as in LOD0). The decal stands 2 depth steps (decal_lift) above the
     highest point as far as it is MARK_LOD[1] px or more, and at least 1 step to the level's end; it may float at
-    most MARK_LOD[2] px (at the level's start) off the lowest point and stays under the ceiling. Else it goes, from
-    this level on, as where a ray misses or finds the level's surface above it. Godot takes a level's surface only
+    most MARK_LOD[2] px (at the level's start) off the lowest point and stays under the ceiling. In the first `plated`
+    levels (an ultra ship's armour plates) a quarter of the rays may end lower: the seams between plates are narrow and
+    deep, and a decal over one doesn't float. Else it goes, from this level on, as where a ray misses or finds the level's surface above it. Godot takes a level's surface only
     with fewer triangles than LOD0's, so each level's 'lights' surface (lamp lenses and its markings) keeps under
     LOD0's: the smallest markings go first. Levels that get markings are baked (Decimate applied). me: LOD0, its
     decals `off` metres off the plating; err: the levels' errors (metres).
@@ -342,7 +344,7 @@ def mark_lods(me, groups, lods, err, far_m, off):
             n, u, v, h0, size, pts, boxes, tris = info[gi]
             hs = [surface(bvh, p, n, cap) for p in pts]
             if None in hs: continue
-            top = max(h for h, _ in hs); low = min(h for h, _ in hs); ceil = min(c for _, c in hs)
+            top = max(h for h, _ in hs); low = sorted(h for h, _ in hs)[len(hs) // 4 if k < plated else 0]; ceil = min(c for _, c in hs)
             for a0, a1, b0, b1 in boxes:                           # the level's points over a piece: peaks between rays
                 c = u * ((a0 + a1) / 2) + v * ((b0 + b1) / 2) + n * h0
                 for co, _, _ in kd.find_range(c, math.hypot(a1 - a0, b1 - b0) / 2 + cap):
@@ -555,9 +557,12 @@ def export_fleet(out, profile='game', per_role=3, role_list=ROLES, only=None, pr
             t0 = time.time()
             if not manifest:
                 os.makedirs(OUT, exist_ok=seed is None)
-            finish = {k: pf[k] for k in ('bevel_segments', 'bevel_limit', 'bevel_profile') if k in pf}
+            finish = {k: pf[k] for k in ('bevel_segments', 'bevel_limit', 'bevel_profile', 'detail') if k in pf}
             original = balance.build_role(role, number, check=check_balance, extra={**finish, **settings})
-            sp, ob, s, res, bal = balance.edit_part(original, manual_part) if manual_part else original
+            if manual_part: original = balance.edit_part(original, manual_part)
+            rich = None
+            if pf.get('detail') == 'ultra': original, rich = closeup.prepare(original)   # its close-up levels, put on at the end
+            sp, ob, s, res, bal = original
             del original
             dg = bpy.context.evaluated_depsgraph_get()            # bake bevel so LODs, UVs and sockets see the final shape
             me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg)); ob.modifiers.clear(); ob.data = me
@@ -622,7 +627,7 @@ def export_fleet(out, profile='game', per_role=3, role_list=ROLES, only=None, pr
                     ho['socket'] = f'socket_{kind}_{i}'; ho['weapon'] = kind; ho['up'] = 1 if up >= 0 else -1
                     loc, parent = Mg.inverted() @ loc, go; heads += [ho, go]; levels[ho.name] = lv
                     tlist.append({'node': ho.name, 'gun': go.name, 'socket': f'socket_{kind}_{i}',
-                                  'tris': sum(len(p.vertices) - 2 for m in (hm, gm) for p in m.polygons)})
+                                  'tris': sum(len(p.vertices) - 2 for m in (hm, gm) for p in m.polygons), **({'at': j} if rich else {})})
                 e = socket(f'socket_{kind}_{i}', loc, parent, Vector((1, 0, 0)))
                 e['weapon'] = kind; e['mount'] = mnt; e['up'] = 1 if up >= 0 else -1
                 if arc:
@@ -675,7 +680,16 @@ def export_fleet(out, profile='game', per_role=3, role_list=ROLES, only=None, pr
             # merged FAR meshes already have their own texture projection.
             for piece in heads + tl:
                 uvbox.plain_panel(piece.data, FAR_UV)
-            mlods = mark_lods(me, dgroups, lods, err, fd if far else None, off) if dpolys else []   # markings in the levels too
+            shown = me, dgroups
+            if rich:                                               # ultra: two richer levels before all this
+                up = closeup.apply(ob, bo, rich, tlist, tlods, lods, err, (fo, fe, fl, fle), dgroups if dpolys else [], off)
+                lods, err, tlods, (fe, fle), off = up['lods'], up['err'], up['tlods'], up['far'], up['offset']
+                shown = up['marks']; tl = [lo for v in tlods.values() for lo in v[0]]
+                for t in tlist:
+                    t['lod_tris'] = {k: [tri_n(lo) for lo in tlods[t[n]][0]] for k, n in (('head', 'node'), ('gun', 'gun'))}
+                    t['lod_error_m'] = {k: tlods[t[n]][1] for k, n in (('head', 'node'), ('gun', 'gun'))}
+            mlods = mark_lods(*shown, lods, err, fd if far else None, off, plated=int(bool(rich))) if dpolys else []   # markings in the levels too
+            mtris = sum(len(shown[0].polygons[i].vertices) - 2 for g in shown[1] for i in g) if dpolys else 0
             bm = bmesh.new()                                       # hull of the points alone, so no ship face is left inside it
             for co in [v.co for v in bo.data.vertices] + at_rest: bm.verts.new(co)   # turrets as they stand, no markings
             bm_me = bo.data; bpy.data.objects.remove(bo); bpy.data.meshes.remove(bm_me)
@@ -701,7 +715,7 @@ def export_fleet(out, profile='game', per_role=3, role_list=ROLES, only=None, pr
                 validate_export_mesh(o.data, reduced=not o.modifiers)
             for o in [ob, col] + lods + socks + heads + tl + far: o.select_set(True)
             path = f'{OUT}/{name}.glb'
-            bpy.ops.export_scene.gltf(filepath=path, use_selection=True, export_apply=True, export_format='GLB', export_image_format=IMGFMT, export_extras=True)
+            bpy.ops.export_scene.gltf(filepath=path, use_selection=True, export_apply=True, export_format='GLB', export_image_format=IMGFMT, export_image_quality=pf.get('jpeg_quality', 75), export_extras=True)
             # no tangents on purpose: they add ~50% to the file, and engines (Godot included) make them on import
             if far: glb.off_scene(path, ob.name, [fo.name])        # out of the scene: only the add-on shows it, far away
             glb.lods_to_msft(path, {o.name: [lo.name for lo in v] for o, v in [(ob, lods)] + [(h, tlods[h.name][0]) for h in heads] + [(o, fl) for o in far[:1]] if v})
@@ -719,7 +733,7 @@ def export_fleet(out, profile='game', per_role=3, role_list=ROLES, only=None, pr
                      'lights': llist,
                      'markings': {**({k: s['marks'].get(k) for k in ('number', 'emblem', 'style')} if s.get('marks') else {}),
                                   'built': {k: res['marks_built'].count(k) for k in dict.fromkeys(res['marks_built'])},
-                                  'tris': sum(len(me.polygons[i].vertices) - 2 for i in dpolys), 'offset_m': round(off, 4),
+                                  'tris': mtris, 'offset_m': round(off, 4),
                                   'items': len(dgroups) if dpolys else 0, 'lods': mlods},
                      'expected_engines': roles.expected_engines(sp),
                      **({'far': {'node': fo.name, 'distance_m': fd, 'px': pf['far_px'], 'tris': tri(fo), 'error_m': fe,

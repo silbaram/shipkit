@@ -27,10 +27,10 @@ PM = WORK / TILE        # px per metre
 MEAN = .82              # hull_base.png's mean: ships render as bright as on the old texture (mean .8877, whose bumpy,
                         # tilted normal map darkened them ~8%), on which the faction colours (paint.FACTIONS) were picked
 
-def save(name, rgb):
+def save(name, rgb, folder=HERE):
     h, w = rgb.shape[:2]; img = bpy.data.images.new(name, w, h)
     img.pixels[:] = np.dstack([rgb, np.ones((h, w), np.float32)]).ravel()
-    img.filepath_raw = os.path.join(HERE, name); img.file_format = 'PNG'; img.save(); bpy.data.images.remove(img)
+    img.filepath_raw = os.path.join(folder, name); img.file_format = 'PNG'; img.save(); bpy.data.images.remove(img)
 
 def blur(a, sigma):
     """Gaussian blur that wraps (the textures tile), by FFT."""
@@ -220,7 +220,9 @@ def worn(A, lab, seam, rng):
         W[ys, xs] *= 1.22; W[ys, (xs + 1) % WORK] *= 1.15; W[(ys + 1) % WORK, xs] *= 1.08
     return W
 
-def main():
+def main(n=OUT_PX, folder=HERE):
+    """n px a tile into folder. Only the kit's own folder gets hull.json and the decals: the ultra profile's larger set
+    (closeup.textures) is the same drawing, not averaged down."""
     rng = np.random.default_rng(7)
     H, A, R, lab, plain = surface(rng)
     seam = (lab < 0).astype(np.float32)
@@ -228,7 +230,6 @@ def main():
     gy, gx = np.gradient(Hs)                                   # mm per mm (1 px = 1 mm): rows go up in v
     k = 1.0
     nrm = np.dstack([-gx * k, -gy * k, np.ones_like(Hs)]); nrm /= np.linalg.norm(nrm, axis=2, keepdims=True)
-    n = OUT_PX
     nrm = shrink(nrm, n); nrm /= np.linalg.norm(nrm, axis=2, keepdims=True)
     grime = np.clip(blur(seam, 5.0) * 1.8, 0, 1)               # dirt settles a little along the seams
     wear = blur(rng.standard_normal((WORK, WORK)).astype(np.float32), 260.0); wear /= np.abs(wear).max()
@@ -237,16 +238,17 @@ def main():
     rgh = np.clip(R + .08 * grime + .04 * wear, 0, 1)
     W = worn(A, lab, seam, rng)
     rgh = shrink(rgh, n)
-    save('hull_normal.png', nrm * .5 + .5)
-    save('hull_mr.png', np.dstack([np.ones_like(rgh), rgh, np.ones_like(rgh)]))
+    save('hull_normal.png', nrm * .5 + .5, folder)
+    save('hull_mr.png', np.dstack([np.ones_like(rgh), rgh, np.ones_like(rgh)]), folder)
     glass, frame, emit = windows(n)
-    save('hull_windows_emit.png', emit)
+    save('hull_windows_emit.png', emit, folder)
     Ls = []
     for tag, alb in (('', clean), ('_worn', clean * W)):
         base = shrink(alb, n); base = np.clip(base * (MEAN / base.mean()), 0, 1)
         g = np.repeat(base[..., None], 3, 2)
         lights = g * (1 - .6 * frame[..., None]) * (1 - glass[..., None]) + glass[..., None] * (GLASS + .85 * emit)
-        save(f'hull_base{tag}.png', g); save(f'hull_lights_base{tag}.png', lights); Ls.append(lights.mean(axis=2))
+        save(f'hull_base{tag}.png', g, folder); save(f'hull_lights_base{tag}.png', lights, folder); Ls.append(lights.mean(axis=2))
+    if folder != HERE: return
     # far_uv: a point of a plain panel (8 cm off its edges, off the window band) whose surroundings in both
     # window textures are nearest their plates' mean and flat, its roughness nearest FAR_ROUGH; the far mesh reads a
     # few texels round it
