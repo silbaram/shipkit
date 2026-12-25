@@ -24,6 +24,13 @@ Each feature is described in terms of **what it does, how it works, where to fin
 - [Armature placement and steps](../shipkit/geometry/armour.py) is made in `geometry.armour`, vents and normal outer plates are made in [`geometry.hull`](../shipkit/geometry/hull.py). The [`shipspec.build`](../shipkit/shipspec.py) secures the equipment and marking position first.
 - **Value:** I have a recipe `style`.)`LOOKS`)
 
+### Close-up detail (the trial `ultra`)
+
+- **What:** armour plates, vents, hatches, machinery bays, thrusters and a cockpit built on top of the finished ship. The ship itself does not change.
+- **How:** the ship is built once more with round parts cut four times finer (`round`), then every face gets plates sized in metres from the ship's length. Places with a marking keep a flat plate and the marking is laid on it again.
+- **Where:** [`geometry.ultra`](../shipkit/geometry/ultra.py) (shapes), [`closeup`](../shipkit/closeup.py) (adding the levels)
+- **Value:** `geometry.ultra.STYLE` sets plate size, the mix of big and small plates (`mix`), gaps, bolts and wear per faction. Vanguard has wide plates, Corsair small worn ones, Sovereign large smooth ones.
+
 ### Three factions (`look`)
 
 Each ship has one action. [design_system/](../design_system/README.en.md) Follow the three concepts and use the value as the old name. `regular`, `outlaw` AQUA) `sovereign` It's added. The fraction is set first, and the part follows the recipe of that fraction (`"looks"`).

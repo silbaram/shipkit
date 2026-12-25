@@ -95,7 +95,7 @@ plugin.gd (가져오기가 끝난 뒤): 그 배가 쓰는 textures/ 파일의 �
 
 Godot 4.7.2에서 일부 `hull` 재질이 GLB의 `COLOR_0`을 읽고도 바탕색에 곱하지 않아 선체가 하얗게 보였어요. 애드온은 꼭짓점 색이 있는 내장 `hull` 재질의 `vertex_color_use_as_albedo`를 켜요. 기존 프로젝트는 애드온을 갱신한 뒤 해당 GLB를 다시 가져오세요. 배를 다시 생성할 필요는 없어요. [가져온 재질 검사](09_quality.md#계열과-사용감-검사)로 실제 적용 여부를 확인할 수 있어요.
 
-glTF의 알파 블렌드 재질을 Godot는 깊이 선패스(`TRANSPARENCY_ALPHA_DEPTH_PRE_PASS`)로 가져와요. 그러면 배마다 그리기 호출이 하나 늘고, 판에서 살짝 뜬 마킹이 그림자를 드리워요. 애드온은 `lights` 재질을 보통 알파(`TRANSPARENCY_ALPHA`)로 바꾸고 `render_priority`를 가장 앞(-128)으로 둬요. 사용자가 바꿔 끼운 재질(파일로 저장된 재질)은 건드리지 않아요.
+glTF의 알파 블렌드 재질을 Godot는 깊이 선패스(`TRANSPARENCY_ALPHA_DEPTH_PRE_PASS`)로 가져와요. 그러면 배마다 그리기 호출이 하나 늘고, 판에서 살짝 뜬 마킹이 그림자를 드리워요. 애드온은 `lights` 재질을 보통 알파(`TRANSPARENCY_ALPHA`)로 바꾸고 `render_priority`를 가장 앞(-128)으로 둬요. `ultra` 전투기의 비치는 `canopy` 유리도 보통 알파로 바꿔요. 그대로 두면 유리가 그림자를 드리워 조종석 안이 깜깜해져요. 사용자가 바꿔 끼운 재질(파일로 저장된 재질)은 건드리지 않아요.
 
 ### 텍스처 밉맵
 

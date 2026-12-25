@@ -5,6 +5,7 @@ import bmesh
 from mathutils import Vector
 import spaceship_generator as sg
 import paint
+from . import mesh as topology
 from .mesh import rear_extent
 
 
@@ -87,16 +88,25 @@ NOZZLES = {
                3, {1: 'trim', 3: 'trim', 5: 'glow', 6: 'plug', 7: 'plug'}),
 }
 
+BUILT = []      # every nozzle of the ship being built: where it stands and its shape (shipspec.build -> resolved['nozzles'])
+
+def outline(shape):
+    """A round nozzle's outline with the ultra profile's extra sides; a square duct keeps its eight corners."""
+    if shape is not _ROUND or topology.ROUND == 1: return shape, 1
+    m = topology.sides(NOZZLE_SEGS)
+    return [(math.cos(t), math.sin(t)) for t in (math.pi / 2 + 2 * math.pi * i / m for i in range(m))], topology.ROUND
+
 def add_nozzle(bm, plate, bell, style='bell'):
     """Nozzle on a rear plate, a shell of its own whose open back sits in the hull (NOZZLES: the round bell, or a
     faction's square duct, ring can or halo): a collar, a neck, the bell or duct with a flat lip; inside, dark walls,
     then glowing walls down to a glowing throat. One exhaust_burn island per nozzle (engine sockets and the nozzle
     count rely on it). Oval on a long plate, at most 1.6:1."""
-    shape, prof, lip, mats = NOZZLES.get(style, NOZZLES['bell'])
+    shape, prof, lip, mats = NOZZLES.get(style, NOZZLES['bell']); shape, fine = outline(shape)
     n = plate.normal.copy(); c = plate.calc_center_bounds()
     w, h = rear_extent(plate); ry, rz = w * .43, h * .43
     ry, rz = min(ry, rz * 1.6), min(rz, ry * 1.6); R = min(ry, rz)
     Y = (Vector((0, 1, 0)) - n * n.y).normalized(); Z = Y.cross(n)
+    BUILT.append({'c': c.copy(), 'n': n, 'Y': Y, 'Z': Z, 'ry': ry, 'rz': rz, 'R': R, 'bell': bell, 'style': style})
     rings = []
     for a, b, rad in prof:
         d = a + b * bell
@@ -114,7 +124,7 @@ def add_nozzle(bm, plate, bell, style='bell'):
             band = mats.get(j)
             if j == glow: f.material_index = sg.Material.exhaust_burn
             elif band == 'trim': f.material_index = paint.TRIM
-            elif band == 'rim' or (band == 'clamps' and i % 3 != 2): f.material_index = sg.Material.hull
+            elif band == 'rim' or (band == 'clamps' and ((i - 1) // fine + 1) % 3 != 2): f.material_index = sg.Material.hull
             else: f.material_index = sg.Material.hull_dark
             faces.append(f)
     if prof[-1][2]:

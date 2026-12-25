@@ -95,7 +95,7 @@ Without the add-on, Godot creates LOD itself, which rarely reduces the hull (tri
 
 Godot Some of the `hull` material in 4.7.2 did not multiply by the base color even after reading GLB's `COLOR_0`, so Hull looked white. The add-on turns on `vertex_color_use_as_albedo` of the built-in `hull` material with vertex colors. Please refresh the add-on for your existing project and bring back that GLB. You don't have to recreate the ship. You can use the [Imported material inspection](09_quality.en.md#variants-and-wear) to see if it actually works.
 
-glTF's alpha blend material, Godot's deep sun pass (`TRANSPARENCY_ALPHA_DEPTH_PRE_PASS`). Then each ship gets one more draw calls, and a little marking on the board casts a shadow. The add-on normally replaces `lights` material with alpha (`TRANSPARENCY_ALPHA`) and sets `render_priority` to the front (-128). I don't touch the user-replaced material.
+glTF's alpha blend material, Godot's deep sun pass (`TRANSPARENCY_ALPHA_DEPTH_PRE_PASS`). Then each ship gets one more draw calls, and a little marking on the board casts a shadow. The add-on normally replaces `lights` material with alpha (`TRANSPARENCY_ALPHA`) and sets `render_priority` to the front (-128). The see-through `canopy` glass of an `ultra` fighter also gets plain alpha: otherwise the glass casts a shadow and the cockpit goes dark. I don't touch the user-replaced material.
 
 ### Texture Mipmap
 

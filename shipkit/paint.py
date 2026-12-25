@@ -76,8 +76,11 @@ OUTLAW_INK = [[.13, .62, .7], [.02, .42, .62], [.1, .86, .06]]   # outlaws' numb
 WINDOW_ROW = .625                 # v of the panoramic window row in a tile (make_textures DECKS/LONG): bridge bands sit on it
 
 # ---- materials ---------------------------------------------------------------------
+MAPS = None                       # a folder whose textures replace the kit's of the same name (ultra: 4096 px, closeup.py)
+
 def _img(name, data=False):
-    img = bpy.data.images.load(os.path.join(TEX, name), check_existing=True)
+    own = MAPS and os.path.join(MAPS, name)
+    img = bpy.data.images.load(own if own and os.path.exists(own) else os.path.join(TEX, name), check_existing=True)
     if data: img.colorspace_settings.name = 'Non-Color'
     return img
 

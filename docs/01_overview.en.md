@@ -85,10 +85,11 @@ shipkit/
   arcs.py                   Ray tests for firing angles clear of the hull
   balance.py                Retry oversized parts, obstructed weapons or excess triangles with a new variation seed
   paint.py                  8 base materials including trim, vertex colors, ambient occlusion (AO) and marking colors
+  closeup.py                Adds the ultra profile's two close-up levels in front of the hi ship (shapes in geometry/ultra.py)
   export.py                 Edge finishing, turret separation, UVs, sockets, LOD, far mesh, collision and GLB export
   glb.py                    GLB rewriting for MSFT_lod, off-scene nodes, color packing and texture extraction
   checks.py                 Recipe checks (check) and reimport verification (verify)
-  profiles.py               Output profiles (game, hi) and default class list
+  profiles.py               Output profiles (game, hi and the trial ultra) and default class list
   uvbox.py, rend.py         Box UV projection and previews
   parts/                    Part JSON files
   roles/                    Class recipe JSON files
@@ -133,4 +134,17 @@ Spaceships are the same. It is located in `shipkit/profiles.py`.
 | `game` | Only the large corners of the hull are straight once | 1024 px | Not game. |
 | `hi` | Round all edges sharper than 30 degrees in two steps | 2048 px | Close-up painting. |
 
-Both editions LOD Rate `[.5, .25, .12]` I'm sorry. LOD0 Triangular 50%, 25%, 12%). The far mesh is the distance from the spacecraft to 48 px on the screen.
+Both profiles use LOD ratios `[.5, .25, .12]` (50%, 25% and 12% of the LOD0 triangles). The far mesh takes over at the distance where the ship is 48 px long on screen.
+
+### The trial `ultra` profile
+
+For looking at a few ships very closely on a PC. It is still a trial, so `--profile both` leaves it out and you choose it yourself.
+
+```
+python shipkit.py build --profile ultra --only fighter_01,battleship_01 --roles fighter,battleship --out out
+```
+
+- **The ship is the same.** The same seed gives the hull, parts, sockets, turrets, collision mesh and far-mesh distance of `hi`. Two close-up levels go in front of the `hi` ship.
+- **What it adds:** armour plates with real gaps, vents, hatches, machinery bays, attitude thrusters, nozzles, barrels and lamps four times rounder, a glass canopy and cockpit on fighters, and 4096 px textures.
+- **Weight:** the five ships tried have 57k to 202k LOD0 triangles for fighters, 121k for a frigate and 282k for a battleship (turrets included), in GLBs of 5.8 to 28 MB. A ship takes 20 to 90 seconds.
+- **First run:** the 4096 px textures are drawn once into `shipkit/textures/4096/` (about 80 seconds). That folder stays out of the repository.

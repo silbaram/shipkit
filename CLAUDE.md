@@ -390,11 +390,29 @@ Always run `check` and a `build` (it verifies) after a change. Same seed -> same
   level}; verify checks each level's 'lights' tris >= its markings and < LOD0's. arcs.lamp_faces skips 'mrk@' too.
   shipkit/glb.py: rewrites the GLB (off_scene: far node out of the scene with the ship's transform; LOD nodes ->
   MSFT_lod per node, COLOR_0 floats -> normalized RGBA bytes, images -> textures/), reads it for verify.
+- shipkit/closeup.py, geometry/ultra.py: the trial 'ultra' profile (2026-12, asked for by the owner; profiles.py 'detail': 'ultra';
+  not in --profile both). export_fleet runs the hi flow unchanged and closeup puts two levels in front: LOD0 (every plate,
+  vent, pipe, 3-segment bevels where no plate lies), LOD1 (the same plates without bevels and small parts), then the hi
+  mesh (LOD2) and its own levels; turret heads/guns the same. prepare() right after balance: builds the ship again with
+  spec 'round' 4 (geometry.mesh.ROUND: sides of revolve, tubes, lamps; reset after every build), checks its sockets
+  against the hi build, ultra.flatten (triangulates bent faces: plates and the baked mesh must agree), Dresser.layout
+  (bevel weights: no edge or corner touching a plated face is bevelled, the bevel threw .4 m spikes there), dress,
+  AO on arrays (Soup.occlude, no shadow from glass), then the ordinary build again (reset_scene clears everything).
+  apply() after make_far: levels, errors (sources COCKPIT and THROAT are left out), decals moved onto the plates,
+  far errors + the hi level's. Collision, sockets, arcs, far mesh stay hi's. Same seed -> byte-identical.
+  STYLE (by look): 'mix' = share of regions with big/medium/small plates (vanguard few small: clusters of small plates
+  read as brickwork). Dresser.marked: plates under a marking stay plain; a number wholly inside a plate with the gap between
+  its digits at the plate's centre was missed once (a thruster block on "33"): tests/test_ultra.py.
+  Textures: closeup.textures draws make_textures.main(4096, folder) once into shipkit/textures/4096 (gitignored),
+  paint.MAPS overrides TEX; export_image_quality (not export_jpeg_quality) sets the exporter's JPEG quality (92).
+  The fighters' canopy is BLEND (closeup.GLASS); the add-on makes it plain alpha as 'lights', or its shadow darkens the cockpit.
+  Trial (Godot 4.6.3, Compatibility): fighter_01-03, frigate_01, battleship_01: validator 0 errors, import 0 warnings.
+  Frame rates on a real GPU: not measured.
 - shipkit/checks.py: role check and re-import check (verify counts triangles from the GLB's index accessors: Blender's
   importer drops a face doubled back on another, which Decimate makes; markings: lights alphaMode BLEND, enough tris).
   check_roles also fails a ship with one-sided parts (res['asym']) whose centre (res['com'].y) is more than ASYM_COM
   (.12, design_system 04's asymmetric balance limit) of its width off the centre line ('lopsided'; corsairs reach .097).
-  profiles.py: game/hi settings, LOD ratios, default roles, FACTIONS / LOOK_OF.
+  profiles.py: game/hi (and trial ultra) settings, LOD ratios, default roles, FACTIONS / LOOK_OF.
 - shipkit/parts/*.json, shipkit/roles/*.json: the kit content. Part kind = JSON "kind" (none = wing: the arm_* parts; belt = side armour; drill = miner's bow drill; cutter = drill on a mining arm's tip; cargo shapes: boxes, tank, the HOLDS, hopper). Recipe "style" (optional) = detail table per direction. Recipes hold no colours (paint.FACTIONS
   does). "looks" {look: {share, any recipe keys}}: roles.recipe_for(name, look) lays a look's keys over the shared ones
   and keeps only slots whose "looks" list (if any) holds it; roles.shares (default 1 each); roles.look: ship k of a role

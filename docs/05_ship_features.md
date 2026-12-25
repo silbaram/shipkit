@@ -24,6 +24,13 @@
 - [장갑판 배치와 단차](../shipkit/geometry/armour.py)는 `geometry.armour`에서, 통풍구와 일반 외판은 [`geometry.hull`](../shipkit/geometry/hull.py)에서 만들어요. [`shipspec.build`](../shipkit/shipspec.py)가 장비와 마킹 자리를 먼저 확보해요.
 - **값:** 레시피 `style`, 모습(`LOOKS`)
 
+### 근접 디테일(시험 중인 `ultra`)
+
+- **무엇:** 완성된 배 위에 장갑판, 환기구, 해치, 기계 칸, 분사구, 조종석을 덧지어요. 배 자체는 바꾸지 않아요.
+- **어떻게:** 둥근 부품을 네 배로 나눠 배를 한 번 더 짓고(`round`), 면마다 판을 깔아요. 판 크기는 배 길이에 맞춘 미터 값이에요. 마킹이 있는 자리는 평평한 판으로 두고 마킹을 그 위에 다시 올려요.
+- **어디:** [`geometry.ultra`](../shipkit/geometry/ultra.py)(형상), [`closeup`](../shipkit/closeup.py)(단계 붙이기)
+- **값:** `geometry.ultra.STYLE`: 세력마다 판 크기, 큰 판과 작은 판의 비율(`mix`), 틈, 볼트, 낡음. 이지스는 넓은 판, 커세어는 작고 낡은 판, 소버린은 크고 매끈한 판이에요.
+
 ### 세 세력 (`look`)
 
 배마다 세력이 하나예요. [design_system/](../design_system/README.md)의 세 컨셉을 따르고, 값은 예전 모습 이름을 그대로 써요(`regular`, `outlaw`)에 `sovereign`이 더해졌어요. 세력이 먼저 정해지고 부품이 그 세력의 레시피(`"looks"`)를 따라요.

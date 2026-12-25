@@ -12,6 +12,13 @@ def reset_scene():
     for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
     bpy.data.orphans_purge(do_local_ids=True, do_linked_ids=True, do_recursive=True)
 
+ROUND = 1                 # the ultra profile builds a ship again with this many times the sides on its round pieces
+
+def sides(n):
+    """Sides of a round piece (tube, nozzle, lamp, vessel). Square and triangular bars stay as they are, and a corner
+    of the plain piece stays a corner of the rounder one, so both fill the same space."""
+    return n * ROUND if n >= 6 else n
+
 LAYER_TYPES = ('bool', 'color', 'float', 'float_color', 'float_vector', 'int', 'string')
 
 def orient_edges(me):
@@ -168,6 +175,7 @@ def revolve(bm, prof, zc, m, mats, yc=0):
     m sides with a corner at the top (angles 2 pi j/m from +z towards +y: symmetric about y = yc). A ring of radius 0
     is a point (a cone's tip); an end ring with a radius gets a flat cap. mats[k]: material of the band from ring k to
     k + 1 (caps take the band next to them). -> its faces."""
+    m = sides(m)
     Y = (lambda y: yc + y) if yc else (lambda y: y)       # yc 0: the same floats as before it was added
     rings = []
     for x, r in prof:

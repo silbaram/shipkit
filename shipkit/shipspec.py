@@ -10,6 +10,8 @@ import spaceship_generator as sg
 import paint
 import weapons
 # Keep assemble, part, components, measure and stream available to existing ShipSpec callers.
+from geometry import engines
+from geometry import mesh as topology
 from geometry.blueprint import LOOKS, assemble, complete, part, pick
 from geometry.armour import keel_panels, launcher_panels
 from geometry.cargo import HOLDS, add_cargo, add_hold, add_hopper
@@ -39,6 +41,13 @@ bind(sg)
 
 
 def build(spec):
+    """Assemble one ship. Spec 'round' (the ultra profile): this many times the sides on tubes, nozzles and lamps."""
+    topology.ROUND = spec.get('round', 1)
+    try: return _build(spec)
+    finally: topology.ROUND = 1
+
+
+def _build(spec):
     s = complete(spec); sd = s['seed']; lk = {**LOOKS[s.get('look')], **{k: s[k] for k in ('rough', 'machinery') if k in s}}   # a recipe may calm its look
     reset_scene()                      # also drops the startup scene's default cube
     sockets = []                       # ('weapon', position, forward, type, mount, up[, launcher]), in build coordinates
@@ -75,6 +84,7 @@ def build(spec):
     zs = [v.co.z for v in bm.verts]; ys = [v.co.y for v in bm.verts]
     H = max(zs) - min(zs)                          # the bare hull's height: guns are sized by it, not by what was built first
     U = (H + max(ys) - min(ys)) / 2                # hull size (mean of height and width): superstructures and belts
+    engines.BUILT.clear()
     resolved = {'pods': [], 'detail': {}, 'sockets': sockets, 'turrets': turrets, 'marks': [], 'marks_built': []}
     # wings / fins on named spine segments (before pods and detail, so they get detail too)
     anchors = {}
@@ -299,6 +309,7 @@ def build(spec):
     if loose: bmesh.ops.delete(bm, geom=loose, context='EDGES')
     loose = [v for v in bm.verts if not v.link_faces]
     if loose: bmesh.ops.delete(bm, geom=loose, context='VERTS')
+    resolved['nozzles'] = list(engines.BUILT)    # in build coordinates, one of each mirrored pair
     resolved['names'] = list(T.names)           # face 'addr' attribute -> part name, for balance checks
     if s.get('role') and s.get('windows', True): ensure_windows(bm, T.names)
     canonical_order(bm)                          # same seed, same order: the centre of mass and the paint read it

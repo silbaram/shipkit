@@ -219,7 +219,7 @@ def seed_plan(names, seed, lk=None, variant=None):
 
 def spec_profile(spec):
     return next((name for name, pf in PROFILES.items()
-                 if all(pf.get(k) == spec.get(k) for k in ('bevel_segments', 'bevel_limit', 'bevel_profile'))), None)
+                 if all(pf.get(k) == spec.get(k) for k in ('bevel_segments', 'bevel_limit', 'bevel_profile', 'detail'))), None)
 
 
 def rebuild_args(row, spec, *, direct=False):

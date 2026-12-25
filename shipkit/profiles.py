@@ -4,6 +4,9 @@ PROFILES = {
     'game': {'bevel_segments': 1, 'bevel_limit': 'VGROUP', 'image_format': 'JPEG', 'texture_px': 1024, 'lods': [.5, .25, .12], 'far_px': 48},
     # hi: bevel every edge sharper than ~30 degrees, for close-up renders
     'hi':   {'bevel_segments': 2, 'bevel_profile': .5, 'bevel_limit': 'ANGLE', 'image_format': 'JPEG', 'texture_px': 2048, 'lods': [.5, .25, .12], 'far_px': 48},
+    # ultra (trial): the hi ship with two richer levels on top for looking at it up close: armour plates, vents, hatches
+    # and machinery as real geometry, round engines, a cockpit, 4096 px textures (closeup.py, geometry/ultra.py)
+    'ultra': {'bevel_segments': 2, 'bevel_profile': .5, 'bevel_limit': 'ANGLE', 'detail': 'ultra', 'image_format': 'JPEG', 'jpeg_quality': 92, 'texture_px': 4096, 'lods': [.5, .25, .12], 'far_px': 48},
 }
 FACTIONS = {'regular': 'vanguard', 'outlaw': 'corsair', 'sovereign': 'sovereign'}   # spec 'look' -> design_system faction
 LOOK_OF = {**{k: k for k in FACTIONS}, **{v: k for k, v in FACTIONS.items()}}        # either name -> the look (CLI --look)

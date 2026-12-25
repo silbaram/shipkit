@@ -390,11 +390,27 @@ python shipkit.py proto                               # proto/에 Godot 함대�
   level}; 각 레벨의 'lights' tris >= 표시와 < LOD0 's를 확인합니다. 아크. lamp_faces 'mrk@' 도 건너 니다.
   shipkit/glb.py: GLB을 재작성한다. (off_scene: 우주선의 변환으로 멀리 떨어진 노드; LOD 노드 ->
   MSFT_lod 노드당, COLOR_0 floats -> Normalized RGBA bytes, images -> textures/)를 읽어서 검증한다.
+- shipkit/closeup.py, geometry/ultra.py: 시험 중인 'ultra' 프로필입니다(2026-12, 사용자 요청. profiles.py의 'detail': 'ultra').
+  --profile both에는 들어가지 않습니다. export_fleet은 hi 과정을 그대로 실행하고, closeup이 그 앞에 두 단계를 붙입니다.
+  LOD0은 모든 판·환기구·배관과 판이 없는 모서리의 3단 모따기, LOD1은 모따기와 작은 부품을 뺀 같은 판, LOD2는 hi 메시이고
+  그 뒤는 hi의 단계입니다. 포탑 머리와 포신도 같습니다. prepare()는 balance 직후에 spec 'round' 4로 배를 다시 짓고
+  (geometry.mesh.ROUND: revolve, 관, 등의 변 수. 빌드마다 되돌림) 소켓이 hi와 같은지 확인합니다. ultra.flatten은 휜 면을
+  삼각형으로 나누어 판과 구운 메시를 맞춥니다. Dresser.layout은 판이 덮인 면에 닿는 모서리와 꼭짓점에서 모따기를 뺍니다.
+  그렇게 하지 않으면 0.4 m 가시가 생깁니다. 이어서 dress, 배열 AO(Soup.occlude, 유리는 그늘을 만들지 않음)를 실행하고
+  보통 배를 다시 짓습니다(reset_scene이 모두 지우기 때문입니다). apply()는 make_far 뒤에 단계와 오차(COCKPIT, THROAT 제외),
+  판 위로 옮긴 마킹, 먼 배 오차를 처리합니다. 충돌, 소켓, 사격 범위, 먼 배 메시는 hi의 것입니다. 같은 씨앗은 바이트까지 같습니다.
+  STYLE(모습별)의 'mix'는 큰·중간·작은 판 구역의 비율입니다. 뱅가드는 작은 판을 줄였습니다. 몰리면 벽돌처럼 보입니다.
+  Dresser.marked는 마킹 밑의 판을 평평하게 둡니다. 숫자 사이 틈이 판 중앙에 오면 놓치던 오류("33" 위의 분사구)는
+  tests/test_ultra.py가 검사합니다. 텍스처는 closeup.textures가 make_textures.main(4096, 폴더)로 shipkit/textures/4096에
+  한 번 그립니다(gitignore). paint.MAPS가 TEX보다 우선합니다. JPEG 품질(92)은 export_jpeg_quality가 아니라
+  export_image_quality로 정합니다. 전투기의 canopy는 BLEND(closeup.GLASS)이며 애드온이 'lights'처럼 보통 알파로 바꿉니다.
+  그대로 두면 유리 그림자가 조종석을 어둡게 합니다. 시험(Godot 4.6.3, Compatibility): fighter_01~03, frigate_01,
+  battleship_01에서 검증기 오류 0, 가져오기 경고 0. 실제 GPU의 프레임 속도는 재지 않았습니다.
 - shipkit/checks.py: role check 그리고 re-import check (GLB 의 인덱스 접근자에서 삼각수를 확인한다: Blender 의
   수입업자는 얼굴을 다른 얼굴에 두 배로 떨어 뜨립니다. Decimate가 만듭니다. 표시: alphaMode BLEND, 충분한 tris).
   check_roles 그러나 배의 무게는 배의 무게보다 더 무겁고, 배의 무게는 배의 무게보다 더 크다. ASYM_COM
   (. 12, design_system 04 '의 비대칭 균형 제한) 중앙 라인 ('lopped'; corsairs 도달. 097).
-  profiles.py: game/hi 설정, LOD 비율, 기본 역할, FACTIONS / LOOK_OF.
+  profiles.py: game/hi(와 시험 중인 ultra) 설정, LOD 비율, 기본 역할, FACTIONS / LOOK_OF.
 - shipkit/parts/*.jsonshipkit/roles/*.json: 키트 내용물입니다. 부품 종류 = JSON "종류" (없음 = 날개: arm_* 부품; 벨트 = 측면 갑옷; 드릴 = 광부의 활 드릴; 커터 = 광산 팔의 팁에 드릴; 화물 모양: 상자, 탱크, HOLDS, 호퍼). 레시피 "스타일" (선택 사항) = 방향 당 상세 표. 조리법에는 색상이 없습니다 (그림 FACTIONS
   있습니다.) "looks" {look: {share, any recipe keys}}: roles. recipe_for (이름, 모양)은 공유된 것 위에 look's 키를 놓습니다.
   그리고 "looks" 목록이 있는 슬롯만 유지한다; roles.shares (각각 디폴트 1); roles.look: 역할의 ship k

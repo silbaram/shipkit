@@ -146,7 +146,7 @@ Please refer to [Example output format and value](../06_output_format.en.md#flee
 
 ## Compare the two profiles
 
-The board setup is in one place with `shipkit/profiles.py`.
+The board setup is in one place with `shipkit/profiles.py`. [`ultra`](../01_overview.en.md#the-trial-ultra-profile), for ships seen very close on a PC, is still a trial: choose it with `--profile ultra`.
 
 | Edition | Trim Corners | Uses |
 | --- | --- | --- |

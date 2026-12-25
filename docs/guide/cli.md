@@ -146,7 +146,7 @@ python shipkit.py build --roles fighter,corvette,carrier --look sovereign --vari
 
 ## 두 판의 차이
 
-판 설정은 `shipkit/profiles.py` 한 곳에 있어요.
+판 설정은 `shipkit/profiles.py` 한 곳에 있어요. PC에서 아주 가까이 볼 배를 위한 [`ultra`](../01_overview.md#시험-중인-ultra)는 시험 중이라 `--profile ultra`로 직접 골라야 해요.
 
 | 판 | 모서리 다듬기 | 쓰임 |
 | --- | --- | --- |

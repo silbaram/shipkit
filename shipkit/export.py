@@ -8,6 +8,7 @@ from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 from profiles import PROFILES, ROLES, FACTIONS
 import catalog
+import closeup
 import credits
 from geometry import mesh as topology
 from geometry.blueprint import part as load_part
@@ -555,9 +556,12 @@ def export_fleet(out, profile='game', per_role=3, role_list=ROLES, only=None, pr
             t0 = time.time()
             if not manifest:
                 os.makedirs(OUT, exist_ok=seed is None)
-            finish = {k: pf[k] for k in ('bevel_segments', 'bevel_limit', 'bevel_profile') if k in pf}
+            finish = {k: pf[k] for k in ('bevel_segments', 'bevel_limit', 'bevel_profile', 'detail') if k in pf}
             original = balance.build_role(role, number, check=check_balance, extra={**finish, **settings})
-            sp, ob, s, res, bal = balance.edit_part(original, manual_part) if manual_part else original
+            if manual_part: original = balance.edit_part(original, manual_part)
+            rich = None
+            if pf.get('detail') == 'ultra': original, rich = closeup.prepare(original)   # its close-up levels, put on at the end
+            sp, ob, s, res, bal = original
             del original
             dg = bpy.context.evaluated_depsgraph_get()            # bake bevel so LODs, UVs and sockets see the final shape
             me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg)); ob.modifiers.clear(); ob.data = me
@@ -622,7 +626,7 @@ def export_fleet(out, profile='game', per_role=3, role_list=ROLES, only=None, pr
                     ho['socket'] = f'socket_{kind}_{i}'; ho['weapon'] = kind; ho['up'] = 1 if up >= 0 else -1
                     loc, parent = Mg.inverted() @ loc, go; heads += [ho, go]; levels[ho.name] = lv
                     tlist.append({'node': ho.name, 'gun': go.name, 'socket': f'socket_{kind}_{i}',
-                                  'tris': sum(len(p.vertices) - 2 for m in (hm, gm) for p in m.polygons)})
+                                  'tris': sum(len(p.vertices) - 2 for m in (hm, gm) for p in m.polygons), **({'at': j} if rich else {})})
                 e = socket(f'socket_{kind}_{i}', loc, parent, Vector((1, 0, 0)))
                 e['weapon'] = kind; e['mount'] = mnt; e['up'] = 1 if up >= 0 else -1
                 if arc:
@@ -675,7 +679,16 @@ def export_fleet(out, profile='game', per_role=3, role_list=ROLES, only=None, pr
             # merged FAR meshes already have their own texture projection.
             for piece in heads + tl:
                 uvbox.plain_panel(piece.data, FAR_UV)
-            mlods = mark_lods(me, dgroups, lods, err, fd if far else None, off) if dpolys else []   # markings in the levels too
+            shown = me, dgroups
+            if rich:                                               # ultra: two richer levels before all this
+                up = closeup.apply(ob, bo, rich, tlist, tlods, lods, err, (fo, fe, fl, fle), dgroups if dpolys else [], off)
+                lods, err, tlods, (fe, fle), off = up['lods'], up['err'], up['tlods'], up['far'], up['offset']
+                shown = up['marks']; tl = [lo for v in tlods.values() for lo in v[0]]
+                for t in tlist:
+                    t['lod_tris'] = {k: [tri_n(lo) for lo in tlods[t[n]][0]] for k, n in (('head', 'node'), ('gun', 'gun'))}
+                    t['lod_error_m'] = {k: tlods[t[n]][1] for k, n in (('head', 'node'), ('gun', 'gun'))}
+            mlods = mark_lods(*shown, lods, err, fd if far else None, off) if dpolys else []   # markings in the levels too
+            mtris = sum(len(shown[0].polygons[i].vertices) - 2 for g in shown[1] for i in g) if dpolys else 0
             bm = bmesh.new()                                       # hull of the points alone, so no ship face is left inside it
             for co in [v.co for v in bo.data.vertices] + at_rest: bm.verts.new(co)   # turrets as they stand, no markings
             bm_me = bo.data; bpy.data.objects.remove(bo); bpy.data.meshes.remove(bm_me)
@@ -701,7 +714,7 @@ def export_fleet(out, profile='game', per_role=3, role_list=ROLES, only=None, pr
                 validate_export_mesh(o.data, reduced=not o.modifiers)
             for o in [ob, col] + lods + socks + heads + tl + far: o.select_set(True)
             path = f'{OUT}/{name}.glb'
-            bpy.ops.export_scene.gltf(filepath=path, use_selection=True, export_apply=True, export_format='GLB', export_image_format=IMGFMT, export_extras=True)
+            bpy.ops.export_scene.gltf(filepath=path, use_selection=True, export_apply=True, export_format='GLB', export_image_format=IMGFMT, export_image_quality=pf.get('jpeg_quality', 75), export_extras=True)
             # no tangents on purpose: they add ~50% to the file, and engines (Godot included) make them on import
             if far: glb.off_scene(path, ob.name, [fo.name])        # out of the scene: only the add-on shows it, far away
             glb.lods_to_msft(path, {o.name: [lo.name for lo in v] for o, v in [(ob, lods)] + [(h, tlods[h.name][0]) for h in heads] + [(o, fl) for o in far[:1]] if v})
@@ -719,7 +732,7 @@ def export_fleet(out, profile='game', per_role=3, role_list=ROLES, only=None, pr
                      'lights': llist,
                      'markings': {**({k: s['marks'].get(k) for k in ('number', 'emblem', 'style')} if s.get('marks') else {}),
                                   'built': {k: res['marks_built'].count(k) for k in dict.fromkeys(res['marks_built'])},
-                                  'tris': sum(len(me.polygons[i].vertices) - 2 for i in dpolys), 'offset_m': round(off, 4),
+                                  'tris': mtris, 'offset_m': round(off, 4),
                                   'items': len(dgroups) if dpolys else 0, 'lods': mlods},
                      'expected_engines': roles.expected_engines(sp),
                      **({'far': {'node': fo.name, 'distance_m': fd, 'px': pf['far_px'], 'tris': tri(fo), 'error_m': fe,
