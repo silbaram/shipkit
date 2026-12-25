@@ -454,7 +454,10 @@ python shipkit.py proto                               # proto/에 Godot 함대�
   windows(): DECKS = 4 m 타일당 4 행 (1 m
   떨어져: 표준, 둥근, LONG 파노라마, 호리호리한), 점화하는의 방 (~ 75%, warm/white/cool/amber LIGHT) 및 어두운 창, 씨
   33 (Light Row에서 넘어옴) textures/make_decals.py (make_textures 그것을 부르십시오): decals.png (2048 RGBA 지도책), decals_emit
-  (512, 램프 세포), decals.json (UV 상자로 세포, v 높은 쪽으로): 램프 세포 (빨강, 녹색/백색, 호박색) 정상 좌측, 스텐슬
+  (512, 램프 세포), decals.json (UV 상자로 세포, v 높은 쪽으로): 램프 칸(빨강, 초록, 흰색, 호박색), 위험 빗금, 단색 칸은
+  아래쪽 한 줄에 두고 다른 모든 칸과 make_decals.GAP(128 px)만큼 떨어뜨립니다. 아틀라스 가장자리를 돌아 이어지는 쪽도 같습니다(마킹은
+  칸의 맨 끝까지 매핑됩니다. 2026-12-25 이전에는 램프 칸이 숫자 0-2, navy.0, 가장자리를 돌아 navy.6과 맞닿아 그 테두리가 초록, 호박색,
+  빨강으로 빛났고, 위험 빗금은 낡은 라벨에 줄을 그었습니다. tests/test_finish.py), 스텐실
   글리프 0-9 A-Z - (4 x 6 그리드의 8각형 펜, 깨끗하고 마모 된 행), 엠블럼 해군. 0-7 / 무법자. 0-5 (착용),
   레이블 0-7 (깨끗한, 착용), Hazard(_worn) (U를 따라 타일), tally, solid; wear(): 노이즈 홀 + 스크래치.
 - godot/addons/shipkit: msft_lod_gltf.gd (GLTFDocumentExtension, 모든 glTF에 대해 사전 비행 OK)는 오프 장면을 유지합니다. LOD

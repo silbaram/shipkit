@@ -455,7 +455,10 @@ Always run `check` and a `build` (it verifies) after a change. Same seed -> same
   windows(): DECKS = 4 rows per 4 m tile (1 m
   apart: standard, round, LONG panoramic, slim), rooms of lit (~75%, warm/white/cool/amber LIGHT) and dark windows, seed
   33 (picked for lit rows). textures/make_decals.py (make_textures calls it): decals.png (2048 RGBA atlas), decals_emit
-  (512, lamp cells), decals.json (cells as UV boxes, v up): lamp cells (red, green / white, amber) top left, stencil
+  (512, lamp cells), decals.json (cells as UV boxes, v up): lamp cells (red, green, white, amber), hazard and solid
+  in a row near the bottom, make_decals.GAP (128 px) clear of every other cell, round the atlas' edges too (a marking is
+  mapped to its cell's very edge: until 2026-12-25 the lamps touched the digits 0-2, navy.0 and, round the edge, navy.6,
+  whose borders glowed green, amber or red; hazard drew lines on worn labels; tests/test_finish.py), stencil
   glyphs 0-9 A-Z - (octagonal pen on a 4 x 6 grid, clean and worn rows), emblems navy.0-7 / outlaw.0-5 (worn),
   label0-7 (clean, worn), hazard(_worn) (tiles along u), tally, solid; wear(): noise holes + scratches.
 - godot/addons/shipkit: msft_lod_gltf.gd (GLTFDocumentExtension, preflight OK for every glTF) keeps the off-scene LOD
