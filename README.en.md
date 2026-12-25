@@ -8,11 +8,48 @@
 [![Code · MIT](https://img.shields.io/badge/Code-MIT-287764)](LICENSE)
 [![Generated ships · CC BY 3.0](https://img.shields.io/badge/Ships-CC_BY_3.0-805B22)](docs/13_licenses.en.md)
 
-Choose a ship class, faction and seed. Export your ship as a **3D model or a 2D pixel art sprite sheet**, then fly through a star system you built in Godot.
+**Build your own space fleet with one command. No modeling needed.** Pick a ship class, a faction and a seed, and out comes a ship with armor plates, turrets, engines and a hull number. Change the seed and you get another ship. Export it as a **3D model or a 2D pixel art sprite sheet** and drop it into your game.
 
-![A Shipkit frigate and two fighters bank toward a ringed planet as the sun rises over a blue world](docs/images/shipkit_flyby.webp)
+![A Vanguard battleship passing a blue planet, a Corsair battleship firing its guns, a Sovereign battleship firing a beam, and all three heading for a ringed planet](docs/images/ultra_reel.webp)
+
+<p align="center"><sub>Battleships made by Shipkit at <code>ultra</code> quality, filmed in Godot 4. The ships were not touched up by hand;<br>the shots, beam and engine flames are effects attached to the weapon and engine positions marked on each ship.</sub></p>
 
 [Releases](https://github.com/silbaram/shipkit/releases) · [Verify the ZIP](docs/14_release.en.md) · [Installation](docs/guide/README.en.md#setup) · [Studio screen guide](docs/12_studio_screen_guide.en.md) · [Documentation](docs/README.en.md)
+
+## Three factions, ten ship classes
+
+From 7 m fighters to battleships over 70 m long: build **fighters, corvettes, frigates, destroyers, cruisers, carriers, battleships, transports, miners and freighters** in the style of three factions.
+
+| Vanguard | Corsair | Sovereign |
+|:---:|:---:|:---:|
+| ![A Vanguard battleship with broad gray armor plates and a split prow](docs/images/ultra_vanguard.jpg) | ![A rough, dark Corsair battleship firing its main guns in front of a lava planet](docs/images/ultra_corsair.jpg) | ![A Sovereign battleship with white armor, gold trim and ring engines](docs/images/ultra_sovereign.jpg) |
+| An elite navy with angular armor and rail turrets | Outlaws with worn armor and exposed machinery | A high-tech fleet of white ceramic, gold trim and prism beams |
+
+Every ship comes with what a game needs: turrets that turn on their own, marked weapon and engine positions, a collision shape and simpler models for longer distances.
+
+## `ultra`: the closer you look, the more you see
+
+`ultra` is a new trial quality level for shots that fill the screen. Armor plates with real gaps between them cover the whole hull of large ships, turrets and nozzles get rounder, and fighters get a cockpit. Textures are 4K.
+
+![The same Corsair battleship wiped between hi and ultra. Armor plates, pipes and vents appear in ultra.](docs/images/ultra_compare.webp)
+
+<p align="center"><sub>Same seed, same ship: <code>ultra</code> on the left, the high-quality <code>hi</code> on the right.</sub></p>
+
+| Rail turrets | Engine nozzles |
+|:---:|:---:|
+| ![Rail turrets in front of the bridge and bolted armor plates](docs/images/ultra_turret.jpg) | ![Four engine nozzles of a Corsair battleship surrounded by machinery](docs/images/ultra_engine.jpg) |
+| **Runway and hangars** | **Cockpit** |
+| ![A Vanguard carrier with a lit runway and side hangars](docs/images/ultra_hangar.jpg) | ![A Vanguard fighter with its cockpit visible through the glass canopy](docs/images/ultra_cockpit.jpg) |
+| **Gatling gun** | **Cargo tanks** |
+| ![A Corsair fighter with a huge forward gatling gun](docs/images/ultra_gatling.jpg) | ![A Vanguard freighter carrying tanks strapped around its spine](docs/images/ultra_freighter.jpg) |
+
+Build the Corsair battleship shown above yourself. After [setup](#quick-start), run this in the same folder to get `out/ultra/battleship_02.glb`.
+
+```powershell
+.\bpyenv\Scripts\python.exe shipkit.py build --profile ultra --only battleship_02 --roles battleship --out out
+```
+
+For now `ultra` is available from the command line only, and its ships are heavy: a battleship has 110,000 to 250,000 triangles and takes 12 to 26 MB, plus about 4 MB of 4K textures. Use it to show a few ships up close, and the light `game` profile for fleets. [More about `ultra`](docs/01_overview.en.md#the-trial-ultra-profile)
 
 ## Quick start
 
@@ -32,6 +69,10 @@ To compare two fighters, select **Build one ship** (한 척 만들기), **Pin fo
 | ![Two Vanguard fighters generated with seeds 0 and 1](docs/images/studio_3d.png) | ![Top view and weapon and engine sockets on a 32-direction sprite sheet](docs/images/studio_convert.png) |
 
 ## Try it in Godot
+
+Fly through a star system you built and command a fleet.
+
+![A Shipkit frigate and two fighters bank toward a ringed planet as the sun rises over a blue world](docs/images/shipkit_flyby.webp)
 
 [Set up Godot 4 separately](docs/10_dev_guide.en.md#environment) to convert ships to sprite sheets, render planets or run a game.
 
