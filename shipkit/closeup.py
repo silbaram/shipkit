@@ -11,13 +11,16 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 import arcs
+import catalog
 import paint
 import shipspec as S
 import spaceship_generator as sg
 from geometry import ultra
 
 M = sg.Material
-ROUND = 4                  # times the sides of round parts (barrels, bells, lamps) in the close-up levels
+PLATED_M = 28              # a class whose smallest ship is this long wears armour plates; smaller ones keep a clean hull
+ROUND = 4, 3               # times the sides of round parts (barrels, bells, lamps) in the close-up levels: plated, clean
+BEVEL = 3, 2               # segments of the first level's bevels, likewise
 PX = 4096                  # their textures: the kit's drawing at its full size, 1 mm a pixel
 GLASS = .32                # opacity of a fighter's canopy, with a cockpit behind it
 AO_RAYS = 24
@@ -35,6 +38,14 @@ def textures():
     return folder
 
 
+def armoured(sp):
+    """Is this ship one of the big classes, which get armour plates all over (geometry/ultra.py)? The class decides, not
+    the ship, so all its ships look alike: carrier, freighter and battleship."""
+    try: size = catalog.recipe_for(sp['role'], sp.get('look'))['size'][0]
+    except (KeyError, SystemExit): size = sp['size']                                   # a spec of no known class
+    return size >= PLATED_M
+
+
 def _corners(me, faces):
     return [[tuple(me.vertices[v].co) for v in me.polygons[i].vertices] for i in faces]
 
@@ -49,14 +60,14 @@ def prepare(built):
     shift = com - mid; marks = [[(Vector(v) + shift) * f for v in m] for m in _corners(ob.data, [i for i, d in enumerate(decal.data) if d.value])] if decal else []
     where = lambda x: [(k, tuple(round(c, 3) for c in p)) for k, p, *_ in x['sockets']]; sockets = where(res)
 
-    ob, rs, rr = S.build({**sp, 'round': ROUND}); me = ob.data
+    armour = armoured(sp); ob, rs, rr = S.build({**sp, 'round': ROUND[not armour]}); me = ob.data
     if where(rr) != sockets: raise SystemExit(f"{sp['seed']}: the round build of the ship has other sockets: no ultra version")
     me.transform(Matrix.Translation(rr['com'] - mid)); names = rr['names']
     if rs.get('wear'): paint.weather(me, names, rs)
     ultra.flatten(me, f, sp['size'])
-    d = ultra.Dresser(me, names, rr['nozzles'], rs, f, mid, marks); d.layout()
+    d = ultra.Dresser(me, names, rr['nozzles'], rs, f, mid, marks, armour); d.layout()
     levels = []
-    for m in (ultra.bake(ob, 3), me.copy()):                   # LOD0 stands on the bevelled ship, LOD1 on the plain one
+    for m in (ultra.bake(ob, BEVEL[not armour]), me.copy()):                   # LOD0 stands on the bevelled ship, LOD1 on the plain one
         export.uvbox.box_uv(m, scale=f / export.TILE_M); export.round_uv(m, names, f / export.TILE_M)
         tags = m.attributes['turret'].data
         for t in sorted({x.value for x in tags} - {0}):         # turret bearings, housings and barrels: no panel seams

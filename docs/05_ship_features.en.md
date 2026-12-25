@@ -26,10 +26,11 @@ Each feature is described in terms of **what it does, how it works, where to fin
 
 ### Close-up detail (the trial `ultra`)
 
-- **What:** armour plates, vents, hatches, machinery bays, thrusters and a cockpit built on top of the finished ship. The ship itself does not change.
-- **How:** the ship is built once more with round parts cut four times finer (`round`), then every face gets plates sized in metres from the ship's length. Places with a marking keep a flat plate and the marking is laid on it again.
+- **What:** machinery bays, turret armour, nozzle interiors, a cockpit, hatches, vents and thrusters built on top of the finished ship. The ship itself does not change.
+- **It depends on the class:** carriers, freighters and battleships get armour plates all over the hull. The other seven classes keep their smooth hull and carry only a few props, because plates on a small ship come out small and read as brickwork. A class gets plates when the lowest value of its recipe's `size` is at least `closeup.PLATED_M` (28 m).
+- **How:** the ship is built once more with round parts cut four times finer (three times on the smaller classes, `round`). Plates and props are sized in metres from the ship's length. Props are not ready-made model files: each is built on the spot for its place, the seed and the faction. Places with a marking keep a flat plate or stay empty, and the marking is laid on top again.
 - **Where:** [`geometry.ultra`](../shipkit/geometry/ultra.py) (shapes), [`closeup`](../shipkit/closeup.py) (adding the levels)
-- **Value:** `geometry.ultra.STYLE` sets plate size, the mix of big and small plates (`mix`), gaps, bolts and wear per faction. Vanguard has wide plates, Corsair small worn ones, Sovereign large smooth ones.
+- **Value:** `geometry.ultra.STYLE` sets plate size, the mix of big and small plates (`mix`), gaps, bolts, wear and the number of props (`props`) per faction. Vanguard has wide plates, Corsair worn ones with wide gaps and many props, Sovereign large smooth ones and few props.
 
 ### Three factions (`look`)
 

@@ -145,6 +145,13 @@ python shipkit.py build --profile ultra --only fighter_01,battleship_01 --roles 
 ```
 
 - **The ship is the same.** The same seed gives the hull, parts, sockets, turrets, collision mesh and far-mesh distance of `hi`. Two close-up levels go in front of the `hi` ship.
-- **What it adds:** armour plates with real gaps, vents, hatches, machinery bays, attitude thrusters, nozzles, barrels and lamps four times rounder, a glass canopy and cockpit on fighters, and 4096 px textures.
-- **Weight:** the five ships tried have 57k to 202k LOD0 triangles for fighters, 121k for a frigate and 282k for a battleship (turrets included), in GLBs of 5.8 to 28 MB. A ship takes 20 to 90 seconds.
+- **What every class gets:** machinery in the recesses, turret armour, nozzles, barrels and lamps three to four times rounder, a glass canopy and cockpit on fighters, and 4096 px textures.
+- **What depends on the class:** there is one name, and the class decides by itself. There is nothing more to choose.
+
+| Class | Hull | LOD0 triangles (with turrets) | GLB |
+|---|---|---|---|
+| Fighter, corvette, frigate, destroyer, transport, cruiser, miner | A smooth hull with a few hatches, vents, service boxes and attitude thrusters | 22k to 78k | 2.6 to 10.3 MB |
+| Carrier, freighter, battleship | Armour plates with real gaps all over the hull | 58k to 245k | 6.7 to 24.9 MB |
+
+- **How it was measured:** 30 ships, one per class and faction. The textures lie outside the GLBs and are not counted. With four batches running at once a ship took 10 to 75 seconds. Frame rates on a real graphics card have not been measured yet.
 - **First run:** the 4096 px textures are drawn once into `shipkit/textures/4096/` (about 80 seconds). That folder stays out of the repository.

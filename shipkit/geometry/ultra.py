@@ -1,5 +1,6 @@
-"""Close-up detail of the ultra profile: armour plates with real gaps between them, vents, hatches, machinery, engine
-petals and a cockpit, built on the finished ship.
+"""Close-up detail of the ultra profile, built on the finished ship: machinery in every recess, armoured turrets, engine
+petals and a cockpit on every ship; a big ship (closeup.armoured) also wears armour plates with real gaps between them
+all over, a smaller one keeps its clean hull and gets a few hatches, vents, service boxes and thruster blocks.
 
 The ship itself never changes. shipspec.build makes it as for every other profile, and this module only adds geometry
 on its faces: dress() reads the built mesh and returns two layers, the full detail (LOD0) and a light one of the same
@@ -10,6 +11,7 @@ person fits through, and a 7 m fighter plates of half a metre. Draws are keyed b
 place, so a mirrored face gets the mirrored plates and the same seed the same ship.
 """
 import math
+import random
 
 import bpy
 import bmesh
@@ -25,18 +27,20 @@ M = sg.Material
 TILE_M = 4.0                       # metres per texture tile, as export.TILE_M
 
 # Per faction (spec 'look'): plate size, gap and bevel (times the ship's own unit), plate heights with their odds, odds
-# of big, medium and small ones by region (mix), of slanted cuts, of each kind of cell (the rest are plain plates), of bolts and stacked plates; tone: change of
-# colour from plate to plate; wear: bare metal on the edges; grime: dark blotches.
+# of big, medium and small ones by region (mix), of slanted cuts, of each kind of cell (the rest are plain plates; on a
+# clean hull vent, hatch and kit weigh its props), of bolts and stacked plates; tone: change of colour from plate to
+# plate; wear: bare metal on the edges; grime: dark blotches; props: how many a clean hull gets, times its own number.
 STYLE = {
-    'regular': {'size': 1.05, 'mix': (.58, .36, .06), 'gap': 1.0, 'bevel': 1.0, 'segs': 2, 'levels': ((1.0, .7), (1.5, .14), (.6, .16)), 'slant': .2, 'cut': .3,
-                'vent': .05, 'mech': .07, 'hatch': .06, 'kit': .1, 'bolts': .2, 'double': .14, 'tone': .09, 'odd': .62, 'wear': .4, 'grime': .16},
-    'outlaw': {'size': .9, 'mix': (.38, .38, .24), 'gap': 1.35, 'bevel': .9, 'segs': 2, 'levels': ((1.0, .45), (1.7, .2), (.55, .25), (1.35, .1)), 'slant': .3, 'cut': .35,
-               'vent': .07, 'mech': .15, 'hatch': .04, 'kit': .14, 'bolts': .4, 'double': .2, 'tone': .16, 'odd': .55, 'wear': .9, 'grime': .34},
+    'regular': {'size': 1.05, 'mix': (.6, .4, 0), 'gap': 1.0, 'bevel': 1.0, 'segs': 2, 'levels': ((1.0, .7), (1.5, .14), (.6, .16)), 'slant': .2, 'cut': .3,
+                'vent': .05, 'mech': .07, 'hatch': .06, 'kit': .1, 'bolts': .2, 'double': .14, 'tone': .09, 'odd': .62, 'wear': .4, 'grime': .16, 'props': 1.0},
+    'outlaw': {'size': 1.0, 'mix': (.55, .45, 0), 'gap': 1.35, 'bevel': .9, 'segs': 2, 'levels': ((1.0, .45), (1.7, .2), (.55, .25), (1.35, .1)), 'slant': .3, 'cut': .35,
+               'vent': .07, 'mech': .15, 'hatch': .04, 'kit': .14, 'bolts': .4, 'double': .2, 'tone': .16, 'odd': .55, 'wear': .9, 'grime': .34, 'props': 1.5},
     'sovereign': {'size': 1.6, 'mix': (.6, .4, 0), 'gap': .6, 'bevel': 1.6, 'segs': 3, 'levels': ((1.0, 1.0),), 'slant': .3, 'cut': .3,
-                  'vent': .025, 'mech': .015, 'hatch': .04, 'kit': .02, 'bolts': 0, 'double': .05, 'tone': .015, 'odd': .93, 'wear': .06, 'grime': .05},
+                  'vent': .025, 'mech': .015, 'hatch': .04, 'kit': .02, 'bolts': 0, 'double': .05, 'tone': .015, 'odd': .93, 'wear': .06, 'grime': .05, 'props': .7},
 }
 SOLID = ('lgt', 'mrk', 'drl', 'cut', 'rad', 'cgo', 'hpr')    # finished pieces: no armour plates on them
 GUNS = ('tur', 'gun')                                       # thin armour on their housings
+PROPS_ON = ('spine', 'nac', 'wing')                         # where a clean hull carries its props
 COCKPIT, THROAT = -2, -3                   # Soup.src of what stands behind a canopy's glass and in a nozzle's mouth
 STEEL = Vector((.42, .43, .45))            # bare metal showing through worn paint
 
@@ -399,9 +403,11 @@ def flatten(me, f, size):
 
 
 class Dresser:
-    def __init__(self, me, names, nozzles, s, f, com, marks=()):
+    def __init__(self, me, names, nozzles, s, f, com, marks=(), armour=True):
         """me: the ship as built, before its bevel (build units, origin at its centre), painted; f: metres a unit;
-        com: where that centre is in build coordinates; marks: the markings' outlines (points in metres)."""
+        com: where that centre is in build coordinates; marks: the markings' outlines (points in metres);
+        armour: plates all over, else a clean hull with a few props and simpler machinery."""
+        self.armour = armour; self.sites = []
         self.me, self.names, self.s, self.f, self.com, self.nozzles = me, names, s, f, com, nozzles
         self.stamps = list(marks); self.seed = s['seed']; self.look = s.get('look'); self.st = STYLE.get(self.look, STYLE['regular']); st = self.st
         self.L = L = s['size']; self.sheet = Sheet(); self.plated = set(); self.sym = bool(s.get('symmetry_y'))
@@ -532,10 +538,12 @@ class Dresser:
         return [p for q in (poly.clip(*n, c, self.gap / 2), poly.clip(-n[0], -n[1], -c, self.gap / 2)) if q for p in self.fit(fr, q, h, depth + 2)]
 
     def cells(self, poly, size, r, along=False, slant=0.0, depth=0):
-        """The outline cut into plates of about `size`, by cuts across its longer side, some slanted."""
-        x0, x1, y0, y1 = poly.box(); w, h = x1 - x0, y1 - y0
-        if max(w, h * (.8 if along else 1)) <= size * r.uniform(.8, 1.9) or depth > 14: return [poly]
-        ax = 0 if along or w > h * r.uniform(.7, 1.5) else 1; t = r.choice((.34, .4, .5, .5, .6, .66))
+        """The outline cut into plates of about `size`, by cuts across its longer side, some slanted. A wedge (a triangle
+        or nearly one) is cut across its length only: cuts both ways left a trail of shards along its long edge."""
+        x0, x1, y0, y1 = poly.box(); w, h = x1 - x0, y1 - y0; wedge = not along and poly.area() < .68 * w * h; tall = w < h
+        if (max(w, h) * .75 if wedge else max(w, h * (.8 if along else 1))) <= size * r.uniform(.8, 1.9) or depth > 14: return [poly]
+        if wedge: slant = 0.0
+        ax = int(tall) if wedge else 0 if along or w > h * r.uniform(.7, 1.5) else 1; t = r.choice((.34, .4, .5, .5, .6, .66))
         tilt = r.choice((-1, 1)) * r.choice((.3, .5, 1.0)) if r.random() < slant and min(w, h) > .5 * size else 0.0
         for lean in ((tilt, 0.0) if tilt else (0.0,)):
             n = Vector((1, lean) if ax == 0 else (lean, 1)).normalized(); c = n.x * (x0 + t * w if ax == 0 else (x0 + x1) / 2) + n.y * ((y0 + y1) / 2 if ax == 0 else y0 + t * h)
@@ -552,7 +560,7 @@ class Dresser:
             if not any(poly.m[j] for j in (i, i - 1)): poly = poly.cut_corner(i, poly.width() * r.uniform(.16, .34))
         x, y = poly.centre(); base = self.shade(col * tone, fr.at(x, y), st['grime'])
         worn = base.lerp(STEEL, st['wear'] * r.uniform(.15, .75)) if st['wear'] else base
-        ok = self.sheet.slab(fr, poly, 0.0, h, b, mat, base, st['segs'], wear=worn, rim=b * 2.5, at=at) or \
+        ok = self.sheet.slab(fr, poly, 0.0, h, b, mat, base, st['segs'] if self.armour else 1, wear=worn, rim=b * 2.5 if self.armour else 0.0, at=at) or \
             self.sheet.slab(fr, poly, 0.0, h, b * .5, mat, base, 1, wear=worn, at=at)
         if not ok or plainly: return ok
         w = poly.width()
@@ -566,12 +574,12 @@ class Dresser:
 
     def machine(self, fr, poly, r, h, size=None, col=None):
         """Machinery on the open plane: boxes, pipes and ribs, dark, no higher than h."""
-        size = size or self.S * .34; metal = col or self.metal; sh = self.sheet
+        size = size or self.S * (.34 if self.armour else .5); metal = col or self.metal; sh = self.sheet; sides = 8 if self.armour else 6
         for q in self.cells(poly, size, r):
             k = r.random(); w = q.width(); x0, x1, y0, y1 = q.box(); c = metal * r.uniform(.45, 1.15)
             if k < .55 or w < 5 * self.gap:
                 top = h * r.uniform(.3, 1); b = min(self.bv * .8, top * .3, w * .1)
-                if sh.slab(fr, q, 0.0, top, b, M.hull_dark, c, 1, wear=c.lerp(STEEL, .2)) and r.random() < .35 and w > 6 * self.gap:
+                if sh.slab(fr, q, 0.0, top, b, M.hull_dark, c, 1, wear=c.lerp(STEEL, .2)) and r.random() < .35 and w > 6 * self.gap and self.armour:
                     i = q.ring(0, w * .24)
                     if i: sh.slab(fr, plain(i), top, min(top + h * .35, h * 1.05), b, M.hull_dark, c * 1.3, 1, fine=True)
             elif k < .78:                                                       # pipes along it, bent down into the floor
@@ -581,15 +589,15 @@ class Dresser:
                     v = lo + (i + .5) * step; s = q.span(1 - ax, v)
                     if not s or s[1] - s[0] < 6 * rr: continue
                     a, b = s[0] + 2 * rr, s[1] - 2 * rr; P = (lambda u, z: fr.at(u, v, z)) if ax == 0 else (lambda u, z: fr.at(v, u, z))
-                    sh.tube([P(a - rr, -rr * .4), P(a - rr * .6, rr), P(a, rr * 1.4), P(b, rr * 1.4), P(b + rr * .6, rr), P(b + rr, -rr * .4)], rr, M.hull_dark, tint, 8, ends=False)
-                    for t in (.25, .75):
+                    sh.tube([P(a - rr, -rr * .4), P(a - rr * .6, rr), P(a, rr * 1.4), P(b, rr * 1.4), P(b + rr * .6, rr), P(b + rr, -rr * .4)], rr, M.hull_dark, tint, sides, ends=False)
+                    for t in (.25, .75) if self.armour else ():
                         u = a + (b - a) * t; sh.tube([P(u - rr * .35, rr * 1.4), P(u + rr * .35, rr * 1.4)], rr * 1.25, M.hull_dark, metal * .6, 8, fine=True)
             elif k < .93: self.slats(fr, q, r, h * .75, c)
 
-    def slats(self, fr, poly, r, h, col, axis=None):
-        """Slanted louvres across the outline, all at one pitch."""
+    def slats(self, fr, poly, r, h, col, axis=None, most=999):
+        """Slanted louvres across the outline, all at one pitch, at most so many."""
         x0, x1, y0, y1 = poly.box(); ax = (0 if x1 - x0 > y1 - y0 else 1) if axis is None else axis      # the slats' own direction is the other axis
-        lo, hi = (x0, x1) if ax == 0 else (y0, y1); pitch = max(h * 1.15, self.gap * 2.2); n = max(2, int((hi - lo) / pitch)); step = (hi - lo) / n
+        lo, hi = (x0, x1) if ax == 0 else (y0, y1); pitch = max(h * 1.15, self.gap * 2.2, (hi - lo) / most); n = max(2, int((hi - lo) / pitch)); step = (hi - lo) / n
         for i in range(n):
             u = lo + i * step + step * .12; w = step * .62; s0, s1 = poly.span(ax, u + .01 * w), poly.span(ax, u + w)
             if not s0 or not s1: continue
@@ -606,15 +614,15 @@ class Dresser:
         w = poly.width(); frame = min(max(w * .13, 2.2 * self.gap), .1 * self.S + 2 * self.gap); base = self.shade(col, fr.at(*poly.centre()), self.st['grime'])
         if not self.sheet.slab(fr, poly, 0.0, h * 1.12, self.bv, M.hull, base, self.st['segs'], wear=base.lerp(STEEL, self.st['wear'] * .5), hole=frame, floor=0.0): return False
         q = poly.ring(0, frame + self.bv)
-        if q: self.slats(fr, plain(q), r, h * .85, self.metal * .7)
+        if q: self.slats(fr, plain(q), r, h * .85, self.metal * .7 if self.look != 'sovereign' else base * .5, most=24 if self.armour else 9)
         return True
 
     def hatch(self, fr, poly, r, col, h):
-        """A plate with a door a crew member fits through (smaller on a fighter: a service door)."""
+        """A plate with a door a crew member fits through (a service door on a fighter)."""
         if not self.plate(fr, poly, r, col, h, plainly=True): return False
         q = poly.ring(0, self.gap * 3)
         if not q: return True
-        x, y = poly.centre(); w = min(max(.013 * self.L, .22), .85); d = min(w * 1.7, 1.7); x0, x1, y0, y1 = plain(q).box()
+        x, y = poly.centre(); w = min(max(.04 * self.L, .22), .85); d = min(w * 1.7, 1.7); x0, x1, y0, y1 = plain(q).box()
         if (x1 - x0) < (y1 - y0): w, d = d, w
         k = min(1, (x1 - x0) * .8 / d, (y1 - y0) * .8 / w); d, w = d * k, w * k; e = min(self.T * .5, .05); sh = self.sheet
         o = rect(x, y, d, w)
@@ -629,19 +637,17 @@ class Dresser:
         return True
 
     def equip(self, fr, poly, r, col, h):
-        """A plate with service boxes and a pipe on it."""
+        """A plate with a bank of service boxes on it."""
         if not self.plate(fr, poly, r, col, h, plainly=True): return False
         q = poly.ring(0, self.gap * 3)
         if not q: return True
-        x0, x1, y0, y1 = plain(q).box(); last = None
-        for _ in range(r.randint(1, 3)):
-            w, d = (x1 - x0) * r.uniform(.14, .34), (y1 - y0) * r.uniform(.14, .34); x, y = r.uniform(x0 + w, x1 - w), r.uniform(y0 + d, y1 - d); b = rect(x, y, w, d)
-            if last and abs(x - last[0]) < (w + last[2]) * .6 and abs(y - last[1]) < (d + last[3]) * .6: continue
-            z = h + self.T * r.uniform(.5, 1.3); c = col * r.uniform(.7, 1.05) if r.random() < .6 else self.metal
-            self.sheet.slab(fr, b, h, z, self.bv, M.hull, c, 1, wear=c.lerp(STEEL, .3))
-            if last:
-                rr = self.T * .22; self.sheet.tube([fr.at(last[0], last[1], h + rr), fr.at(x, last[1], h + rr), fr.at(x, y, h + rr)], rr, M.hull_dark, self.metal * 1.2, 6, ends=False, fine=True)
-            last = (x, y, w, d)
+        x0, x1, y0, y1 = plain(q).box(); w, d = min((x1 - x0) * r.uniform(.6, .85), 1.1 * self.S), min((y1 - y0) * r.uniform(.45, .7), .6 * self.S); x, y = (x0 + x1) / 2, (y0 + y1) / 2
+        bank = rect(x, y, w, d); g, self.gap = self.gap, min(self.gap, .06 * min(w, d))
+        try: boxes = self.cells(bank, max(w, d) * .3, r, along=w > d)                   # a bank of them, side by side
+        finally: self.gap = g
+        for b in boxes:
+            z = h + self.T * r.choice((.45, .8, 1.2)); c = self.metal * r.uniform(.7, 1.2) if r.random() < .6 else col * r.uniform(.75, .95)
+            self.sheet.slab(fr, b, h, z, min(self.bv, .1 * b.width()), M.hull, c, 1, wear=c.lerp(STEEL, .3))
         return True
 
     def thrusters(self, fr, poly, r, col, h):
@@ -669,9 +675,12 @@ class Dresser:
             fr = self.frame(p); fr.dev = bulge(me, p, self.f); poly = self.outline(p, fr)
             if p.index in self.whole: done.add(self.whole[p.index])
             if poly is None: continue
+            clean = not self.armour and not head and mat != M.hull_dark
+            if clean and (mat != M.hull or kind not in PROPS_ON): continue
             for fr2, q, strip in self.halves(p, fr, poly) if not head else [(fr, poly, False)]:
                 if q.width() < self.least * (.8 if head else 1): continue
                 c = fr2.at(*q.centre()); r = self.rng(n, round(c.x, 2), round(abs(c.y), 2), round(c.z, 2), round(fr2.N.z, 2))
+                if clean: self.sites.append((p.index, fr2, q, strip, r, kind)); continue
                 self.todo.append((p.index, fr2, q, strip, r, kind, head))
         under = {i for t in self.todo if me.polygons[t[0]].material_index != M.hull_dark for i in (t[0], self.whole.get(t[0], t[0]))}
         near = {v for i in under for v in me.polygons[i].vertices}; w = []      # a bevel that ends at such a corner throws spikes
@@ -681,7 +690,7 @@ class Dresser:
         me.attributes.new('bevel_weight_edge', 'FLOAT', 'EDGE').data.foreach_set('value', w)
 
     def dress(self, solid):
-        """Plate every face worth it. solid: the bevelled ship (Soup, metres) that the plates must not run into."""
+        """Dress every face worth it. solid: the bevelled ship (Soup, metres) that the pieces must not run into."""
         self.solid = solid; self.solid_polys = solid.polys(); self.solid_n = solid.normals()[0].tolist(); own = [p.tolist() for p in self.solid_polys]
         self.tree = BVHTree.FromPolygons(solid.co.tolist(), own, epsilon=0.0)
         self.marks = BVHTree.FromPolygons([v for m in self.stamps for v in m], [list(range(k, k + len(m))) for m, k in zip(self.stamps, np.cumsum([0] + [len(m) for m in self.stamps]).tolist())], epsilon=0.0) if self.stamps else None
@@ -694,17 +703,18 @@ class Dresser:
             elif mat == M.hull_lights: self.window_face(i, fr, poly, r, col, kind)
             else: sides += self.hull_face(i, fr, poly, strip, r, col, kind)
         self.sheet.tag = 0
-        self.finish_cells(sides)
+        if self.armour: self.finish_cells(sides)
+        else: self.props()
         self.sheet.tag = 0
         self.engines(); self.sheet.src = COCKPIT; self.cockpit(); self.sheet.src = -1
         return self.sheet
 
     def hull_face(self, i, fr, poly, strip, r, col, kind):
         """Plates over a painted face -> its cells, built later (finish_cells) when the thruster blocks are placed."""
-        st = self.st; size = self.S * {'nac': 1.1, 'blt': 1.5, 'wing': .8, 'brg': .55, 'cpt': .5}.get(kind, 1.0); out = []
+        st = self.st; size = self.S * {'nac': 1.1, 'blt': 1.5, 'wing': .8, 'brg': .9, 'cpt': .5}.get(kind, 1.0); out = []; slant = 0 if kind == 'brg' else st['slant']      # slanted cuts leave shards on a bridge's narrow walls
         self.plated.update((i, self.whole.get(i, i)))
-        regions = [(poly, 1.0)] if strip else [(q, r.choices((1.9, 1.05, .52), st['mix'])[0]) for q in self.cells(poly, size * 2.6, r, slant=st['slant'])]
-        for q in (c for region, k in regions for c in self.cells(region, size * k, r, along=strip, slant=0 if strip else st['slant'] * .6)):
+        regions = [(poly, 1.0)] if strip else [(q, r.choices((1.9, 1.05, .52), st['mix'])[0]) for q in self.cells(poly, size * 2.6, r, slant=slant)]
+        for q in (c for region, k in regions for c in self.cells(region, size * k, r, along=strip, slant=0 if strip else slant * .6)):
             k = r.random(); lv = r.random(); h = 1.0
             for x, share in st['levels']:
                 if lv < share: h = x; break
@@ -726,19 +736,67 @@ class Dresser:
         for (ax, ay), (bx, by) in zip(q, q[1:] + q[:1]): inside &= (bx - ax) * (y - ay) - (by - ay) * (x - ax) > 0
         return bool(inside.any())
 
+    def jets_at(self): return self.nose - .24 * self.L, self.tail + .16 * self.L
+
+    def seat(self, fr, poly, x, y, w, d):
+        """A place for a prop: a w x d rectangle round a point of a face, along the ship, down to .4 of that size where
+        the face is narrow, on bare hull clear of markings and of whatever stands there -> its outline and the hull's colour there, or None."""
+        edge = .1 * self.S / self.st['size']
+        for k in (1, .85, .7, .58, .48, .4):
+            q = rect(x, y, w * k, d * k); room = rect(x, y, w * k + edge, d * k + edge)
+            if any((b[0] - a[0]) * (v[1] - a[1]) - (b[1] - a[1]) * (v[0] - a[0]) < 0 for a, b in zip(poly.pts, poly.pts[1:] + poly.pts[:1]) for v in room.pts): continue
+            z = 4 * self.T; flat = True
+            for a, b in room.pts + [(x, y)]:
+                _, _, i, hit = self.tree.ray_cast(fr.at(a, b, z), -fr.N, 2 * z); flat = flat and hit is not None and abs(hit - z) < max(fr.dev, .1 * self.T)
+            if flat and not self.hits(fr, room, z) and not self.marked(fr, room): return q, self.col[self.solid.src[i]]
+        return None
+
+    def props(self):
+        """A clean hull's few pieces: a thruster block near bow and stern, then hatches, vents and service boxes in the
+        faction's shares, kept apart. Chosen on one side and set on the other too where that is free."""
+        st = self.st; S = self.S / st['size']; spots = []; taken = []; L = self.L    # props of one size in every faction
+        for i, fr, poly, strip, r, kind in self.sites:
+            if self.sym and fr.at(*poly.centre()).y < -1e-3: continue
+            x0, x1, y0, y1 = poly.box(); nx, ny = max(1, int((x1 - x0) / (.7 * S))), max(1, int((y1 - y0) / (1.2 * S)))
+            for k in range(nx * ny):
+                x = x0 + (x1 - x0) * (k % nx + r.uniform(.3, .7)) / nx; y = y0 + (y1 - y0) * (k // nx + (.5 if ny < 3 else r.uniform(.35, .65))) / ny
+                if strip: p = fr.at(x, y); x, y = fr.flat(Vector((p.x, 0, p.z)))
+                spots.append((fr, poly, x, y, r.random(), strip, kind))
+        def put(want, score, w, d, build):
+            for u, k in sorted((score(*c), n) for n, c in enumerate(spots) if want(*c)):
+                fr, poly, x, y, _, strip, kind = spots[k]; p = fr.at(x, y)
+                if any((p - t).length < 2.2 * S for t in taken): continue
+                if self.seat(fr, poly, x, y, w, d) is None: continue
+                other = fr.mirrored() if self.sym and not strip else None; key = self.rng('prop', round(p.x, 2), round(p.y, 2), round(p.z, 2)).getrandbits(48)
+                taken.append(p)
+                for f in (fr, other):
+                    free = f and self.seat(f, poly, x, y, w, d)
+                    if free: build(f, free[0], random.Random(key), free[1], self.T)
+                return True
+            return False
+        a = .036 * L
+        for t in self.jets_at():
+            put(lambda fr, poly, x, y, u, strip, kind: kind == 'spine' and fr.N.y > .55 and abs(fr.at(x, y).x - t) < .14 * L, lambda fr, poly, x, y, *c: abs(fr.at(x, y).x - t), a, a, self.thrusters)
+        door = min(max(.04 * L, .22), .85); r = self.rng('props')
+        kinds = {'vent': (S * 1.1, S * .5, self.vent, self.tail + .3 * L), 'hatch': (door * 2.3, door * 1.5, self.hatch, self.nose - .4 * L), 'kit': (S * 1.0, S * .7, self.equip, None)}
+        for _ in range(round((2.5 + L / 6) * st['props'])):
+            first = r.choices(list(kinds), [st[k] for k in kinds])[0]
+            for name in [first] + [k for k in kinds if k != first]:             # no room for that one: another
+                w, d, build, aim = kinds[name]
+                if put(lambda fr, poly, x, y, u, strip, kind: name != 'hatch' or (kind == 'spine' and fr.N.y > .3), lambda fr, poly, x, y, u, *c: u + (abs(fr.at(x, y).x - aim) / L if aim is not None else 0), w, d, build): break
+
     def finish_cells(self, cells):
-        import random
         st = self.st; free = []
         for c in cells: c.append(self.marked(c[0], c[1]))
         for c in cells:                                             # thruster blocks: broadside, near bow and stern
             fr, q = c[:2]; p = fr.at(*q.centre())
             if not c[-1] and c[5] == 'spine' and abs(fr.N.y) > .55 and q.width() > .5 * self.S and p.y > 0: free.append((p, c))
         jets = []
-        for x in (self.nose - .24 * self.L, self.tail + .16 * self.L):
+        for x in self.jets_at():
             best = min(free, key=lambda t: (round(abs(t[0].x - x), 2), round(t[0].z, 2)), default=None)
             if best and abs(best[0].x - x) < .14 * self.L: jets.append(best[0])
         for fr, q, u, h, col, kind, k, strip, key, marked in cells:
-            r = random.Random(key); p = fr.at(*q.centre()); w = q.width(); big = w > .45 * self.S
+            r = random.Random(key); p = fr.at(*q.centre()); w = q.width(); big = w > .62 * self.S
             if marked: self.plate(fr, q, r, col, self.T, plainly=True); continue
             if any(abs(p.x - j.x) < .02 * self.S and abs(abs(p.y) - j.y) < .02 * self.S and abs(p.z - j.z) < .02 * self.S for j in jets):
                 self.thrusters(fr, q, r, col, self.T); continue
@@ -780,13 +838,13 @@ class Dresser:
             for p in self.fit(fr, q, h): self.machine(fr, p, r, h)
 
     def turret_face(self, i, fr, poly, r, col, mat):
-        """Thin armour on a turret's housing."""
-        t, g, b, S = self.T, self.gap, self.bv, self.S; k = .5
-        self.T, self.gap, self.bv, self.S = t * k, g * .6, b * k, S * .34; poly.g = [x * .6 for x in poly.g]
+        """Thin armour on a turret's housing: a few plates of nearly one colour (many in many tones read as brickwork)."""
+        t, g, b, S = self.T, self.gap, self.bv, self.S; k = .5; st = self.st; self.st = {**st, 'tone': st['tone'] * .4, 'odd': 1}
+        self.T, self.gap, self.bv, self.S = t * k, g * .6, b * k, S * (.8 if self.armour else .9); poly.g = [x * .6 for x in poly.g]
         try:
             for q in self.cells(poly, self.S, r, slant=.1):
                 for p in self.fit(fr, q, self.T * 1.2): self.plate(fr, p, r, col, self.T * r.choice((1, 1, .7)), mat)
-        finally: self.T, self.gap, self.bv, self.S = t, g, b, S
+        finally: self.T, self.gap, self.bv, self.S, self.st = t, g, b, S, st
 
     # ---- engines ----
     def engines(self):
@@ -810,9 +868,10 @@ class Dresser:
         if z['style'] == 'bell' or z['style'] == 'ring' or z['style'] == 'halo': rim = lambda s: (math.cos(math.pi / 2 + 2 * math.pi * s), math.sin(math.pi / 2 + 2 * math.pi * s))
         P = lambda s, d, r: (lambda q: c + n * (d * R) + Y * (q[0] * ry * r) + Z * (q[1] * rz * r))(rim(s))
         d1 = max(d for d, _ in out); d0 = d1 * .22; metal = self.metal; hot = Vector((.09, .1, .19)); straw = Vector((.34, .22, .11))
-        k = 16 if z['style'] == 'square' else 18; steps = [d0, d0 + (d1 - d0) * .3, d0 + (d1 - d0) * .7, d1 * .955]; tint = [metal * .8, metal * .75, metal.lerp(straw, .45), metal.lerp(hot, .75)]
+        small = R < .6 * max(q['R'] for q in self.nozzles) * f; parts = 1 if small else 3 if self.armour else 2          # a pod's little nozzles
+        k = 12 if small else 16 if z['style'] == 'square' else 18; steps = [d0, d0 + (d1 - d0) * .3, d0 + (d1 - d0) * .7, d1 * .955]; tint = [metal * .8, metal * .75, metal.lerp(straw, .45), metal.lerp(hot, .75)]
         for i in range(k):                                             # petals: a slab each, a gap between them
-            s0, s1 = (i + .1) / k, (i + .9) / k; across = [s0 + (s1 - s0) * j / 3 for j in range(4)]; lift = .05 + (.018 if i % 2 else 0)
+            s0, s1 = (i + .1) / k, (i + .9) / k; across = [s0 + (s1 - s0) * j / parts for j in range(parts + 1)]; lift = .05 + (.018 if i % 2 else 0)
             for o, cols in ((sh.full, across), (sh.light, [s0, s1])):
                 grid = []
                 for a, d in enumerate(steps):
@@ -833,7 +892,7 @@ class Dresser:
             sh.src = THROAT
             for r in (gr * .92, gr * .5):
                 t = .035; ring = [(gd - t, r - t), (gd + t, r - t), (gd + t, r + t), (gd - t, r + t), (gd - t, r - t)]
-                sh.lathe(c, n, [(a * R, b * R) for a, b in reversed(ring)], 32, M.hull_dark, [metal * .5] * 5, close=False, ref=Y, squash=(ry / R, rz / R))
+                sh.lathe(c, n, [(a * R, b * R) for a, b in reversed(ring)], 32 if self.armour else 24, M.hull_dark, [metal * .5] * 5, close=False, ref=Y, squash=(ry / R, rz / R))
             for i in range(6):
                 a = 2 * math.pi * (i + .5) / 6; e = Y * (math.cos(a) * ry) + Z * (math.sin(a) * rz)
                 sh.tube([c + n * (gd * R) + e * gr * .1, c + n * (gd * R) + e * (gr + .12)], .028 * R, M.hull_dark, metal * .45, 6)

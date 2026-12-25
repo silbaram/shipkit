@@ -30,7 +30,7 @@ def parser():
     sub.add_parser('studio', help='open the Korean single-ship generator (optional Tkinter window)')
     b = sub.add_parser('build', help='build a fleet pack')
     b.add_argument('--profile', default='both', choices=['game', 'hi', 'both', 'ultra'],
-                   help='both: game and hi (default). ultra (trial): 100-500k triangles and 4096 px textures for a few ships up close')
+                   help='both: game and hi (default). ultra (trial): 20-80k triangles (carriers, freighters and battleships up to 250k) and 4096 px textures for a few ships up close')
     b.add_argument('--per-role', type=int, help='seeds per role (default: 3)')
     b.add_argument('--seed', type=seed_number, metavar='N',
                    help='build only zero-based seed N per selected role, preserving batch numbers. '

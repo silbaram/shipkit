@@ -391,22 +391,28 @@ Always run `check` and a `build` (it verifies) after a change. Same seed -> same
   shipkit/glb.py: rewrites the GLB (off_scene: far node out of the scene with the ship's transform; LOD nodes ->
   MSFT_lod per node, COLOR_0 floats -> normalized RGBA bytes, images -> textures/), reads it for verify.
 - shipkit/closeup.py, geometry/ultra.py: the trial 'ultra' profile (2026-12, asked for by the owner; profiles.py 'detail': 'ultra';
-  not in --profile both). export_fleet runs the hi flow unchanged and closeup puts two levels in front: LOD0 (every plate,
-  vent, pipe, 3-segment bevels where no plate lies), LOD1 (the same plates without bevels and small parts), then the hi
+  not in --profile both). One name, two ways by class (the owner, 2026-12-25; closeup.armoured: recipe size[0] >=
+  PLATED_M 28): carrier, freighter and battleship wear armour plates all over (finish_cells); the other seven keep the
+  hull clean ('sites': only recesses, turrets, engines and cockpit are dressed) and get a few props (Dresser.props:
+  thruster blocks near bow and stern, then vents, hatches, service boxes; sized by S / STYLE size, so alike in every
+  faction; seat() shrinks one to .4 of its size on narrow faces, and one that fits nowhere gives way to another kind).
+  export_fleet runs the hi flow unchanged and closeup puts two levels in front: LOD0 (every plate,
+  vent, pipe, bevels where no plate lies: BEVEL 3 segments plated, 2 clean), LOD1 (the same without bevels and small parts), then the hi
   mesh (LOD2) and its own levels; turret heads/guns the same. prepare() right after balance: builds the ship again with
-  spec 'round' 4 (geometry.mesh.ROUND: sides of revolve, tubes, lamps; reset after every build), checks its sockets
+  spec 'round' (ROUND 4 plated, 3 clean; geometry.mesh.ROUND: sides of revolve, tubes, lamps; reset after every build), checks its sockets
   against the hi build, ultra.flatten (triangulates bent faces: plates and the baked mesh must agree), Dresser.layout
   (bevel weights: no edge or corner touching a plated face is bevelled, the bevel threw .4 m spikes there), dress,
   AO on arrays (Soup.occlude, no shadow from glass), then the ordinary build again (reset_scene clears everything).
   apply() after make_far: levels, errors (sources COCKPIT and THROAT are left out), decals moved onto the plates,
   far errors + the hi level's. Collision, sockets, arcs, far mesh stay hi's. Same seed -> byte-identical.
-  STYLE (by look): 'mix' = share of regions with big/medium/small plates (vanguard few small: clusters of small plates
-  read as brickwork). Dresser.marked: plates under a marking stay plain; a number wholly inside a plate with the gap between
+  STYLE (by look): 'mix' = share of regions with big/medium/small plates (no small ones in any faction: their clusters
+  read as brickwork, on a corsair battleship as rows of 'ㅁㅁ'); cells(): a triangle or nearly one is cut across its
+  length only (cuts both ways left shards along its long edge: 4 triangles a face, now 1.2). Dresser.marked: plates under a marking stay plain; a number wholly inside a plate with the gap between
   its digits at the plate's centre was missed once (a thruster block on "33"): tests/test_ultra.py.
   Textures: closeup.textures draws make_textures.main(4096, folder) once into shipkit/textures/4096 (gitignored),
   paint.MAPS overrides TEX; export_image_quality (not export_jpeg_quality) sets the exporter's JPEG quality (92).
   The fighters' canopy is BLEND (closeup.GLASS); the add-on makes it plain alpha as 'lights', or its shadow darkens the cockpit.
-  Trial (Godot 4.6.3, Compatibility): fighter_01-03, frigate_01, battleship_01: validator 0 errors, import 0 warnings.
+  Trial (Godot 4.6.3, Compatibility): 30 ships, 10 classes x 3 factions: validator 0 errors, import 0 warnings.
   Frame rates on a real GPU: not measured.
 - shipkit/checks.py: role check and re-import check (verify counts triangles from the GLB's index accessors: Blender's
   importer drops a face doubled back on another, which Decimate makes; markings: lights alphaMode BLEND, enough tris).
