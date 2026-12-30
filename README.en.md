@@ -70,6 +70,8 @@ To compare two fighters, select **Build ship** (한 척 만들기), **Pin to com
 |:---:|:---:|
 | ![Two Vanguard fighters generated with seeds 0 and 1](docs/images/studio_3d.png) | ![Top view and weapon and engine sockets on a 32-direction sprite sheet](docs/images/studio_convert.png) |
 
+[Compare top, oblique, isometric and 2:1 pixel sheets in Godot](pixelplanets/tools/ships/README.en.md#compare-projections).
+
 ## Try it in Godot
 
 Fly through a star system you built and command a fleet.

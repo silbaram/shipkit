@@ -30,6 +30,8 @@ To use a ship in both 3D and 2D, start by checking the selected GLB in Studio. C
 | 3D ship with moving turrets | `build` | GLB, shared textures and a `fleet.json` manifest |
 | Top-down 2D ship | `pixel ships` | Top-view sheet and scene with 16 directions by default |
 | 2D ship with visible sides | `pixel ships --projection oblique` | Oblique sheet and scene with 32 directions by default |
+| Isometric tiles | `pixel ships --projection isometric` | 35.264° elevation, 45° azimuth, 32 directions |
+| 2:1 pixel tiles | `pixel ships --projection dimetric` | 30° elevation, 45° azimuth, 32 directions |
 | Ship that rotates continuously between headings | `pixel stack-pack` | Scene rendered from stacked cross sections, plus color and surface atlases |
 | Rotating 2D body | `pixel bundle` or `pixel backdrop` | Scene playing per-size sheets or a live shader scene |
 | Orbiting 2D planets and moons | `pixel system` | Per-body folders and `system.tscn` |

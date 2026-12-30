@@ -11,7 +11,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'shipkit'))
 from commands.cli import parser
 from pixels import ships, stack, stack_pack
+from pixels.delivery import copy_game_files
+from pixels.sprite_sheet import SpriteSheet
 from pixels.stack_source import read_model, signature, check_source
+from ship_projections import PROJECTIONS
+from studio_results import inspect_result
 
 READY_CACHE = dict(voxels_per_metre=1, region_penalty=64, regions=[[[0, 0, 1, 1]]])
 
@@ -96,16 +100,16 @@ class ShipViews(unittest.TestCase):
         model = self.work / 'fighter_02.glb'
         self.glb()
         self.model.rename(model)
-        for projection, count in [('top', 16), ('oblique', 32)]:
+        for projection, count in [('top', 16), ('oblique', 32), ('isometric', 32), ('dimetric', 32)]:
             folder = self.work / projection
             args = ['pixel', 'ships', str(model), '--out', str(folder)]
-            if projection == 'oblique':
+            if projection != 'top':
                 args.extend(['--projection', projection])
             parsed = parser().parse_args(args)
             with patch('pixels.ships.require_images'), patch('pixels.ships._bake') as bake:
                 ships.ships(parsed)
                 self.assertEqual(bake.call_args.args[0].directions, count)
-                other = 'top' if projection == 'oblique' else 'oblique'
+                other = {'top': 'oblique', 'oblique': 'top', 'isometric': 'dimetric', 'dimetric': 'isometric'}[projection]
                 manifest = folder / 'ships.json'
                 previous = json.dumps(dict(ships=[], projection=other))
                 manifest.write_text(previous, 'utf8')
@@ -113,6 +117,103 @@ class ShipViews(unittest.TestCase):
                     ships.ships(parsed)
                 self.assertEqual(manifest.read_text('utf8'), previous)
                 bake.assert_called_once()
+
+    def test_ship_runtime_conflicts_stop_before_rendering(self):
+        self.glb()
+        model = self.work / 'fighter.glb'
+        self.model.rename(model)
+        for view in ('isometric', 'dimetric'):
+            for name in ('ship_iso.gd', 'ship_sprite.gd', 'ship_lit.gdshader'):
+                folder = self.work / view / name
+                folder.mkdir(parents=True)
+                target = folder / name
+                target.write_bytes(b'# custom script')
+                args = parser().parse_args(['pixel', 'ships', str(model), '--out', str(folder), '--projection', view])
+                with patch('pixels.ships.require_images'), patch('pixels.ships._bake') as bake:
+                    with self.assertRaisesRegex(FileExistsError, name):
+                        ships.ships(args)
+                    bake.assert_not_called()
+                self.assertEqual(list(folder.iterdir()), [target])
+                self.assertEqual(target.read_bytes(), b'# custom script')
+
+    def test_ship_runtime_reuses_identical_text_and_protects_late_edits(self):
+        self.glb()
+        model = self.work / 'fighter.glb'
+        self.model.rename(model)
+        folder = self.work / 'sprites'
+        folder.mkdir()
+        args = parser().parse_args(['pixel', 'ships', str(model), '--out', str(folder), '--projection', 'isometric'])
+        target = folder / 'ship_iso.gd'
+        template = ships.PROJECT / 'tools/godot' / target.name
+        same = template.read_text('utf8').encode('utf-8-sig')
+        target.write_bytes(same)
+        with patch('pixels.ships.require_images'), patch('pixels.ships._bake', return_value=[]) as bake:
+            ships.ships(args)
+            self.assertEqual(target.read_bytes(), same)
+            for existing in (True, False):
+                if not existing:
+                    target.unlink()
+
+                def edit_while_baking(args, files, stage):
+                    target.write_bytes(b'new local work')
+                    (stage / 'fighter.png').touch()
+                    return []
+
+                bake.side_effect = edit_while_baking
+                with self.assertRaisesRegex(FileExistsError, target.name):
+                    ships.ships(args)
+                self.assertEqual(target.read_bytes(), b'new local work')
+                self.assertFalse((folder / 'fighter.png').exists())
+                target.write_bytes(same)
+
+    def test_grid_sheet_reopens_and_preserves_camera_on_game_export(self):
+        for projection, slope, elevation in [('isometric', 3**-.5, 35.26438968), ('dimetric', .5, 30)]:
+            preset = PROJECTIONS[projection]
+            self.assertAlmostEqual(preset.squash, slope)
+            self.assertAlmostEqual(preset.camera['elevation_deg'], elevation)
+            self.assertEqual(preset.azimuth, 45)
+            source = self.work / projection
+            source.mkdir()
+            path = source / 'test.json'
+            frames = [{'socket_a': [1, 2]}, {'socket_a': [-1, -3]}]
+            data = dict(projection=projection, cell=8, columns=2, directions=2, metres_per_pixel=.2,
+                        image='test.png', normal_map='test_normal.png', glow_map='test_glow.png',
+                        sockets_px=frames[0], sockets_by_frame_px=frames, center_m=[0, 0, 0],
+                        squash=slope, **preset.camera)
+            path.write_text(json.dumps(data), 'utf8')
+            for key in ('image', 'normal_map', 'glow_map'):
+                (source / data[key]).write_bytes(b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR' + struct.pack('>II', 16, 8))
+            scene = source / 'test.tscn'
+            scene.write_text(ships.tscn('test', data), 'utf8')
+            for name in ('ship_sprite.gd', 'ship_iso.gd', 'ship_lit.gdshader', 'PixelPlanets-LICENSE.txt'):
+                (source / name).touch()
+            target = self.work / ('export-' + projection)
+            copy_game_files('ships', path, target)
+            self.assertTrue((target / 'ship_iso.gd').is_file())
+            result, sheet = inspect_result(target / 'ships.json')
+            self.assertEqual(result.variant, projection + ':2')
+            self.assertEqual(sheet.turned_sockets(-1), {'socket_a': (-1, -3)})
+            index = json.loads((target / 'ships.json').read_text('utf8'))
+            for field in ('projection', 'elevation_deg', 'azimuth_deg', 'squash'):
+                self.assertEqual(index[field], data[field])
+            for bad in [dict(azimuth_deg=0), dict(elevation_deg=90), dict(center_m=None), dict(squash=.68),
+                        dict(projection='oblique'), dict(projection='oblique', squash=.68),
+                        dict(sockets_by_frame_px=[frames[0], {}]), dict(sockets_px={}), dict(projection='unknown')]:
+                path.write_text(json.dumps(data | bad), 'utf8')
+                with self.assertRaises(ValueError):
+                    SpriteSheet.read(path)
+            oblique = dict(data, projection='oblique')
+            del oblique['azimuth_deg'], oblique['elevation_deg']
+            path.write_text(json.dumps(oblique), 'utf8')
+            with self.assertRaises(ValueError):
+                SpriteSheet.read(path)
+            oblique['squash'] = .68
+            for metadata, scene_data in [(oblique, data), (data, oblique)]:
+                path.write_text(json.dumps(metadata), 'utf8')
+                scene.write_text(ships.tscn('test', scene_data), 'utf8')
+                with self.assertRaisesRegex(ValueError, 'test.tscn'):
+                    copy_game_files('ships', path, source / 'bad-pack')
+                self.assertFalse((source / 'bad-pack').exists())
 
     def test_relink_follows_model_and_external_paint_not_the_filename(self):
         self.glb(nodes=[], scenes=[dict(nodes=[])])

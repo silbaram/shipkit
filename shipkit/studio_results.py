@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 
 import studio
+from ship_projections import PROJECTIONS
 from studio_files import write_json_atomic
 
 from studio_i18n import Labels, tr
@@ -16,11 +17,12 @@ KINDS = Labels({'model': '3D Model', 'ships': '2D Ship', 'stack': 'Slices', 'sce
 def result_label(kind, variant=''):
     if kind == 'ships':
         # v0.1.1 kept Korean display text in recent.json.
-        match = re.fullmatch(r'(top|oblique):([0-9]+)|(상면|사선) ([0-9]+)방향', variant)
-        if match:
-            view, count, legacy, old_count = match.groups()
-            name = tr('Top') if view == 'top' or legacy == '상면' else tr('Oblique')
-            return tr('{0} · {1} directions', name, count or old_count)
+        view, _, count = variant.partition(':')
+        legacy = re.fullmatch(r'(상면|사선) ([0-9]+)방향', variant)
+        if legacy:
+            view, count = ('top' if legacy[1] == '상면' else 'oblique'), legacy[2]
+        if view in PROJECTIONS and count.isdecimal():
+            return tr('{0} · {1} directions', PROJECTIONS[view].label, count)
     return variant or KINDS[kind]
 
 

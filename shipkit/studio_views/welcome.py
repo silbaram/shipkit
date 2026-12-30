@@ -15,7 +15,7 @@ from studio_i18n import tr
 
 STARTS = (
     ('model', 'build', 'Build a 3D ship', 'Choose a class and seed, then click Build ship.', 'Open 3D'),
-    ('convert', 'ships', 'Convert a GLB to 2D', 'Choose a ship to create a top or oblique sheet.', 'Choose GLB…'),
+    ('convert', 'ships', 'Convert a GLB to 2D', 'Choose a ship and a sprite projection.', 'Choose GLB…'),
     ('planet', 'planet', 'Create a planet', 'Choose a type and seed for a sheet or live backdrop.', 'Open planets'),
 )
 

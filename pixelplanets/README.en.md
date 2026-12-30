@@ -56,7 +56,7 @@ Previews are executed in a temporary project. If you like the results, press **A
 
 ### Arrange assets in a 2D scene
 
-- Click **Add to scene** on the result or **2D scene → Add asset**. For top or oblique views, select the ship’s JSON. For slices, select one ship from the game bundle’s `ships.json`. You can reopen these results under **Recent work**.
+- Select **Add to scene** or **2D Scene → Add asset**. For any sheet projection, select the ship JSON. For slices, select a ship from the game bundle’s `ships.json`. Reopen either from **Recent**.
 - In [Batch Screen](../docs/images/studio_layout.png), drag or type the center X·Y and press **Input Reflection**. The top-left corner (0, 0) is the top-right corner of the list. Switch between **Placement list**and**Properties** in a narrow window.
 - Leave the same result multiple times with **Duplicate**and replace only one selected with**Replace**. A real-time planet can change its diameter/rotation period per configuration and revert to **Use original values**. The direction of the spacecraft is 0° on the right and increases clockwise. Replacement between sheet and slice stack is possible at the same source and scale.
 - **Save**records the placement and origin location of JSON for editing. Keep the original folder too. If you have moved the folder, look for the same result with**Open → Relink**. Select **Replace**to use a different seed. Orbital motion is edited and saved in**2D star system**.
@@ -76,11 +76,11 @@ The connection record and recovery copy are located in Shipkit's `out/studio/con
 1. Create one in **3D model**or open the ship in left**Recent Results**. If you are comparing two, the right ship is selected. Press **Swap sides** to use the left ship.
 2. If you press **Convert to 2D**below the result, the ship is selected for conversion. The top**2D conversion**tab maintains the external GLB you specified earlier. GLB Check the file name, action, seed, and hull number. Spaceships without a hull number show the model name. If only seed input is changed, it will be displayed as**Unborn** and the selected spaceship will be converted as it is.
 3. Press **Select external GLB**to write another file. External files are retained even when you switch screens. Press**Use selected ship** to return to the currently selected spaceship in Studio.
-4. In **Game sheet**, select the top view (default 16 direction) or the diagonal (default 32 direction). Set the number of directions and length per pixel, then press **Convert ship**. The finished sheet is moved to **Export sheet bundle**. Keep the original GLB and referenced `textures/` together.
+4. Under **Game sheet**, choose **Top** (16 directions by default), **Oblique**, **Isometric** or **2:1 Pixel Isometric** (32 directions). Set the direction count and scale and click **Convert ship**. Keep the GLB and its textures together. [Compare projections](tools/ships/README.en.md#compare-projections).
 
 ### Free rotation and game sheets
 
-**Free rotation ↗**Or prepare Node.js 20 or later and [ply2d 0.1.1](https://github.com/danielwh2/ply2d) when you create the first cross section with**Export game slices**. Install the following command from the repository root: You don't need top view, four-wire production, saved sheet playback, or Node.js to run the game.
+Use Node.js 20 or later and [ply2d 0.1.1](https://github.com/danielwh2/ply2d) for **Free rotation** and **Export slices**. All four sheet projections and exported games run without Node.js. Install ply2d from the repository root.
 
 ```powershell
 npm.cmd install --prefix out/tools/ply2d --ignore-scripts --no-save ply2d@0.1.1
@@ -106,7 +106,7 @@ Select GLB on the Studio's ship conversion screen, then specify **slice stack qu
 | **L**, **B**, **S** | Toggle left light, right light, color, dark background, light background, and socket display respectively. |
 | **Home**, **Esc** | The Home restores its initial direction and magnification. When closed with Esc, the sheet in Studio shows the nearest column to the last angle. |
 
-If you create a line with the top view with the same GLB, find and compare the two sheets in the most recent task. In CLI, you can specify `--sheet` twice. See also Slice stack. The selected scale is drawn based on the actual length, even if it differs from the sheet. The new sheet identifies the original with the file content and external textures. The previous sheet contrasts the relative position of the socket, so if you want to distinguish between models that only paint in the same batch, recreate the sheet.
+Studio compares the current sheet with the latest other projection of the same GLB. In the CLI, pass `--sheet` once per projection. Omit it to see slices alone. The viewer scales by physical length. New sheets identify the original model and its textures by content. Rebuild older sheets to distinguish identical geometry with different paint.
 
 To use continuous rotations in the game, select Original GLB from Studio, check **m / px**, and press **Export game slices**. A new subfolder will be created at the selected location. The direction of the seat does not apply. Copy the entire folder into the Godot project and place `.tscn`. [Battle Example](tools/ships/README.en.md#game-ready-slice-stacks) to **Tab** can be compared with oblique sheets.
 

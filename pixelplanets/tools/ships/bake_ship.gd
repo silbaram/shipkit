@@ -1,12 +1,12 @@
 # Bakes a ship model (GLB, e.g. from shipkit) into orthographic pictures, one per
 # heading, for shipkit.py pixel ships to shrink into pixel sprites.
 #   godot --path PIXELPLANETS --rendering-driver opengl3 --rendering-method gl_compatibility \
-#         -s res://tools/ships/bake_ship.gd -- SHIP.glb OUT_DIR METRES_PER_PIXEL DIRECTIONS SUPERSAMPLE
+#         -s res://tools/ships/bake_ship.gd -- SHIP.glb OUT_DIR METRES_PER_PIXEL DIRECTIONS SUPERSAMPLE SQUASH AZIMUTH_DEG
 # Writes OUT_DIR/info.json, and for each heading i: color_i.png (flat colour, glowing
 # parts in their glow colour), normal_i.png (screen-space normals, green = up) and
 # glow_i.png (white where the ship glows).
-# The ship's nose is +X; heading i faces i * 360 / DIRECTIONS degrees clockwise from
-# screen right, the way Godot 2D measures rotation.
+# Heading i turns +X toward +Z by i * 360 / DIRECTIONS degrees in the world plane.
+# At 45 degrees camera azimuth, these axes project down-right and down-left.
 extends SceneTree
 
 const NORMAL_SHADER = """
@@ -33,6 +33,7 @@ func _initialize():
 	var dirs := int(a[3])
 	var ss := int(a[4])
 	var squash := float(a[5]) if a.size() > 5 else 1.0
+	var azimuth := deg_to_rad(float(a[6])) if a.size() > 6 else 0.0
 	var lift := sqrt(1.0 - squash * squash)
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
@@ -95,7 +96,12 @@ func _initialize():
 	cam.near = 0.05
 	cam.far = 1000.0
 	vp.add_child(cam)
-	cam.look_at_from_position(Vector3(0, squash, lift) * 200, Vector3.ZERO, Vector3(0, lift, -squash))
+	var offset := Vector3(0, squash, lift) * 200
+	var up := Vector3(0, lift, -squash)
+	if azimuth != 0.0:
+		offset = offset.rotated(Vector3.UP, azimuth)
+		up = up.rotated(Vector3.UP, azimuth)
+	cam.look_at_from_position(offset, Vector3.ZERO, up)
 	cam.current = true
 	# three looks at the same geometry: colour, normals, glow mask
 	var looks := {"color": {}, "normal": {}, "glow": {}}

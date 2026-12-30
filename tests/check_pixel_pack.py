@@ -65,17 +65,22 @@ def check_rotary(mask, socket):
     assert not np.any((abs(ys + y) < 1.5) & (xs > x - 1.5)), 'mirrored rotary barrel'
 
 
-def check_oblique(model, meta):
+def check_projected(model, meta):
     center, points, _ = geometry(model)
     assert np.allclose(center, meta['center_m'], atol=.0001)
     frames = meta['sockets_by_frame_px']
     assert len(frames) == meta['directions']
-    k = meta['squash']
-    assert k == .68
+    k, offset = {'oblique': (.68, 0), 'isometric': (math.sqrt(1/3), math.pi/4),
+                 'dimetric': (.5, math.pi/4)}[meta['projection']]
+    assert math.isclose(meta['squash'], k)
+    if offset:
+        assert meta['azimuth_deg'] == 45
+        assert math.isclose(meta['elevation_deg'], math.degrees(math.asin(k)))
+        assert frames[0] == meta['sockets_px']
     error = 0
     for i, sockets in enumerate(frames):
         assert sockets.keys() == points.keys()
-        a = i * math.tau / len(frames)
+        a = i * math.tau / len(frames) + offset
         camera = np.array([[math.cos(a), 0, -math.sin(a)],
                            [k*math.sin(a), -math.sqrt(1-k*k), k*math.cos(a)]])
         for key, pos in points.items():
@@ -107,8 +112,8 @@ def verify(pack, sprites, row):
     positions = top_view(model)
     assert positions.keys() == meta['sockets_px'].keys(), model
     assert len(positions) == sum(row['sockets'].values()), model
-    if meta.get('projection') == 'oblique':
-        error = check_oblique(model, meta)
+    if meta.get('projection', 'top') != 'top':
+        error = check_projected(model, meta)
     else:
         error = max((math.dist(meta['sockets_px'][k], v / meta['metres_per_pixel'])
                      for k, v in positions.items()), default=0)

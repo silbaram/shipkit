@@ -70,6 +70,8 @@ Studio는 처음에 영어로 열립니다. 시작 안내나 상단의 **한국�
 |:---:|:---:|
 | ![씨앗 0과 1로 만든 이지스 전투기 두 척](docs/images/studio_3d.png) | ![전투기 상면과 32방향 픽셀 시트의 무기·엔진 위치](docs/images/studio_convert.png) |
 
+[Godot에서 상면·사선·아이소메트릭·2:1 픽셀 시트 비교하기](pixelplanets/tools/ships/README.md#투영-비교)
+
 ## Godot에서 실행하기
 
 직접 만든 항성계를 비행하고 함대를 지휘해 보세요.

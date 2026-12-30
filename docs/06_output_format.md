@@ -24,12 +24,20 @@ Studio에서 한 척의 시트나 슬라이스를 게임용 묶음으로 내보�
 
 ## 2D 함선 시트
 
-[`pixel ships`](../pixelplanets/tools/ships/README.md)는 한 척마다 `이름.png`(색상), `이름_normal.png`, `이름_glow.png`, `이름.json`, `이름.tscn`을 만들어요. `ships.json`은 묶음 전체의 축척과 방향 수, 함선별 장면을 기록해요. 공용 `ship_sprite.gd`, `ship_lit.gdshader`와 `PixelPlanets-LICENSE.txt`도 함께 배포하세요. Godot 내보내기의 리소스 외 파일 필터에는 `*.json`을 포함하세요.
+[함선 시트](../pixelplanets/tools/ships/README.md)는 한 척마다 색상·노멀·발광 PNG, JSON, Godot 장면을 만듭니다. 스크립트와 셰이더, 라이선스, `ships.json`도 함께 옮기세요. Godot 내보내기의 리소스 외 파일 필터에는 `*.json`을 포함하세요.
 
-- `projection`이 없으면 상면으로 읽어요. 기본 방향 수는 상면 16개, 사선 32개예요. `sockets_px`는 방향 0의 중심 기준 픽셀 위치입니다. 원본 GLB의 +X가 오른쪽, +Z가 아래쪽입니다.
-- `projection: "oblique"`는 사선입니다. `center_m`은 보이는 메시의 경계 상자 중심입니다. 이 중심을 뺀 점을 실제로 그린 칸의 각도로 XZ 평면에서 회전한 뒤 가로는 X, 세로는 `squash * Z - sqrt(1 - squash²) * Y`로 계산합니다. 두 축을 `metres_per_pixel`로 나눕니다. `squash`는 0.68입니다.
-- 사선의 `sockets_by_frame_px[i][이름]`은 칸 중심을 기준으로 이미 회전·투영된 위치입니다. `sockets_px`는 첫 칸의 값입니다. `ship_sprite.gd`의 `socket_position(이름)`이 두 형식을 처리합니다. `aim_at(화면상 상대 위치)`은 기수를 조준하고 `fire_vector()`는 현재 칸에서의 발사 방향을 화면에 투영합니다. 이동에는 `project_vector(평면 변위)`를 씁니다.
-- 시트 각 칸은 같은 크기와 중심을 씁니다. 방향 0에서 시계 방향으로 한 바퀴를 나눕니다. 사선에서 두 칸의 정확한 중간은 시계 방향의 다음 칸입니다.
+| CLI 프리셋 | 고도 | 방위각 | 세로 축소율 | 기본 방향 수 |
+| --- | ---: | ---: | ---: | ---: |
+| `top` | 90° | 0° | 1 | 16 |
+| `oblique` | 42.844° | 0° | 0.68 | 32 |
+| `isometric` | 35.264° | 45° | 1/√3 | 32 |
+| `dimetric` | 30° | 45° | 0.5 | 32 |
+
+`projection`이 없으면 상면으로 읽습니다. 두 타일 프리셋은 함선별 JSON과 목록에 `elevation_deg`, `azimuth_deg`를 기록합니다. 고도는 XZ 평면에서 위쪽으로, 카메라 방위각은 +Z에서 +X 쪽으로 잽니다. 첫 칸의 기수는 +X를 향합니다. 타일 격자에서 +X는 오른쪽 아래, +Z는 왼쪽 아래로 보입니다. 마름모의 가로와 세로 비율은 아이소메트릭이 √3:1, 픽셀 아이소메트릭이 2:1입니다.
+
+- 칸 `i`에서는 함선을 +X에서 +Z 쪽으로 `i × 360° / directions`만큼 돌립니다. 상면을 제외한 시트는 GLB 좌표에서 `center_m`을 뺀 뒤 XZ 좌표를 이 각도와 카메라 방위각의 합만큼 회전합니다. `(X, squash × Z − √(1 − squash²) × Y)`를 `metres_per_pixel`로 나누면 칸 중심 기준 화면 픽셀 좌표입니다.
+- `sockets_px`는 첫 칸의 값입니다. 사선과 두 타일 시트는 `sockets_by_frame_px[i][이름]`을 사용합니다. 두 칸의 정확한 중간에서는 시계 방향 다음 칸을 고릅니다. 기존 상면은 첫 칸의 소켓을 회전합니다.
+- `heading`은 월드 기준 라디안입니다. 이동은 `project_vector()`, 화면 목표 조준은 `aim_at()`, 현재 칸의 발사 방향은 `fire_vector()`, 발사점은 `socket_position()`을 사용하세요. 타일 시트의 `ship_iso.gd`와 `ship_sprite.gd`는 함께 옮기세요.
 
 ## 2D 함선 슬라이스
 

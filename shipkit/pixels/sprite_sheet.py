@@ -7,6 +7,7 @@ import re
 import struct
 
 from .spec import MAX_SHEET_PIXELS, MAX_TEXTURE, number
+from ship_projections import PROJECTIONS
 
 from studio_i18n import Labels, tr
 
@@ -114,13 +115,22 @@ class SpriteSheet:
             raise ValueError(tr('Check socket coordinates on the ship sheet.'))
         projection = data.get('projection', 'top')
         frames = data.get('sockets_by_frame_px', [])
-        if projection == 'oblique':
+        if not isinstance(projection, str) or projection not in PROJECTIONS:
+            raise ValueError(tr('Check the projection of the ship sheet.'))
+        preset = PROJECTIONS[projection]
+        if preset.azimuth:
+            expected = dict(squash=preset.squash, **preset.camera)
+            if center is None or any(not number(data.get(k)) or not math.isclose(data[k], value, abs_tol=1e-8)
+                                     for k, value in expected.items()):
+                raise ValueError(tr('Check the camera angles and center of the isometric sheet.'))
+        elif ('azimuth_deg' in data or 'elevation_deg' in data
+              or not number(data.get('squash', 1)) or not math.isclose(data.get('squash', 1), preset.squash)):
+            raise ValueError(tr('Check the projection of the ship sheet.'))
+        if projection != 'top':
             if (not isinstance(frames, list) or len(frames) != directions or frames[0] != sockets
-                    or not number(data.get('squash')) or not 0 < data['squash'] < 1
                     or any(not valid(f) or f.keys() != sockets.keys() for f in frames)):
-                raise ValueError(tr('Check the projection and per-direction sockets on the oblique sheet.'))
-        elif (projection != 'top' or frames != [] or not number(data.get('squash', 1))
-              or data.get('squash', 1) != 1):
+                raise ValueError(tr('Check the projection and per-direction sockets on the ship sheet.'))
+        elif frames != []:
             raise ValueError(tr('Check the projection of the ship sheet.'))
         sheet = cls(cell, directions, columns, layers, {k: tuple(v) for k, v in sockets.items()},
                     mpp, projection, tuple(frames))

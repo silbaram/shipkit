@@ -2,17 +2,17 @@
 import json
 import os
 from pathlib import Path
-import shutil
 import tempfile
 
 import credits
+from ship_projections import PROJECTIONS
 from .output import check_scene, staged_output, destination
 from .stack_source import input_files, read_model, signature
 from .engine import PROJECT, asset_name, output_folder, notice, run_script, require_images, report_stage
 
 from studio_i18n import tr
 
-OBLIQUE_SQUASH = .68
+OBLIQUE_SQUASH = PROJECTIONS['oblique'].squash
 
 
 def shrink(tmp, info, n_colors, outline):
@@ -115,9 +115,10 @@ def sheet(frames, columns):
 
 
 def tscn(name, meta):
+    script = PROJECTIONS[meta.get('projection', 'top')].script
     return "\n".join([
         '[gd_scene load_steps=6 format=3]', "",
-        '[ext_resource type="Script" path="ship_sprite.gd" id="script"]',
+        f'[ext_resource type="Script" path="{script}" id="script"]',
         '[ext_resource type="Shader" path="ship_lit.gdshader" id="shader"]',
         f'[ext_resource type="Texture2D" path="{meta["image"]}" id="sheet"]',
         f'[ext_resource type="Texture2D" path="{meta["normal_map"]}" id="normal"]',
@@ -127,7 +128,8 @@ def tscn(name, meta):
         f'[node name="{name}" type="Sprite2D"]',
         'texture_filter = 1', 'material = SubResource("lit")', 'script = ExtResource("script")',
         'sheet = ExtResource("sheet")', 'normal_map = ExtResource("normal")',
-        f'directions = {meta["directions"]}', f'columns = {meta["columns"]}', ""])
+        f'directions = {meta["directions"]}', f'columns = {meta["columns"]}',
+        *([f'azimuth_deg = {meta["azimuth_deg"]}'] if 'azimuth_deg' in meta else []), ""])
 
 
 def validate_scale(directions, mpp):
@@ -146,8 +148,9 @@ def validate_scale(directions, mpp):
 
 
 def ships(a):
+    preset = PROJECTIONS[a.projection]
     if a.directions is None:
-        a.directions = 32 if a.projection == 'oblique' else 16
+        a.directions = preset.directions
     if not 1 <= a.supersample <= 16:
         raise ValueError("--supersample must be 1..16")
     validate_scale(a.directions, a.mpp)
@@ -168,7 +171,6 @@ def ships(a):
         if products & names or out == file.resolve().parent:
             raise ValueError(f"duplicate ship or source folder: {file}")
         names.update(products)
-        check_scene(out, file.stem, 'ship_sprite.gd')
     require_images()
     # A model may refer to another ship's future sheet path as its texture.
     # Protect the complete batch, including nested and URI-encoded paths.
@@ -186,8 +188,11 @@ def ships(a):
             if not isinstance(previous, dict) or key not in previous:
                 raise ValueError(f'not ship metadata, choose another output: {path}')
             if previous.get('projection', 'top') != a.projection:
-                raise ValueError(tr('Use separate folders for top and oblique views.'))
-    with staged_output(out, protect=protected) as stage:
+                raise ValueError(tr('Use a separate output folder for each projection.'))
+    for file in files:
+        check_scene(out, file.stem, preset.script)
+    runtime = sorted({'ship_sprite.gd', 'ship_lit.gdshader', preset.script})
+    with staged_output(out, protect=protected, shared=[PROJECT / 'tools/godot' / f for f in runtime]) as stage:
         origins = _bake(a, files, stage)
         credits.write(stage, credits.parts('ships', origins), existing=out)
     return 0
@@ -204,18 +209,16 @@ def _identity(model):
 
 def _bake(a, files, out):
     notice(out)
-    for f in ("ship_sprite.gd", "ship_lit.gdshader"):
-        shutil.copy(PROJECT / "tools/godot" / f, out / f)
     index = []
     columns = min(a.directions, 8)
-    oblique = a.projection == 'oblique'
+    preset = PROJECTIONS[a.projection]
     for glb in files:
         name = glb.stem
         source_id, origin = _identity(glb)
         report_stage(tr('Rendering ship'))
         with tempfile.TemporaryDirectory() as tmp:
             run_script("tools/ships/bake_ship.gd", glb.resolve(), tmp, a.mpp, a.directions,
-                       a.supersample, OBLIQUE_SQUASH if oblique else 1, timeout=900)
+                       a.supersample, preset.squash, preset.azimuth, timeout=900)
             report_stage(tr('Building sprite sheet'))
             info = json.loads((Path(tmp) / "info.json").read_text("utf8"))
             got = shrink(tmp, info, a.colors, not a.no_outline)
@@ -236,11 +239,15 @@ def _bake(a, files, out):
                 "note": "frame i faces i*360/directions degrees clockwise from screen right; the sprite "
                         "turns about the ship's middle seen from above; sockets_px are at heading 0 "
                         "from that middle (x forward, y down)"}
-        if oblique:
+        if a.projection != 'top':
             frames = info['sockets_by_frame_px']
-            meta.update(projection='oblique', squash=OBLIQUE_SQUASH, center_m=info['center_m'],
+            meta.update(projection=a.projection, squash=preset.squash, center_m=info['center_m'],
                         sockets_px=frames[0], sockets_by_frame_px=frames,
-                        note='Clockwise from right. Use sockets_by_frame_px[frame] from the cell center.')
+                        note='Clockwise from right. Use sockets_by_frame_px[frame] from the cell center.',
+                        **preset.camera)
+            if preset.azimuth:
+                meta['note'] = ('Frame i turns +X toward +Z by i*360/directions degrees. Camera azimuth '
+                                'is measured from +Z toward +X. Use sockets_by_frame_px[frame] from the cell center.')
         if _identity(glb) != (source_id, origin):
             raise ValueError(tr('The source or a texture changed during conversion. Convert again. {0}', glb))
         if source_id:
@@ -254,7 +261,7 @@ def _bake(a, files, out):
         index.append(entry)
         print(f"{name}: {cell}x{cell} px per heading, {used} colours", flush=True)
     data = {"metres_per_pixel": a.mpp, "directions": a.directions, "ships": index}
-    if oblique:
-        data.update(projection='oblique', squash=OBLIQUE_SQUASH)
+    if a.projection != 'top':
+        data.update(projection=a.projection, squash=preset.squash, **preset.camera)
     (out / "ships.json").write_text(json.dumps(data, indent=2), encoding="utf8")
     return {row['ship_origin'] for row in index}

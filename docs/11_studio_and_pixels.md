@@ -30,6 +30,8 @@ Studio에서 만든 함선 한 척을 3D와 2D에서 함께 쓰려면 GLB를 먼
 | 3D 함선과 가동 포탑 | `build` | GLB와 공유 텍스처, 함대 목록 `fleet.json` |
 | 위에서 본 2D 함선 | `pixel ships` | 상면 시트와 장면. 기본 16방향 |
 | 옆면 높이가 보이는 2D 함선 | `pixel ships --projection oblique` | 사선 시트와 장면. 기본 32방향 |
+| 정통 아이소메트릭 타일 | `pixel ships --projection isometric` | 고도 35.264°, 방위각 45°, 기본 32방향 |
+| 2:1 픽셀 타일 | `pixel ships --projection dimetric` | 고도 30°, 방위각 45°, 기본 32방향 |
 | 방향 사이를 연속으로 회전하는 함선 | `pixel stack-pack` | 단면을 쌓아 그리는 장면과 색상·표면 아틀라스 |
 | 자전하는 2D 천체 | `pixel bundle` 또는 `pixel backdrop` | 크기별 시트를 재생하는 장면 또는 실시간 셰이더 장면 |
 | 2D 행성과 위성의 공전 | `pixel system` | 천체별 폴더와 `system.tscn` |

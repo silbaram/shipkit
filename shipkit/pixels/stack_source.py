@@ -8,6 +8,7 @@ import struct
 from urllib.parse import unquote
 
 from glb import read_document, shipkit_hull
+from ship_projections import PROJECTIONS
 
 from studio_i18n import tr
 
@@ -74,6 +75,7 @@ def validate_reference(data, source, sheet):
         if not points:
             return
         k = sheet.get('squash', 1.0)
+        azimuth = math.radians(PROJECTIONS[sheet.get('projection', 'top')].azimuth)
         lift = math.sqrt(1 - k*k)
         mpp = sheet['metres_per_pixel']
         center = sheet.get('center_m')
@@ -81,7 +83,7 @@ def validate_reference(data, source, sheet):
         if not frames or frames[0] != sockets or (k != 1 and len(frames) != sheet['directions']):
             raise ValueError(message)
         for i, frame in enumerate(frames):
-            angle = math.tau * i / len(frames)
+            angle = math.tau * i / len(frames) + azimuth
             c, s = math.cos(angle), math.sin(angle)
             # Old top sheets omit their origin. Match offsets from the first socket.
             origin = (0, 0) if center is not None else None

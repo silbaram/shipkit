@@ -126,6 +126,23 @@ class LanguageWindowTests(unittest.TestCase):
         if not self.app.restart:
             self.root.destroy()
 
+    def test_recent_fits_grid_projection_labels_in_both_languages(self):
+        from tkinter import font, ttk
+        from studio_views.results import ResultPicker
+        for language in ('ko', 'en'):
+            i18n.set_language(language)
+            entries = [Result('ships', Path('ship.json'), 'ship', variant=view + ':32')
+                       for view in ('top', 'oblique', 'isometric', 'dimetric')]
+            picker = ResultPicker(self.root, entries, None)
+            picker.attributes('-alpha', 0)
+            self.root.update()
+            tree = picker.tree
+            face = font.Font(root=self.root, font=ttk.Style(tree).lookup(tree['style'], 'font'))
+            for entry in entries:
+                self.assertGreaterEqual(tree.column('kind', 'width'), face.measure(entry.label) + 8)
+            self.assertLessEqual(picker.winfo_reqwidth(), 950)
+            picker.destroy()
+
     def test_new_user_and_english_controls(self):
         app = self.app
         self.assertEqual(app.make['text'], 'Build ship')
@@ -144,6 +161,15 @@ class LanguageWindowTests(unittest.TestCase):
                 self.assertEqual(page.projections[page.projection.get()], 'oblique')
                 self.assertEqual(page.qualities[page.quality.get()], 'standard')
                 self.assertEqual(page.convert_btn['text'], 'Convert ship')
+                for title, key, count in [('Isometric', 'isometric', '8'), ('2:1 Pixel Isometric', 'dimetric', '12')]:
+                    page.projection_box.set(title)
+                    page.change_projection()
+                    self.assertEqual(page.directions.get(), '32')
+                    self.assertEqual(page.projections[page.projection.get()], key)
+                    page.directions.set(count)
+                page.projection_box.set('Isometric')
+                page.change_projection()
+                self.assertEqual(page.directions.get(), '8')
             elif task == 'planet':
                 self.assertEqual(page.create['text'], 'Build bundle')
         app.switch('model')
@@ -173,6 +199,9 @@ class LanguageWindowTests(unittest.TestCase):
             self.assertEqual(self.app.make['text'], '한 척 만들기')
             self.assertEqual(self.app.role.get(), '전투기')
             self.assertEqual(self.app.switch('convert').projection.get(), '상면')
+            page = self.app.switch('convert')
+            self.assertEqual(page.projections['아이소메트릭'], 'isometric')
+            self.assertEqual(page.projections['2:1 픽셀 아이소메트릭'], 'dimetric')
             with patch('tkinter.messagebox.askyesno', return_value=True):
                 self.app.language_btn.invoke()
             self.assertTrue(self.app.restart)

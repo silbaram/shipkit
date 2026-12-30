@@ -83,7 +83,8 @@ class CreditTests(unittest.TestCase):
         png = b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR' + struct.pack('>II', 2, 2)
         for key in ('image', 'normal_map', 'glow_map'):
             (self.root / data[key]).write_bytes(png)
-        for name in ('one.tscn', 'ship_sprite.gd', 'ship_lit.gdshader', 'PixelPlanets-LICENSE.txt'):
+        (self.root / 'one.tscn').write_text(ships.tscn('one', data), 'utf8')
+        for name in ('ship_sprite.gd', 'ship_lit.gdshader', 'PixelPlanets-LICENSE.txt'):
             (self.root / name).touch()
         (self.root / 'ships.json').write_text('{"private":"other ships"}', 'utf8')
         target = self.root / 'selected'

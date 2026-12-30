@@ -10,6 +10,7 @@ from pixels.jobs import PixelJob
 from pixels.ships import validate_scale
 from pixels.sprite_sheet import SpriteSheet
 from pixels.stack_source import check_source
+from ship_projections import PROJECTIONS
 from studio import FACTION_TEXT, ROLE_TEXT, Render
 from studio_files import write_json_atomic
 from studio_results import Result
@@ -538,7 +539,7 @@ def ship_summary(ship):
 class ShipPanel(PixelPanel):
     def __init__(self, parent, open_path, navigation, bar, library):
         super().__init__(parent, open_path, navigation, bar, library)
-        self.projections = {tr('Top'): 'top', tr('Oblique'): 'oblique'}
+        self.projections = {preset.label: key for key, preset in PROJECTIONS.items()}
         self.qualities = {tr('Low'): 'low', tr('Standard'): 'standard', tr('High'): 'high', tr('Showcase'): 'showcase'}
         self.result_model = None
         self.detached = False
@@ -546,7 +547,7 @@ class ShipPanel(PixelPanel):
         self.projection = tk.StringVar(self, tr('Top'))
         self.directions = tk.StringVar(self, '16')
         self._last_projection = tr('Top')
-        self._directions = {tr('Top'): '16', tr('Oblique'): '32'}
+        self._directions = {p.label: str(p.directions) for p in PROJECTIONS.values()}
         self._standalone_pose = None
         self.mpp = tk.StringVar(self, '0.3')
         self.quality = tk.StringVar(self, tr('Standard'))
@@ -561,8 +562,8 @@ class ShipPanel(PixelPanel):
         self.choose_btn, self.use_btn = self.actions(left, [(tr('Choose GLB'), self.choose_model),
                                                            (tr('Use selection'), self.use_selected)])
         tk.Frame(left, height=1, bg=LINE).pack(fill='x', pady=7)
-        choice = self.field(left, tr('Game sheet'), self.projection, list(self.projections))
-        choice.bind('<<ComboboxSelected>>', self.change_projection)
+        self.projection_box = self.field(left, tr('Game sheet'), self.projection, list(self.projections))
+        self.projection_box.bind('<<ComboboxSelected>>', self.change_projection)
         self.field(left, tr('Directions'), self.directions)
         self.field(left, 'm / px', self.mpp)
         self.field(left, tr('Slice quality'), self.quality, list(self.qualities))
@@ -617,6 +618,8 @@ class ShipPanel(PixelPanel):
             self._directions[self._last_projection] = count
         self._last_projection = self.projection.get()
         self.directions.set(self._directions[self._last_projection])
+        if not self.item:
+            self.sync_target()
 
     def export_stack(self):
         try:
@@ -659,6 +662,10 @@ class ShipPanel(PixelPanel):
         self.heading.config(text=tr('Compare  ·  3D top view and 2D sheet') if has_top or renderable else tr('Directional sheet'))
         if has_result:
             self.sync_result()
+        elif self.model and PROJECTIONS[self.projections[self.projection.get()]].azimuth:
+            preset = PROJECTIONS[self.projections[self.projection.get()]]
+            self.caption.config(text=tr('Elevation {0:g}° · Azimuth 45° · 0° points down-right.',
+                                        round(preset.camera['elevation_deg'], 3)))
         elif self.model and not self.external:
             self.caption.config(text=tr('0° points right. Convert to browse directions.'))
         else:
@@ -722,7 +729,7 @@ class ShipPanel(PixelPanel):
     def restore_result(self, item, sheet, *, previous=None):
         self.preview.load(item.path)
         self._standalone_pose = None
-        self.projection.set(tr('Oblique') if sheet.projection == 'oblique' else tr('Top'))
+        self.projection.set(PROJECTIONS[sheet.projection].label)
         self.change_projection()
         self.directions.set(sheet.directions)
         self.mpp.set(sheet.mpp)

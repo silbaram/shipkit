@@ -73,10 +73,11 @@ Check the hull number and filename under **Source for 2D** (2D 변환 대상). I
 
 | Output | Left panel | Check the result |
 |---|---|---|
-| Directional sheet | In **Game sheet** (게임용 시트), choose top or oblique view, set the direction count and **m / px**, then click **Convert ship** (함선 변환). | Use **Prev, Play and Next** to rotate. Inspect the color, normal and emission layers. |
+| Directional sheet | Under **Game sheet**, choose **Top**, **Oblique**, **Isometric** or **2:1 Pixel Isometric**. Set **Directions** and **m / px**, then click **Convert ship**. | Use **Prev, Play and Next** to rotate. Inspect color, normal and glow layers. |
 | Freely rotating slices | Choose the **slice quality** (슬라이스 품질) and preview with **Free rotation ↗** (자유 회전 ↗). | Select **Export slices** (게임용 슬라이스 내보내기) → **Use slices** (슬라이스 사용) to open the saved ship and add it to a scene. |
 
 - **m / px** measures real-world meters per pixel. Lowering it from 0.5 to 0.25 roughly doubles the ship’s length in pixels.
+- For 64×32 tiles use **2:1 Pixel Isometric**. For equal projected axis lengths choose **Isometric**. Both start at 32 directions, with 0° pointing down-right. [Compare the four grids](../pixelplanets/tools/ships/README.en.md#compare-projections).
 - Turn on **Sockets** (소켓) to see color-coded weapon, engine and light positions. Hover over a point for its name. The left image shows the 0° reference. The right image shows index 3 of 32 at 33.75°.
 - Use **Relink source GLB** (원본 GLB 다시 연결) to convert a sheet again. You can view an existing sheet without its GLB.
 

@@ -10,6 +10,7 @@ sys.path.insert(0, str(HERE.parents[2] / 'shipkit'))
 from commands.cli import main as shipkit
 from pixels.engine import output_folder
 from pixels.output import staged_output
+from ship_projections import PROJECTIONS
 
 
 PROJECT = """config_version=5
@@ -39,7 +40,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('ships', type=Path, help='GLB or folder of GLBs')
     parser.add_argument('game', nargs='?', default='battle_game')
-    parser.add_argument('mode', nargs='?', default='top', choices=['top', 'oblique', 'stack', 'compare'])
+    parser.add_argument('mode', nargs='?', default='top', choices=[*PROJECTIONS, 'stack', 'compare'])
     a = parser.parse_args()
     try:
         game = output_folder(a.game)

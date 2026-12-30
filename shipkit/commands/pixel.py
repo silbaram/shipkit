@@ -2,6 +2,8 @@
 import json
 import subprocess
 
+from ship_projections import PROJECTIONS
+
 STACK_QUALITY = ('low', 'standard', 'high', 'showcase')
 
 
@@ -42,12 +44,14 @@ def register(sub):
             p.add_argument('--period', type=float)
             p.add_argument('--phase', type=float)
             p.add_argument('--diameter', type=float)
-    p = group.add_parser('ships', help='convert GLBs to top-down or oblique sprites')
+    p = group.add_parser('ships', help='convert GLBs to directional sprite sheets')
     p.add_argument('inputs', nargs='+')
     p.add_argument('--out', required=True)
     p.add_argument('--mpp', type=float, default=.3)
-    p.add_argument('--projection', choices=('top', 'oblique'), default='top')
-    p.add_argument('--directions', type=int, help='defaults to 16 for top, 32 for oblique')
+    p.add_argument('--projection', choices=tuple(PROJECTIONS), default='top',
+                   help='top (default), oblique, isometric (35.264°) or dimetric (30°, 2:1 tiles). '
+                        'Both tile presets use 45° azimuth. Use a separate output folder per projection.')
+    p.add_argument('--directions', type=int, help='defaults to 16 for top, 32 for other views')
     p.add_argument('--colors', type=int, default=16)
     p.add_argument('--supersample', type=int, default=8)
     p.add_argument('--no-outline', action='store_true')

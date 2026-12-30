@@ -5,6 +5,7 @@ from pathlib import Path
 import shutil
 
 import credits
+from ship_projections import PROJECTIONS
 from . import systems
 from .engine import PROJECT, asset_name, report_stage
 from .output import destination
@@ -90,11 +91,19 @@ def _selection(kind, path):
         return files, credits.parts(kind, [row.get('ship_origin')]), index
     if kind == 'ships':
         sheet, data = SpriteSheet.read_with_metadata(path)
-        files = {path.name, path.with_suffix('.tscn').name, 'ship_sprite.gd', 'ship_lit.gdshader',
+        preset = PROJECTIONS[sheet.projection]
+        scene = destination(path.parent, Path(path.stem + '.tscn'))
+        scripts = [line for line in scene.read_text('utf-8-sig').splitlines()
+                   if line.startswith('[ext_resource type="Script"')]
+        if len(scripts) != 1 or f'path="{preset.script}"' not in scripts[0]:
+            raise ValueError(tr('The ship scene and sheet use different projections. {0}', scene))
+        files = {path.name, scene.name, 'ship_sprite.gd', 'ship_lit.gdshader', preset.script,
                  *(f.name for f in sheet.layers.values())}
         index = _single_ship(path, sheet.cell, data, metres_per_pixel=sheet.mpp, directions=sheet.directions)
-        if sheet.projection == 'oblique':
-            index.update(projection='oblique', squash=data['squash'])
+        if sheet.projection != 'top':
+            index.update(projection=sheet.projection, squash=data['squash'])
+            if preset.azimuth:
+                index.update(azimuth_deg=data['azimuth_deg'], elevation_deg=data['elevation_deg'])
         return files, credits.parts(kind, [data.get('ship_origin')]), index
     return _celestial_files(kind, path), credits.parts(kind), None
 

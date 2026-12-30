@@ -7,6 +7,7 @@ from tkinter import filedialog, messagebox, ttk
 from uuid import uuid4
 
 from studio_results import Result, inspect_result
+from ship_projections import PROJECTIONS
 from studio_scene import Asset, Layout, PLACEMENT_TYPES, SHIPS
 from .game import GameWindow, ERRORS, choose_stack
 from .results import ResultPicker
@@ -186,7 +187,9 @@ class ScenePanel(tk.Frame):
                 self.reset_btn.pack(fill='x')
                 hint = tr('Blank uses source values.\nDiameter {0:g} px · Period {1:g}s\n0 stops, negative reverses.', a.size, a.turn)
             elif a.kind in SHIPS:
-                hint = tr('0° points right, increasing clockwise.')
+                preset = PROJECTIONS.get(a.variant.partition(':')[0])
+                hint = (tr('0° points down-right') if preset and preset.azimuth else
+                        tr('0° points right, increasing clockwise.'))
             elif a.kind == 'system':
                 hint = tr('Edit orbits and periods in 2D System.')
             if not a.path.is_file() or a.needs_relink:
@@ -383,6 +386,10 @@ class ScenePanel(tk.Frame):
             color = ACCENT if self.index == n else '#8da8cf'
             if a.kind in SHIPS:
                 yaw = math.radians(p.angle)
+                view, _, count = a.variant.partition(':')
+                if view in PROJECTIONS and PROJECTIONS[view].azimuth:
+                    step = math.tau / int(count)
+                    yaw = PROJECTIONS[view].screen_angle(math.floor(yaw / step + .5 + 1e-9) * step)
                 vertices = [(x+r*length*math.cos(yaw+t), y+r*length*math.sin(yaw+t))
                             for t, length in ((0,1),(2.5,.94),(math.pi,.52),(-2.5,.94))]
                 c.create_polygon(*vertices, fill='#6193a9', outline=color)

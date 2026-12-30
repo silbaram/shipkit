@@ -24,12 +24,20 @@ Two `system.json`s with the same name are not compatible with each other. 3D Com
 
 ## 2D ship sprite sheets
 
-Each [`pixel ships`](../pixelplanets/tools/ships/README.en.md) produces `이름.png` (color), `이름_normal.png`, `이름_glow.png`, `이름.json` and `이름.tscn`. `ships.json` records the entire scale, number of directions, and spaceship-specific scenes. Deploy with public `ship_sprite.gd`, `ship_lit.gdshader` and `PixelPlanets-LICENSE.txt`. Godot Include `*.json` for non-exportable file filters.
+Each [ship sheet](../pixelplanets/tools/ships/README.en.md) includes color, normal and glow PNGs, a JSON file and a Godot scene. Keep the scripts, shader, notices and `ships.json` with the scenes. Include `*.json` in Godot’s non-resource export filter.
 
-- If you don't have an `projection`, read the top view. The default number is top view 16, and four lines 32. `sockets_px` is the center-based pixel position of the orientation 0. The original GLB has +X on the right and +Z on the bottom.
-- `projection: "oblique"` is a dead line. `center_m` is the center of the visible mesh's boundary box. We rotate this centered point in the XZ plane at the angle of the actual drawn square, and then we calculate the horizontal X and the vertical `squash * Z - sqrt(1 - squash²) * Y`. Divide the two axes by `metres_per_pixel`. `squash` is 0.68.
-- The `sockets_by_frame_px[i][이름]` is rotated and projected at the center of the column. `sockets_px` is the value of the first column. `ship_sprite.gd`'s `socket_position(이름)` handles both formats. `aim_at(화면상 상대 위치)` points at the rider and `fire_vector()` projects the direction of launch in the current column. Use `project_vector(평면 변위)` to move around.
-- Each section of the sheet is of the same size and center. Divide one wheel clockwise at direction 0. The exact middle of the two columns on the line is the next column in the clockwise direction.
+| CLI preset | Elevation | Azimuth | Squash | Default directions |
+| --- | ---: | ---: | ---: | ---: |
+| `top` | 90° | 0° | 1 | 16 |
+| `oblique` | 42.844° | 0° | 0.68 | 32 |
+| `isometric` | 35.264° | 45° | 1/√3 | 32 |
+| `dimetric` | 30° | 45° | 0.5 | 32 |
+
+An absent `projection` means `top`. Both tile presets add `elevation_deg` and `azimuth_deg` to the ship JSON and the index. Elevation is measured above the XZ plane. Camera azimuth starts at +Z and turns toward +X. At frame zero the bow points along +X. On the tile grid this projects down-right, with +Z down-left. The diamond width divided by its height is √3 for isometric and 2 for dimetric.
+
+- Frame `i` turns the ship from +X toward +Z by `i × 360° / directions`. For tilted sheets, subtract `center_m` from the GLB point, then rotate the XZ pair by this heading plus camera azimuth. Divide `(X, squash × Z − √(1 − squash²) × Y)` by `metres_per_pixel` to get screen pixels from the cell center.
+- `sockets_px` describes frame zero. For tilted sheets use `sockets_by_frame_px[i][name]` for each visible frame. At an exact half-step the clockwise frame wins. The legacy top view rotates the first frame’s offsets.
+- Set `heading` in world radians. Use `project_vector()` for ground movement, `aim_at()` for screen targets, `fire_vector()` for the visible bow and `socket_position()` for hardpoints. The tile scenes use `ship_iso.gd` alongside `ship_sprite.gd`. Copy both.
 
 ## 2D ship slice stacks
 

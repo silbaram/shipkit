@@ -4,6 +4,8 @@ extends SceneTree
 const Stack = preload("res://tools/ships/stack_sprite.gd")
 const LIGHTS_EN = ["Left light", "Right light", "Color only"]
 const EN_QUALITY = {"low": "Low", "standard": "Standard", "high": "High", "showcase": "Showcase"}
+const VIEWS = {"top": "상면", "oblique": "사선", "isometric": "아이소메트릭", "dimetric": "2:1 픽셀 아이소메트릭"}
+const EN_VIEWS = {"top": "Top", "oblique": "Oblique", "isometric": "Isometric", "dimetric": "2:1 Pixel Isometric"}
 var english := OS.get_environment("SHIPKIT_STUDIO_LANG") == "en"
 const LIGHTS = ["좌측광", "우측광", "색상만"]
 const QUALITY = {"low": "경량", "standard": "표준", "high": "고품질", "showcase": "전시용"}
@@ -204,10 +206,10 @@ func _overlay():
 	if not sheets.is_empty():
 		keys = ("Space  Switch sheet      " if english else "Space  시트 전환      ") + keys
 	if sheet.visible:
-		var view := "사선" if data.get("projection") == "oblique" else "상면"
+		var view: String = VIEWS[data.get("projection", "top")]
 		title = "%s 시트   ·   %d방향   ·   표시 %.2f°" % [view, data.directions, frame * 360.0 / data.directions]
 		if english:
-			view = "Oblique" if data.get("projection") == "oblique" else "Top"
+			view = EN_VIEWS[data.get("projection", "top")]
 			title = "%s sheet   ·   %d directions   ·   %.2f°" % [view, data.directions, frame * 360.0 / data.directions]
 	else:
 		keys += "      L  Light" if english else "      L  조명"

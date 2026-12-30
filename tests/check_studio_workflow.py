@@ -13,6 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'shipkit'))
 from pixels import orbits, spec, systems
 from pixels.engine import PROJECT, godot
+from pixels.stack_source import check_source
+from ship_projections import PROJECTIONS
 from studio_i18n import tr
 from studio_ui import Studio
 
@@ -133,6 +135,17 @@ def ships(app, work, choice):
     pixel('ships', first.model, '--out', out, '--projection', 'oblique', '--mpp', .25)
     compare(out, panel.result)
     export(panel, work / 'game')
+    for name in ('isometric', 'dimetric'):
+        panel.projection_box.set(PROJECTIONS[name].label)
+        panel.change_projection()
+        assert panel.directions.get() == '32'
+        run(panel, panel.convert_btn)
+        assert view.sheet.projection == name and view.index == 31
+        check_source(first.model, json.loads(panel.item.path.read_text('utf8')))
+        out = work / 'cli' / name
+        pixel('ships', first.model, '--out', out, '--projection', name, '--mpp', .25)
+        compare(out, panel.result)
+        export(panel, work / 'game')
     assert not list((work / 'game').rglob('slices.png'))
     return panel.item
 
@@ -227,7 +240,7 @@ def check(work):
             assert app.pages[app.task].item == item
         assert app.pages['convert'].model == ship.source
         panel = app.pages['convert']
-        assert (panel.projection.get(), panel.directions.get(), panel.mpp.get()) == (tr('Oblique'), '32', '0.25')
+        assert (panel.projection.get(), panel.directions.get(), panel.mpp.get()) == (PROJECTIONS['dimetric'].label, '32', '0.25')
         assert app.pages['system'].tree.parent('moon') == 'earth'
         render.assert_not_called()
     print('restart and reopen OK', flush=True)

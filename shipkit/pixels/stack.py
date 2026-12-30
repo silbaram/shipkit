@@ -1,4 +1,4 @@
-"""Build and reuse lit ply2d slices. Node stays optional for both sheet projections."""
+"""Build and reuse lit ply2d slices. Node stays optional for all sheet projections."""
 import hashlib
 import json
 import math
@@ -351,7 +351,7 @@ def stack(a):
     for file in a.sheet or ():
         sheet, reference = SpriteSheet.read_with_metadata(file)
         if sheet.projection in sheets:
-            raise ValueError(tr('Choose one top sheet and one oblique sheet.'))
+            raise ValueError(tr('Choose only one sheet per projection.'))
         references.append(reference)
         sheets[sheet.projection] = Path(file).resolve()
         if mpp is None:

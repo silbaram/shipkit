@@ -1,6 +1,6 @@
 """Recent work picker and progress for exporting the last successful result."""
 import tkinter as tk
-from tkinter import filedialog, messagebox, ttk
+from tkinter import filedialog, font, messagebox, ttk
 
 from .widgets import ACCENT, BG, FIELD, FONT, LINE, MUTED, PANEL, WHITE, button, label
 
@@ -27,7 +27,10 @@ class ResultPicker(tk.Toplevel):
         box.pack(fill='x')
         self.tree = ttk.Treeview(box, columns=('kind', 'name', 'input', 'folder'), show='headings',
                                  style='Recent.Treeview', selectmode='browse', height=8)
-        for key, title, width in [('kind', tr('Task'), 160), ('name', tr('Name'), 160),
+        face = font.Font(root=self, font=style.lookup('Recent.Treeview', 'font'))
+        longest = max((face.measure(entry.label) for entry in entries), default=0)
+        kind_width = max(160, min(260, longest + 16))
+        for key, title, width in [('kind', tr('Task'), kind_width), ('name', tr('Name'), 160),
                                   ('input', tr('Seed or source GLB'), 205), ('folder', tr('Result folder'), 195)]:
             self.tree.heading(key, text=title, anchor='w')
             self.tree.column(key, width=width, stretch=False)

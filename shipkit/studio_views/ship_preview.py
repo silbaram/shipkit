@@ -5,6 +5,7 @@ from tkinter import messagebox, ttk
 
 from pixels.sprite_sheet import SpriteSheet
 from preview_frame import read_frame_m
+from ship_projections import PROJECTIONS
 from .preview import ImageCache
 from .widgets import ACCENT, BG, FIELD, FONT, LINE, MUTED, PANEL, WARN, WHITE, button, label
 
@@ -268,6 +269,7 @@ class ShipPreview(tk.Frame):
         c.config(cursor='fleur' if any(limits) else '')
         self.help_text = (tr('Drag to pan') if any(limits) else
                           tr('Hover over a socket for its name') if self.sockets.get() else
+                          tr('0° points down-right') if PROJECTIONS[sheet.projection].azimuth else
                           tr('Clockwise from right') if sheet.directions > 1 else tr('Single direction'))
         self.hint.config(text=self.help_text)
         sx, sy = sheet.origin(i)
