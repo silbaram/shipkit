@@ -1,6 +1,7 @@
 # Only the preview host adjusts framing. The packaged planet controls its own clock.
 extends Node2D
 
+@export var english := false
 @onready var body = $Layout.get_child(0)
 var fit := true
 var paused := false
@@ -17,13 +18,19 @@ func _layout() -> void:
 	var extent: float = body.pixels * body.planet.relative_scale
 	var factor := 0.82 * minf(size.x, size.y) / extent if fit else 1.0
 	body.scale = Vector2.ONE * factor
-	var motion := "정지"
+	var motion := "Stopped" if english else "정지"
 	if body.turn_seconds != 0:
 		motion = ("역회전 " if body.turn_seconds < 0 else "자전 ") + str(absf(body.turn_seconds)) + "초"
+		if english:
+			motion = ("Reverse " if body.turn_seconds < 0 else "Rotation ") + str(absf(body.turn_seconds)) + "s"
 	if paused:
-		motion = "일시정지"
-	get_window().title = "%s  ·  씨앗 %d  ·  %d px  ·  %s  |  %s  ·  Space 재생/정지  ·  Esc 닫기" % [
-		body.planet_type, body.planet_seed, body.pixels, motion, "1 실제 크기" if fit else "F 화면 맞춤"]
+		motion = "Paused" if english else "일시정지"
+	if english:
+		get_window().title = "%s  ·  Seed %d  ·  %d px  ·  %s  |  %s  ·  Space Play/Pause  ·  Esc Close" % [
+			body.planet_type, body.planet_seed, body.pixels, motion, "1 Actual size" if fit else "F Fit"]
+	else:
+		get_window().title = "%s  ·  씨앗 %d  ·  %d px  ·  %s  |  %s  ·  Space 재생/정지  ·  Esc 닫기" % [
+			body.planet_type, body.planet_seed, body.pixels, motion, "1 실제 크기" if fit else "F 화면 맞춤"]
 	queue_redraw()
 
 func _draw() -> void:

@@ -5,6 +5,8 @@ from tkinter import messagebox, ttk
 from pixels.sprite_sheet import PlanetSheet
 from .widgets import ACCENT, FONT, LINE, MUTED, PANEL, button, label
 
+from studio_i18n import tr
+
 
 class PlanetPreview(tk.Frame):
     def __init__(self, parent):
@@ -24,14 +26,14 @@ class PlanetPreview(tk.Frame):
         self.size = ttk.Combobox(self.controls, state='readonly', width=8, font=(FONT, -13))
         self.size.pack(side='left', padx=(0, 8))
         self.size.bind('<<ComboboxSelected>>', self.select)
-        self.prev = button(self.controls, '이전', lambda: self.step(-1))
-        self.play = button(self.controls, '재생', self.toggle)
-        self.next = button(self.controls, '다음', lambda: self.step(1))
+        self.prev = button(self.controls, tr('Prev'), lambda: self.step(-1))
+        self.play = button(self.controls, tr('Play'), self.toggle)
+        self.next = button(self.controls, tr('Next'), lambda: self.step(1))
         for btn in (self.prev, self.play, self.next):
             btn.pack(side='left', padx=2)
         self.info = label(self.controls, color=ACCENT, bold=True)
         self.info.pack(side='right')
-        self.message('묶음을 만들면 크기별 시트를 재생할 수 있습니다.')
+        self.message(tr('Build a bundle to play each sheet size.'))
 
     def message(self, text):
         self.pause()
@@ -61,7 +63,7 @@ class PlanetPreview(tk.Frame):
             self.image = tk.PhotoImage(master=self, file=str(self.sheet.sizes[pixels][0]))
         except tk.TclError as exc:
             self.size.set(f'{self.pixels} px')
-            messagebox.showerror('시트 읽기', f'이미지 파일을 확인하세요.\n{exc}', parent=self)
+            messagebox.showerror(tr('Read sheet'), tr('Check the image file.\n{0}', exc), parent=self)
             return
         self.pixels = pixels
         self.draw()
@@ -81,7 +83,7 @@ class PlanetPreview(tk.Frame):
         self.canvas.delete('all')
         self.canvas.create_image(w // 2, h // 2, image=self.frame)
         self.info.config(text=f'{self.index + 1} / {self.sheet.frames}   ·   {self.sheet.fps:g} FPS')
-        self.canvas.create_text(12, 12, anchor='nw', text=f'한 칸  {cell} × {cell} px',
+        self.canvas.create_text(12, 12, anchor='nw', text=tr('Cell  {0} × {1} px', cell, cell),
                                 font=(FONT, -12), fill=MUTED)
 
     def step(self, delta):
@@ -94,13 +96,13 @@ class PlanetPreview(tk.Frame):
         if self.timer is not None:
             self.after_cancel(self.timer)
             self.timer = None
-            self.play.config(text='재생')
+            self.play.config(text=tr('Play'))
 
     def toggle(self):
         if self.timer is not None:
             self.pause()
         elif self.sheet and self.sheet.frames > 1:
-            self.play.config(text='일시정지')
+            self.play.config(text=tr('Pause'))
             self.schedule()
 
     def schedule(self):

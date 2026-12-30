@@ -7,6 +7,8 @@ from studio import Build, Render
 from studio_views.preview import ImageCache
 from studio_views.widgets import ACCENT, BG, DANGER, FONT, LINE, MUTED, PANEL, WARN, WHITE, button, label, title
 
+from studio_i18n import tr
+
 ERRORS = (OSError, RuntimeError, ValueError, KeyError, TypeError, SystemExit, tk.TclError)
 
 
@@ -33,16 +35,16 @@ class Gallery(tk.Frame):
         self.lift()
         bar = tk.Frame(self, bg=PANEL)
         bar.pack(fill='x', padx=14, pady=(12, 4))
-        button(bar, '닫기', self.leave).pack(side='right')
+        button(bar, tr('Close'), self.leave).pack(side='right')
         label(bar, title(design), 16, WHITE, True).pack(side='left')
         self.hint = label(self, color=MUTED)
         self.hint.pack(fill='x', padx=15, pady=(0, 6))
         bottom = tk.Frame(self, bg=PANEL)
         bottom.pack(side='bottom', fill='x', padx=14, pady=12)
-        self.prev = button(bottom, '이전 4개', lambda: self.page(self.start - 4))
-        self.next = button(bottom, '다음 4개', lambda: self.page(self.start + 4))
-        self.resume = button(bottom, '다시 시도', self.advance)
-        self.open_btn = button(bottom, '선택 열기', self.open_selected, True)
+        self.prev = button(bottom, tr('Prev 4'), lambda: self.page(self.start - 4))
+        self.next = button(bottom, tr('Next 4'), lambda: self.page(self.start + 4))
+        self.resume = button(bottom, tr('Retry'), self.advance)
+        self.open_btn = button(bottom, tr('Open selection'), self.open_selected, True)
         self.prev.pack(side='left')
         self.next.pack(side='left', padx=6)
         self.open_btn.pack(side='right')
@@ -123,7 +125,7 @@ class Gallery(tk.Frame):
                 self.ships[self.index] = ship
                 self.app.remember([ship])
             except ERRORS as exc:
-                self.errors[self.index] = f'{exc}\n\n작업 기록\n{job.log}'
+                self.errors[self.index] = tr('{0}\n\nTask log\n{1}', exc, job.log)
         if self.leaving:
             self.leave()
         else:
@@ -133,16 +135,16 @@ class Gallery(tk.Frame):
         running = self.app.job is not None
         self.prev.config(state='normal' if not running and self.start >= 4 else 'disabled')
         self.next.config(state='disabled' if running else 'normal')
-        self.open_btn.config(text='두 척 비교' if len(self.selected) == 2 else '선택 열기',
+        self.open_btn.config(text=tr('Compare pair') if len(self.selected) == 2 else tr('Open selection'),
                              state='normal' if self.selected and not running else 'disabled')
         self.resume.pack_forget()
         if not running:
             count = sum(bool(ship) for ship in self.ships)
-            self.app.status.config(text=f'씨앗 후보   ·   {count} / 4 완료', fg=ACCENT if count == 4 else WARN)
+            self.app.status.config(text=tr('Seed gallery   ·   {0} / 4 ready', count), fg=ACCENT if count == 4 else WARN)
             if count < 4: self.resume.pack(side='left')
-        hints = ['한 척을 열거나, 비교할 두 척을 순서대로 선택하세요.',
-                 '한 척을 더 선택하면 두 배를 나란히 비교할 수 있어요.',
-                 '첫 번째 배는 왼쪽에 고정하고 두 번째 배의 설정을 불러옵니다.']
+        hints = [tr('Open one ship or select two in order to compare.'),
+                 tr('Select one more ship for a side-by-side comparison.'),
+                 tr('The first ship stays on the left. Studio loads the second ship’s settings.')]
         self.hint.config(text=hints[len(self.selected)])
         for i in range(4): self.draw_card(i)
 
@@ -155,15 +157,15 @@ class Gallery(tk.Frame):
         color = (ACCENT, '#9cc6ff')[self.selected.index(i)] if chosen else MUTED
         c.config(bg='#142633' if chosen else '#101b29', highlightbackground=color if chosen else LINE,
                  cursor='hand2' if ship or self.errors[i] else '')
-        c.create_text(14, 21, anchor='w', text=f'씨앗 {self.start+i}', fill=WHITE, font=(FONT, -14, 'bold'))
+        c.create_text(14, 21, anchor='w', text=tr('Seed {0}', self.start+i), fill=WHITE, font=(FONT, -14, 'bold'))
         if not ship:
             active = self.app.job and self.index == i
-            text = '작업 중…' if active else '대기 중' if self.app.job else '중단됨'
-            if self.errors[i]: text = '실패 원인 보기  ›'
+            text = tr('Working…') if active else tr('Queued') if self.app.job else tr('Interrupted')
+            if self.errors[i]: text = tr('View error  ›')
             c.create_text(w//2, h//2, text=text, fill=DANGER if self.errors[i] else MUTED, font=(FONT, -13))
             return
         if chosen:
-            tag = '선택' if len(self.selected) == 1 else ('왼쪽 고정' if self.selected[0] == i else '오른쪽 선택')
+            tag = tr('Selected') if len(self.selected) == 1 else (tr('Pin left') if self.selected[0] == i else tr('Select right'))
             c.create_text(w-14, 21, anchor='e', text=tag, fill=color, font=(FONT, -13, 'bold'))
         if self.extents[i] is None:
             self.extents[i] = preview_size(self.photos[i])
@@ -172,12 +174,12 @@ class Gallery(tk.Frame):
         if side > 0:
             c.create_image(w//2, h//2, image=self.images.resize(self.photos[i], side))
         length, width, _ = ship.row['size_m']
-        c.create_text(w//2, h-19, text=f'전장 {length:g} m   ·   폭 {width:g} m   ·   무기 {len(ship.row["weapons"])}개',
+        c.create_text(w//2, h-19, text=tr('Length {0:g} m   ·   Width {1:g} m   ·   Weapons {2}', length, width, len(ship.row["weapons"])),
                       font=(FONT, -12), fill=color)
 
     def choose(self, i):
         if self.errors[i]:
-            messagebox.showerror(f'씨앗 {self.start+i} 생성 실패', self.errors[i], parent=self)
+            messagebox.showerror(tr('Build failed for seed {0}', self.start+i), self.errors[i], parent=self)
         elif self.ships[i]:
             if i in self.selected:
                 self.selected.remove(i)

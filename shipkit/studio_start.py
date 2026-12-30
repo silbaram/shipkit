@@ -4,16 +4,29 @@ import json
 import tool_checks
 from studio_files import write_json_atomic
 
+from studio_i18n import tr
+
+
+def _settings(folder):
+    try:
+        data = json.loads((folder / 'startup.json').read_text('utf8'))
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(data, dict) or data.keys() - {'show_welcome', 'language'}:
+        return {}
+    if 'show_welcome' in data and type(data['show_welcome']) is not bool:
+        return {}
+    if data.get('language', 'en') not in ('en', 'ko'):
+        return {}
+    return data
+
 
 def preference(folder):
-    path = folder / 'startup.json'
-    try:
-        data = json.loads(path.read_text('utf8'))
-    except (OSError, ValueError):
-        return None
-    if isinstance(data, dict) and set(data) == {'show_welcome'} and type(data['show_welcome']) is bool:
-        return data['show_welcome']
-    return None
+    return _settings(folder).get('show_welcome')
+
+
+def language(folder):
+    return _settings(folder).get('language', 'en')
 
 
 def should_open(folder, has_history):
@@ -21,15 +34,22 @@ def should_open(folder, has_history):
     return not has_history if show is None else show
 
 
-def remember(folder, show):
+def remember(folder, show=None, *, language=None):
     path = folder / 'startup.json'
-    current = preference(folder)
-    if current == show:
+    current = _settings(folder)
+    updated = current.copy()
+    if show is not None:
+        updated['show_welcome'] = show
+    if language is not None:
+        if language not in ('en', 'ko'):
+            raise ValueError(language)
+        updated['language'] = language
+    if current == updated:
         return
-    if path.is_symlink() or (path.exists() and current is None):
-        raise FileExistsError(f'기존 파일을 보존했습니다. {path}')
+    if path.is_symlink() or (path.exists() and not current):
+        raise FileExistsError(tr('Kept the existing file. {0}', path))
     folder.mkdir(parents=True, exist_ok=True)
-    write_json_atomic(path, {'show_welcome': show})
+    write_json_atomic(path, updated)
 
 
 def scan(queue, stopped, first, godot_path=None):
@@ -56,26 +76,24 @@ def report(task, results):
     for tool in tool_checks.TASKS[task][1]:
         result = results.get(tool)
         if not result:
-            lines.append(f'{tool}  ·  확인 중…')
+            lines.append(tr('{0}  ·  Checking…', tool))
         elif result.problem:
             problems.add(tool)
-            lines.append(f'{tool}  ·  확인 필요\n{result.problem}')
+            lines.append(tr('{0}  ·  Needs attention\n{1}', tool, result.problem))
             hint = tool_checks.hint(tool)
             if hint:
                 lines.append(hint)
         else:
             lines.append(f'{tool}  ·  {result.version}')
     if problems & {'bpy', 'Pillow', 'NumPy'}:
-        lines.append('프로젝트 폴더에서 설치 환경을 확인하세요.')
+        lines.append(tr('Check your installation in the project folder.'))
         lines.append(tool_checks.package_hint(problems, [task]))
     if 'Godot' in problems:
-        lines.append('‘Godot 지정’으로 이번 실행에 사용할 Godot 4를 고르세요. '
-                     '환경 변수를 사용한다면 실제 경로로 바꾸고 같은 터미널에서 Studio를 다시 여세요. '
-                     'Windows에서는 out/tools/godot 폴더에 Godot_v4로 시작하는 실행 파일을 두어도 됩니다.')
+        lines.append(tr('Use “Choose Godot” to select Godot 4 for this session. If you set GODOT, use the full path and restart Studio in the same terminal. On Windows, you can also put an executable starting with Godot_v4 in out/tools/godot.'))
     elif 'Node.js' in problems:
-        lines.append('Node.js를 새로 설치했다면 Studio를 다시 여세요.')
+        lines.append(tr('Restart Studio after installing Node.js.'))
     if task == 'stack':
-        lines.append('자유 회전 미리보기에는 Godot 4도 필요합니다. 이미 내보낸 장면은 Node.js 없이 실행됩니다.')
+        lines.append(tr('Free rotation also requires Godot 4. Exported scenes run without Node.js.'))
     elif task == 'planet':
-        lines.append('노멀맵을 만들 때는 이미지 처리 도구도 확인하세요. 실시간 배경 파일은 Godot 없이 만들 수 있습니다.')
+        lines.append(tr('Check image tools for normal maps. You can create live backdrop files without Godot.'))
     return '\n\n'.join(lines)

@@ -5,22 +5,28 @@ from tkinter import colorchooser, ttk
 from pixels import spec
 from .widgets import ACCENT, DANGER, FONT, MUTED, PANEL, button, label
 
+from studio_i18n import language, tr
+from studio_ko import PALETTE_EN
+
 
 class PlanetPalette(tk.Toplevel):
     def __init__(self, parent, data, apply):
         super().__init__(parent, bg=PANEL, padx=18, pady=16)
-        self.title('천체 색상과 레이어')
+        self.title(tr('Planet colors & layers'))
         self.transient(parent.winfo_toplevel())
         self.resizable(False, False)
         self.commit = apply
         self.kind = data['type']
         self.catalog = spec.CATALOG[self.kind]
         label(self, self.kind, 16, bold=True).pack(anchor='w')
-        label(self, '색상 칸을 누르면 색을 고르거나 색상 코드를 입력할 수 있습니다.', color=MUTED).pack(pady=5)
+        label(self, tr('Click a swatch to pick a color or enter a hex code.'), color=MUTED).pack(pady=5)
         self.colors = []
         self.swatches = []
         for slot in self.catalog['color_slots']:
-            label(self, f"{slot['layer']}    ·    {slot['meaning']}", color=ACCENT).pack(anchor='w', pady=(6, 3))
+            meaning = slot['meaning']
+            if language() == 'en':
+                meaning = PALETTE_EN.get(meaning, meaning)
+            label(self, f"{slot['layer']}    ·    {meaning}", color=ACCENT).pack(anchor='w', pady=(6, 3))
             row = tk.Frame(self, bg=PANEL)
             row.pack(fill='x')
             for i in range(slot['from'], slot['to']):
@@ -34,7 +40,7 @@ class PlanetPalette(tk.Toplevel):
                 self.swatches.append(swatch)
                 var.trace_add('write', lambda *_, n=i: self.update_color(n))
 
-        label(self, '표시할 레이어', color=ACCENT).pack(anchor='w', pady=(12, 4))
+        label(self, tr('Visible layers'), color=ACCENT).pack(anchor='w', pady=(12, 4))
         row = tk.Frame(self, bg=PANEL)
         row.pack(fill='x')
         self.layers = {}
@@ -46,9 +52,9 @@ class PlanetPalette(tk.Toplevel):
         self.note.pack(fill='x', pady=4)
         footer = tk.Frame(self, bg=PANEL)
         footer.pack(fill='x')
-        button(footer, '기본값 복원', self.reset).pack(side='left')
-        button(footer, '적용', self.apply, True).pack(side='right')
-        button(footer, '취소', self.destroy).pack(side='right', padx=6)
+        button(footer, tr('Restore defaults'), self.reset).pack(side='left')
+        button(footer, tr('Apply'), self.apply, True).pack(side='right')
+        button(footer, tr('Cancel'), self.destroy).pack(side='right', padx=6)
         self.reset(data)
         self.bind('<Escape>', lambda _: self.destroy())
         self.grab_set()
@@ -68,7 +74,7 @@ class PlanetPalette(tk.Toplevel):
         self.swatches[i].config(bg=color, activebackground=color, text='' if valid else '!', fg=DANGER)
 
     def choose(self, i):
-        color = colorchooser.askcolor(self.swatches[i]['bg'], parent=self, title='천체 색상')[1]
+        color = colorchooser.askcolor(self.swatches[i]['bg'], parent=self, title=tr('Planet color'))[1]
         if color:
             self.colors[i].set(color)
 
@@ -76,7 +82,7 @@ class PlanetPalette(tk.Toplevel):
         colors = []
         for i, var in enumerate(self.colors):
             if not spec.HEX.fullmatch(var.get()):
-                self.note.config(text=f'{i + 1}번째 색상을 #rrggbb 형식으로 입력하세요.')
+                self.note.config(text=tr('Enter color {0} as #rrggbb.', i + 1))
                 return
             colors.append('#' + var.get().lstrip('#'))
         layers = {name: var.get() for name, var in self.layers.items()}

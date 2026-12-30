@@ -11,6 +11,8 @@ from .render import sheet_path, write_sheets
 from .output import check_scene, staged_output
 from .spec import read
 
+from studio_i18n import tr
+
 
 GD_SCRIPT = "planet_sprite.gd"
 
@@ -33,7 +35,7 @@ def bundle(spec_path, out_dir, name=None):
 
 def write_bundle(spec, out, name, *, shared_script=False):
     meta = write_sheets(spec, out / (name + '.png'))
-    report_stage('장면 작성 중')
+    report_stage(tr('Writing scene'))
     if shared_script:
         script_path = '../' + GD_SCRIPT
     else:
@@ -92,7 +94,7 @@ def _gd(v):
 def backdrop(spec_path, out_dir, name=None, turn=None):
     """A planet drawn live by PixelPlanets' shaders in the game, at any size: for a
     big planet behind a battle. Writes NAME.tscn and planet_live.gd into OUT_DIR."""
-    report_stage('실시간 장면 작성 중')
+    report_stage(tr('Writing live scene'))
     spec = read(spec_path, live=True)
     if turn is None:
         turn = spec.get("turn_seconds", 120.0)

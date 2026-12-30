@@ -10,6 +10,8 @@ from .engine import PROJECT, asset_name, report_stage
 from .output import destination
 from .sprite_sheet import PlanetSheet, SpriteSheet, sheet_image
 
+from studio_i18n import tr
+
 
 def _planet_files(path):
     sheet = PlanetSheet.read(path)
@@ -30,18 +32,18 @@ def stack_entries(index):
     data = json.loads(destination(index.parent, Path(index.name)).read_text('utf-8-sig'))
     if (not isinstance(data, dict) or data.get('projection') != 'stack'
             or not isinstance(data.get('ships'), list)):
-        raise ValueError('게임용 슬라이스 폴더의 ships.json을 선택하세요.')
+        raise ValueError(tr('Choose ships.json from the exported slice folder.'))
     mpp = data.get('metres_per_pixel')
     if type(mpp) not in (int, float) or not 0.01 <= mpp <= 10:
-        raise ValueError('슬라이스 축척을 확인하세요.')
+        raise ValueError(tr('Check the slice scale.'))
     entries = {}
     for row in data.get('ships', []):
         name = asset_name(row.get('name') if isinstance(row, dict) else None)
         if name in entries or row.get('scene') != name + '.tscn':
-            raise ValueError('슬라이스 장면 이름을 확인하세요.')
+            raise ValueError(tr('Check the slice scene name.'))
         entries[name] = row
     if not entries:
-        raise ValueError('슬라이스 목록이 비어 있습니다.')
+        raise ValueError(tr('The slice list is empty.'))
     return entries, mpp
 
 
@@ -54,16 +56,16 @@ def _stack_record(path):
     entries, mpp = stack_entries(path.with_name('ships.json'))
     row = entries.get(path.stem)
     if not row or row['scene'] != path.name:
-        raise ValueError('목록에 없는 슬라이스입니다.')
+        raise ValueError(tr('This slice is missing from the list.'))
     scene = path.read_text('utf-8-sig')
     data = json.loads(next((s[13:] for s in scene.splitlines() if s.startswith('stack_data = ')), '{}'))
     if (not isinstance(data, dict) or not isinstance(data.get('source_id'), str)
             or not data['source_id'] or data['source_id'] != row.get('source_id')
             or data.get('metres_per_pixel') != mpp or type(row.get('cell')) not in (int, float)
             or not math.isfinite(row['cell']) or row['cell'] <= 0):
-        raise ValueError('슬라이스 장면과 목록의 원본 또는 축척이 다릅니다.')
+        raise ValueError(tr('The source or scale of the slice scene differs from the list.'))
     if 'ship_origin' in data and data['ship_origin'] != row.get('ship_origin'):
-        raise ValueError('슬라이스 장면과 목록의 함선 출처가 다릅니다.')
+        raise ValueError(tr('The slice scene and list refer to different ships.'))
     return row, mpp, data
 
 
@@ -103,7 +105,7 @@ def _celestial_files(kind, path):
         return _planet_files(path) | {'planet_sprite.gd'}
     if kind == 'backdrop':
         if 'path="planet_live.gd"' not in path.read_text('utf-8-sig'):
-            raise ValueError('실시간 천체 장면을 확인하세요.')
+            raise ValueError(tr('Check the live planet scene.'))
         # Only the library's scene/script paths, never other files added to Planets/.
         files = {path.name, 'planet_live.gd'}
         files.update(p.relative_to(PROJECT) for p in (PROJECT / 'Planets').rglob('*')
@@ -117,7 +119,7 @@ def _celestial_files(kind, path):
             meta = destination(folder, Path(name) / (name + '.json'))
             files.update(Path(name) / file for file in _planet_files(meta) if not file.endswith('.json'))
         return files
-    raise ValueError('알 수 없는 2D 작업입니다.')
+    raise ValueError(tr('Unknown 2D task.'))
 
 
 def copy_game_files(kind, path, stage, *, standalone=True):
@@ -126,7 +128,7 @@ def copy_game_files(kind, path, stage, *, standalone=True):
     folder = path.parent
     destination(folder, Path(path.name))
     if path.suffix != ('.tscn' if kind in ('backdrop', 'stack') else '.json'):
-        raise ValueError('올바른 결과 파일을 선택하세요.')
+        raise ValueError(tr('Choose a valid result file.'))
     files, notices, index = _selection(kind, path)
     if kind != 'stack':
         files.add('PixelPlanets-LICENSE.txt')
@@ -137,7 +139,7 @@ def copy_game_files(kind, path, stage, *, standalone=True):
             raise FileNotFoundError(source)
         sources.append((source, stage / rel))
     for i, (source, target) in enumerate(sources, 1):
-        report_stage(f'게임 파일 복사 중  {i}/{len(sources)}')
+        report_stage(tr('Copying game files  {0}/{1}', i, len(sources)))
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, target)
     if index is not None:

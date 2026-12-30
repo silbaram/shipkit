@@ -9,6 +9,8 @@ from pixels.engine import ROOT, output_folder
 from pixels.output import destination
 from studio_jobs import Worker
 
+from studio_i18n import tr
+
 
 class SystemJob(Worker):
     @classmethod
@@ -41,7 +43,7 @@ class SystemJob(Worker):
         self.temp = tempfile.TemporaryDirectory(dir=folder, prefix='.render-')
         try:
             self.launch([Path(__file__).resolve(), settings, self.temp.name, body['name']],
-                        work / 'system.log', '천체 준비 중')
+                        work / 'system.log', tr('Preparing planet'))
         except BaseException:
             self.temp.cleanup()
             raise

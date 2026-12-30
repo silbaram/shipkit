@@ -2,6 +2,9 @@
 extends SceneTree
 
 const Stack = preload("res://tools/ships/stack_sprite.gd")
+const LIGHTS_EN = ["Left light", "Right light", "Color only"]
+const EN_QUALITY = {"low": "Low", "standard": "Standard", "high": "High", "showcase": "Showcase"}
+var english := OS.get_environment("SHIPKIT_STUDIO_LANG") == "en"
 const LIGHTS = ["좌측광", "우측광", "색상만"]
 const QUALITY = {"low": "경량", "standard": "표준", "high": "고품질", "showcase": "전시용"}
 var stack := Stack.new()
@@ -195,26 +198,38 @@ func _overlay():
 	var font := ThemeDB.fallback_font
 	var title := "%s 슬라이스   ·   %d층   ·   %s" % [QUALITY[stack.quality], stack.size.z, LIGHTS[lighting]]
 	var keys := "R  정지" if playing else "R  자동 회전"
+	if english:
+		title = "%s slices   ·   %d layers   ·   %s" % [EN_QUALITY[stack.quality], stack.size.z, LIGHTS_EN[lighting]]
+		keys = "R  Stop" if playing else "R  Spin"
 	if not sheets.is_empty():
-		keys = "Space  시트 전환      " + keys
+		keys = ("Space  Switch sheet      " if english else "Space  시트 전환      ") + keys
 	if sheet.visible:
 		var view := "사선" if data.get("projection") == "oblique" else "상면"
 		title = "%s 시트   ·   %d방향   ·   표시 %.2f°" % [view, data.directions, frame * 360.0 / data.directions]
+		if english:
+			view = "Oblique" if data.get("projection") == "oblique" else "Top"
+			title = "%s sheet   ·   %d directions   ·   %.2f°" % [view, data.directions, frame * 360.0 / data.directions]
 	else:
-		keys += "      L  조명"
+		keys += "      L  Light" if english else "      L  조명"
 	var w := root.size.x
 	var h := root.size.y
 	var bar := Color("e1e7ec") if bright else Color("0b131d")
 	overlay.draw_rect(Rect2(0, 0, w, 58), bar)
 	overlay.draw_rect(Rect2(0, h-76, w, 76), bar)
 	var scale_text := "게임 %s×" % snappedf(actual, 0.01) if actual > 0 else "맞춤 %d%%" % roundi(zoom * 100)
+	if english:
+		scale_text = "Game %s×" % snappedf(actual, 0.01) if actual > 0 else "Fit %d%%" % roundi(zoom * 100)
 	overlay.draw_string(font, Vector2(24, 36), name_tag + "    /    " + title, HORIZONTAL_ALIGNMENT_LEFT, w-318, 15, fg)
 	overlay.draw_string(font, Vector2(w-284, 36), "%s   ·   %s m/px" % [scale_text, stack.metres_per_pixel], HORIZONTAL_ALIGNMENT_LEFT, 184, 14, fg)
 	overlay.draw_string(font, Vector2(w-100, 37), "%.2f°" % rad_to_deg(angle), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, accent)
 	for y in [57, h-76]:
 		overlay.draw_line(Vector2(24, y), Vector2(w-24, y), Color(fg, 0.22))
-	overlay.draw_string(font, Vector2(0, h-46), keys + "      1 · 2 · 4  게임 배율      F  맞춤", HORIZONTAL_ALIGNMENT_CENTER, w, 14, accent)
-	overlay.draw_string(font, Vector2(0, h-20), "드래그  회전      휠  확대      S  소켓      B  배경      Home  초기화      Esc  닫기", HORIZONTAL_ALIGNMENT_CENTER, w, 13, fg)
+	var scale_keys := "      1 · 2 · 4  Game scale      F  Fit" if english else "      1 · 2 · 4  게임 배율      F  맞춤"
+	overlay.draw_string(font, Vector2(0, h-46), keys + scale_keys, HORIZONTAL_ALIGNMENT_CENTER, w, 14, accent)
+	var help := "드래그  회전      휠  확대      S  소켓      B  배경      Home  초기화      Esc  닫기"
+	if english:
+		help = "Drag  Rotate      Wheel  Zoom      S  Sockets      B  Background      Home  Reset      Esc  Close"
+	overlay.draw_string(font, Vector2(0, h-20), help, HORIZONTAL_ALIGNMENT_CENTER, w, 13, fg)
 	if markers:
 		var sockets: Dictionary = data.get("sockets_px", {}) if sheet.visible else stack.sockets
 		for key in sockets:

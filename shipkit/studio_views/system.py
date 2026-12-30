@@ -13,6 +13,8 @@ from .orbit_preview import OrbitPreview
 from .tasks import TaskStatus, guidance
 from .widgets import ACCENT, BG, DANGER, FONT, LINE, MUTED, PANEL, WARN, WHITE, button, label
 
+from studio_i18n import tr
+
 
 class SystemPanel(tk.Frame):
     def __init__(self, parent, open_path, navigation, bar, planet_page, library):
@@ -35,32 +37,32 @@ class SystemPanel(tk.Frame):
         left.pack_propagate(False)
         form = tk.Frame(left, bg=PANEL)
         form.pack(fill='both', expand=True, padx=16, pady=14)
-        self.buttons(form, [('새로 만들기', self.new), ('폴더 열기', self.open)])
+        self.buttons(form, [(tr('New'), self.new), (tr('Open directory'), self.open)])
         self.build_tree(form)
-        self.add_btn, self.remove_btn = self.buttons(form, [('천체 추가', self.add), ('삭제', self.remove)])
+        self.add_btn, self.remove_btn = self.buttons(form, [(tr('Add body'), self.add), (tr('Delete'), self.remove)])
         self.remove_btn.config(fg=WARN)
         self.title = label(form, size=14, bold=True, color=ACCENT, width=1)
         self.title.pack(fill='x', pady=(10, 4))
-        self.name_entry = self.row(form, [('이름', self.name)])[0]
-        self.source_buttons = self.buttons(form, [('현재 천체 사용', self.current), ('설정 파일 선택', self.choose)])
+        self.name_entry = self.row(form, [(tr('Name'), self.name)])[0]
+        self.source_buttons = self.buttons(form, [(tr('Use current planet'), self.current), (tr('Choose settings'), self.choose)])
         self.options = tk.Frame(form, bg=PANEL)
         self.options.pack(fill='x')
         self.presets = tk.Frame(self.options, bg=PANEL)
-        self.buttons(self.presets, [('기본 별', lambda: self.preset('Star')),
-                                    ('기본 블랙홀', lambda: self.preset('Black Hole'))])
+        self.buttons(self.presets, [(tr('Default star'), lambda: self.preset('Star')),
+                                    (tr('Default black hole'), lambda: self.preset('Black Hole'))])
         self.motion = tk.Frame(self.options, bg=PANEL)
-        self.parent_box = self.row(self.motion, [('공전 대상', self.around)])[0]
-        self.row(self.motion, [('반경 (px)', self.orbit), ('지름 (px)', self.diameter)])
-        self.row(self.motion, [('주기 (초)', self.period), ('위상 (°)', self.phase)])
-        self.reset_btn, self.save_btn = self.buttons(form, [('변경 취소', self.reset), ('저장', self.save)], 1)
+        self.parent_box = self.row(self.motion, [(tr('Orbit around'), self.around)])[0]
+        self.row(self.motion, [(tr('Radius (px)'), self.orbit), (tr('Diameter (px)'), self.diameter)])
+        self.row(self.motion, [(tr('Period (s)'), self.period), (tr('Phase (°)'), self.phase)])
+        self.reset_btn, self.save_btn = self.buttons(form, [(tr('Discard edits'), self.reset), (tr('Save'), self.save)], 1)
         right = tk.Frame(self, bg=PANEL, padx=18, pady=16)
         right.pack(fill='both', expand=True)
         top = tk.Frame(right, bg=PANEL)
         top.pack(fill='x')
-        label(top, '궤도 미리보기', 16, bold=True).pack(side='left')
-        self.export_btn = button(top, '게임용 묶음 내보내기', self.export)
+        label(top, tr('Orbit preview'), 16, bold=True).pack(side='left')
+        self.export_btn = button(top, tr('Export game pack'), self.export)
         self.export_btn.config(pady=4)
-        self.location = button(top, '결과 폴더 열기', lambda: self.open_path(self.folder))
+        self.location = button(top, tr('Open folder'), lambda: self.open_path(self.folder))
         self.location.config(pady=4)
         self.inputs.extend((self.location, self.export_btn))
         self.path = label(right, color=MUTED, wraplength=490, justify='left')
@@ -95,7 +97,7 @@ class SystemPanel(tk.Frame):
         for i, (title, var) in enumerate(items):
             cell = tk.Frame(line, bg=PANEL)
             cell.pack(side='left', expand=True, fill='x', padx=(8 if i else 0, 0))
-            label(cell, title, width=10 if len(items) == 1 else 9).pack(side='left')
+            label(cell, title, width=12 if len(items) == 1 else 10).pack(side='left')
             cls = ttk.Combobox if var is self.around else ttk.Entry
             entry = cls(cell, width=5, textvariable=var, font=(FONT, -13))
             entry.pack(fill='x', expand=True)
@@ -129,7 +131,7 @@ class SystemPanel(tk.Frame):
 
     def discard(self):
         return not self.dirty() or messagebox.askyesno(
-            '항성계 편집', '저장하지 않은 천체 변경을 버릴까요?', parent=self)
+            tr('Edit system'), tr('Discard unsaved changes to this body?'), parent=self)
 
     def new(self):
         if not self.discard():
@@ -144,16 +146,16 @@ class SystemPanel(tk.Frame):
         return self.presets_by_name[name]
 
     def open(self):
-        path = filedialog.askdirectory(parent=self, title='2D 항성계의 system.json이 있는 폴더', mustexist=True)
+        path = filedialog.askdirectory(parent=self, title=tr('Folder containing system.json for a 2D system'), mustexist=True)
         if path:
             try:
                 folder = output_folder(path)
                 data = systems.load(folder)
                 if self.discard():
                     self.accept(folder, data, data['centre']['name'])
-                    self.feedback.complete('항성계 열기 완료')
+                    self.feedback.complete(tr('System opened'))
             except (OSError, ValueError) as exc:
-                messagebox.showerror('2D 항성계 열기', guidance(exc), parent=self)
+                messagebox.showerror(tr('Open 2D system'), guidance(exc), parent=self)
 
     def accept(self, folder, data, selected, *, previous=None):
         self.data, self.folder, self.selected = data, folder, selected
@@ -165,12 +167,12 @@ class SystemPanel(tk.Frame):
 
     def export(self):
         if self.dirty() or self.mode != 'edit':
-            messagebox.showinfo('게임용 묶음 내보내기', '변경을 저장하거나 취소한 뒤 내보내세요.', parent=self)
+            messagebox.showinfo(tr('Export game pack'), tr('Save or discard changes before exporting.'), parent=self)
             return
         try:
             systems.check_target(self.folder, self.data)
         except (ValueError, OSError) as exc:
-            messagebox.showerror('게임용 묶음 내보내기', guidance(exc), parent=self)
+            messagebox.showerror(tr('Export game pack'), guidance(exc), parent=self)
             return
         export_game(self)
 
@@ -220,7 +222,7 @@ class SystemPanel(tk.Frame):
     def edit(self, mode, body):
         self.filling = True
         if self.feedback.retry_action:
-            self.feedback.complete('편집 대상 변경')
+            self.feedback.complete(tr('Change selection'))
         self.mode, self.settings, self.source = mode, body['spec'], None
         self.centre = mode == 'new' or (mode == 'edit' and body is self.data['centre'])
         self.name.set(body['name'])
@@ -236,8 +238,8 @@ class SystemPanel(tk.Frame):
         else:
             self.parent_box.config(values=[key for key in self.items if key != body['name']])
             self.motion.pack(fill='x')
-        self.path.config(text='중심 천체를 정한 뒤 새 폴더에 저장하세요.' if mode == 'new' else str(self.folder))
-        self.save_btn.config(text={'new': '새 항성계 저장', 'add': '추가 저장', 'edit': '수정 저장'}[mode])
+        self.path.config(text=tr('Select a center and save in a new folder.') if mode == 'new' else str(self.folder))
+        self.save_btn.config(text={'new': tr('Save new system'), 'add': tr('Save addition'), 'edit': tr('Save changes')}[mode])
         if mode != 'edit':
             self.tree.insert(self.around.get(), 'end', iid='@draft', tags=('draft',))
             self.tree.selection_set('@draft')
@@ -271,13 +273,13 @@ class SystemPanel(tk.Frame):
         if self.mode == 'new':
             self.export_btn.pack_forget()
             self.location.pack_forget()
-            text = '새 항성계 저장으로 시작하거나 최근 작업에서 기존 항성계를 여세요.'
+            text = tr('Save a new system or open one from Recent.')
         else:
             self.export_btn.pack(side='right')
             self.location.pack(side='right', padx=6)
             count = len(self.data['bodies']) + 1
-            text = (f"저장됨  ·  {self.data['centre']['name']} 중심  ·  천체 {count}개  ·  게임용 묶음은 새 폴더에 복사합니다."
-                    if saved else '저장 전 미리보기  ·  변경을 저장하거나 취소한 뒤 게임용 파일을 내보내세요.')
+            text = (tr('Saved  ·  Center {0}  ·  Bodies {1}  ·  Game pack exports to a new folder.', self.data['centre']['name'], count)
+                    if saved else tr('Unsaved preview  ·  Save or discard edits before exporting.'))
         self.summary.config(text=text, fg=WARN if not saved and self.mode != 'new' else MUTED)
 
     def preset(self, kind):
@@ -289,25 +291,25 @@ class SystemPanel(tk.Frame):
         try:
             page = self.planet_page()
             if not page:
-                raise ValueError('먼저 천체 화면에서 사용할 천체를 설정하세요.')
+                raise ValueError(tr('Set up a body in Planets first.'))
             self.use(page.settings())
         except ValueError as exc:
-            messagebox.showerror('현재 천체 사용', guidance(exc), parent=self)
+            messagebox.showerror(tr('Use current planet'), guidance(exc), parent=self)
 
     def choose(self):
-        path = filedialog.askopenfilename(parent=self, title='천체 설정 선택', filetypes=[('천체 설정', '*.json')])
+        path = filedialog.askopenfilename(parent=self, title=tr('Choose planet settings'), filetypes=[(tr('Planet settings'), '*.json')])
         if path:
             try:
                 self.use(spec.read(path), Path(path))
             except (ValueError, OSError) as exc:
-                messagebox.showerror('천체 설정', guidance(exc), parent=self)
+                messagebox.showerror(tr('Planet settings'), guidance(exc), parent=self)
 
     def use(self, settings, source=None):
         spec.check(settings)
         if self.centre and settings['type'] not in orbits.CENTRE_TYPES:
-            raise ValueError('중심에는 별(Star) 또는 블랙홀(Black Hole)을 선택하세요.')
+            raise ValueError(tr('Choose a Star or Black Hole for the center.'))
         if not self.centre and settings['type'] in spec.NO_NORMALS:
-            raise ValueError('궤도에는 행성, 가스 행성 또는 소행성을 선택하세요.')
+            raise ValueError(tr('Choose a planet, gas giant or asteroid for the orbit.'))
         self.settings, self.source = settings, source
         self.changed()
 
@@ -316,7 +318,7 @@ class SystemPanel(tk.Frame):
         if self.mode == 'new':
             return orbits.create(name, self.settings)
         if self.mode == 'add' and name in self.items:
-            raise ValueError('이미 사용 중인 이름입니다. 다른 이름을 입력하세요.')
+            raise ValueError(tr('This name is in use. Enter a different name.'))
         if self.centre:
             data = dict(self.data, centre=dict(self.data['centre'], spec=self.settings))
             orbits.check_tree(data)
@@ -325,7 +327,7 @@ class SystemPanel(tk.Frame):
             orbit, period, phase = (float(v.get()) for v in (self.orbit, self.period, self.phase))
             diameter = float(self.diameter.get()) if self.diameter.get().strip() else None
         except ValueError:
-            raise ValueError('반경·지름·주기·위상에 숫자를 입력하세요. 지름은 비워 두면 자동입니다.') from None
+            raise ValueError(tr('Enter numbers for radius, diameter, period and phase. Leave diameter blank for automatic sizing.')) from None
         data = orbits.put(self.data, name, self.settings, orbit, around=self.around.get(),
                           period=period, phase=phase, diameter=diameter)
         if diameter is None:
@@ -337,13 +339,13 @@ class SystemPanel(tk.Frame):
             return
         self.result_status()
         kind = self.settings['type']
-        action = '중심' if self.centre else '추가' if self.mode == 'add' else '수정'
+        action = tr('Center') if self.centre else tr('Add') if self.mode == 'add' else tr('Edit')
         if self.mode != 'edit':
-            self.tree.item('@draft', text=f'{self.name.get()}  (작성 중)', values=(kind,))
+            self.tree.item('@draft', text=tr('{0}  (draft)', self.name.get()), values=(kind,))
             if self.mode == 'add' and self.tree.exists(self.around.get()):
                 self.tree.move('@draft', self.around.get(), 'end')
                 self.tree.see('@draft')
-        self.title.config(text=f"{action}    ·    {kind}    ·    씨앗 {self.settings.get('seed', 0)}")
+        self.title.config(text=tr('{0}    ·    {1}    ·    Seed {2}', action, kind, self.settings.get('seed', 0)))
         try:
             data = self.candidate()
         except ValueError as exc:
@@ -353,34 +355,32 @@ class SystemPanel(tk.Frame):
         warning = next(orbits.overlaps(data), None)
         if warning:
             a, b, gap = warning
-            self.hint.config(text=f'{a} · {b} 궤도가 겹칠 수 있습니다. 약 {gap:g} px 이상 간격을 권장합니다.', fg=WARN)
+            self.hint.config(text=tr('{0} and {1} may overlap. Allow at least {2:g} px between orbits.', a, b, gap), fg=WARN)
         elif self.centre:
-            self.hint.config(text='별이나 블랙홀을 중심으로 저장하면 천체를 추가할 수 있습니다.' if self.mode == 'new'
-                             else '목록에서 공전 대상을 선택하고 천체 추가를 누르세요.', fg=MUTED)
+            self.hint.config(text=tr('Save a star or black hole as the center before adding bodies.') if self.mode == 'new'
+                             else tr('Select a parent in the list and click Add body.'), fg=MUTED)
         else:
-            self.hint.config(text='주기 0은 정지, 음수는 역회전입니다. 빈 지름은 최소 시트 크기를 따릅니다.', fg=MUTED)
+            self.hint.config(text=tr('0 stops, negative reverses. Blank diameter uses the smallest sheet.'), fg=MUTED)
 
     def remove(self):
         name = self.selected
         body = self.items[name]
         children = [b['name'] for b in self.data['bodies'] if b['around'] == name]
         if children:
-            messagebox.showwarning('삭제 불가', f"{name} 주위를 도는 천체를 먼저 옮기거나 삭제하세요.\n"
+            messagebox.showwarning(tr('Cannot delete'), tr('Move or delete bodies orbiting {0} first.\n', name)
                                    + ', '.join(children), parent=self)
             return
         if self.centre or self.job or not self.discard():
             return
-        if not messagebox.askyesno('천체 삭제', f"{body['around']} 주위를 도는 {name}을 삭제할까요?\n"
-                                   '항성계에서 제외하고 이 천체의 설정·시트·장면 파일을 삭제합니다.\n'
-                                   '직접 추가한 다른 파일은 유지합니다.', parent=self):
+        if not messagebox.askyesno(tr('Delete body'), tr('Delete {1} orbiting {0}?\nThis removes the body from the system and deletes its settings, sheets and scenes.\nOther files you added will remain.', body['around'], name), parent=self):
             return
         try:
             after = orbits.remove(self.data, name)
             SystemJob.start(self.folder, self.data, after, name)
             self.accept(self.folder, after, body['around'])
-            self.feedback.complete('천체 삭제 완료')
+            self.feedback.complete(tr('Body deleted'))
         except (OSError, ValueError) as exc:
-            messagebox.showerror('천체 삭제', guidance(exc), parent=self)
+            messagebox.showerror(tr('Delete body'), guidance(exc), parent=self)
 
     def save(self):
         if self.job or self.closing:
@@ -389,7 +389,7 @@ class SystemPanel(tk.Frame):
             after = self.candidate()
             before, folder = self.data, self.folder
             if self.mode == 'new':
-                path = filedialog.askdirectory(parent=self, title='새 항성계를 저장할 폴더')
+                path = filedialog.askdirectory(parent=self, title=tr('Folder for the new system'))
                 if not path:
                     return
                 before, folder = None, output_folder(path)
@@ -397,13 +397,13 @@ class SystemPanel(tk.Frame):
             self.job = SystemJob.start(folder, before, after, name, self.source)
             if not self.job:
                 self.accept(folder, after, name)
-                self.feedback.complete('항성계 저장 완료')
+                self.feedback.complete(tr('System saved'))
                 return
         except (OSError, ValueError) as exc:
             self.feedback.recover(self.save, exc=exc)
             return
         self.busy(True)
-        self.feedback.running('작업')
+        self.feedback.running(tr('Task'))
         self.feedback.progress(self.job)
         self.after(100, self.poll, self.job)
 
@@ -431,7 +431,7 @@ class SystemPanel(tk.Frame):
                 return
             job.result()
             self.accept(job.folder, job.after, job.body['name'])
-            self.feedback.complete('항성계 저장 완료', job)
+            self.feedback.complete(tr('System saved'), job)
         except (OSError, ValueError, RuntimeError) as exc:
             self.feedback.recover(self.save, job, exc)
         finally:

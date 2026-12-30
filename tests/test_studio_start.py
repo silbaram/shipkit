@@ -1,5 +1,6 @@
 """Check first-use routing, optional dependencies and recovery in the real Tk shell."""
 import contextlib
+import gc
 import os
 from pathlib import Path
 import sys
@@ -40,6 +41,9 @@ class StartupPreferences(unittest.TestCase):
 
 class StudioStart(unittest.TestCase):
     def setUp(self):
+        # These tests create independent roots without the desktop session loop.
+        # Collect prior Tk objects on the main thread before starting any probes.
+        gc.collect()
         try:
             import tkinter as tk
             from studio_ui import Studio
@@ -57,6 +61,7 @@ class StudioStart(unittest.TestCase):
         self.callbacks = []
         root.report_callback_exception = lambda kind, exc, tb: self.callbacks.append(exc)
         root.attributes('-alpha', 0)
+        studio_start.remember(Path('out/studio'), language='ko')
         self.app = Studio(root)
         root.geometry('950x645+50+50')
         root.update_idletasks()

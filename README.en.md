@@ -60,9 +60,11 @@ On Windows, install 64-bit Python 3.13 with Tcl/Tk. If you downloaded a ZIP, ext
 .\studio.cmd
 ```
 
-On first launch, choose **Open 3D model** (3D 모델 열기). Press `F2` to reopen the [guide and tool checks](docs/12_studio_screen_guide.en.md#first-launch-and-tool-checks).
+Studio starts in English. Select **한국어** on the welcome screen or top bar to switch to Korean. Select **English** to switch back. Studio remembers your choice. The screenshots below show the Korean interface.
 
-To compare two fighters, select **Build one ship** (한 척 만들기), **Pin for comparison** (비교할 배 고정), then **Next** (다음). To convert the ship on the left, select **Swap sides** (좌우 교체) and **Convert to 2D** (2D로 변환).
+On first launch, choose **Open 3D** (3D 모델 열기). Press `F2` to reopen the [guide and tool checks](docs/12_studio_screen_guide.en.md#first-launch-and-tool-checks).
+
+To compare two fighters, select **Build ship** (한 척 만들기), **Pin to compare** (비교할 배 고정), then **Next** (다음). To convert the ship on the left, select **Swap** (좌우 교체) and **Convert to 2D** (2D로 변환).
 
 | [Build and compare 3D ships](docs/guide/README.en.md#quick-start) | [Convert the same ship to 2D](docs/12_studio_screen_guide.en.md#2d-conversion) |
 |:---:|:---:|
@@ -80,7 +82,7 @@ Fly through a star system you built and command a fleet.
 |:---:|:---:|
 | ![Godot running a scene with a planet, a moon and a 2D ship placed in Studio](docs/images/studio_game.png) | ![A close view of a gas giant’s rings and asteroids in Godot](docs/images/planet_rings.png) |
 
-To start with one planet, open **Celestial bodies** (천체) → **Live backdrop** (실시간 배경) → **Create live backdrop** (실시간 배경 만들기). Under **Apply to game…** (게임에 적용…), [create a demo or connect an existing game](docs/12_studio_screen_guide.en.md#apply-to-a-game).
+To start with one planet, open **Planets** (천체) → **Live backdrop** (실시간 배경) → **Build backdrop** (실시간 배경 만들기). Under **Apply to game…** (게임에 적용…), [create a demo or connect an existing game](docs/12_studio_screen_guide.en.md#apply-to-a-game).
 
 [Commands and output files](docs/guide/cli.en.md) · [Import 3D ships](docs/guide/godot.en.md) · [Design system](design_system/README.en.md)
 

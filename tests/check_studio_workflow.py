@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'shipkit'))
 from pixels import orbits, spec, systems
 from pixels.engine import PROJECT, godot
+from studio_i18n import tr
 from studio_ui import Studio
 
 
@@ -120,7 +121,7 @@ def ships(app, work, choice):
     pixel('ships', first.model, '--out', out, '--directions', 16, '--mpp', .3)
     compare(out, panel.result)
     export(panel, work / 'game')
-    panel.projection.set('사선')
+    panel.projection.set(tr('Oblique'))
     panel.change_projection()
     assert panel.directions.get() == '32'
     panel.mpp.set('0.25')
@@ -226,7 +227,7 @@ def check(work):
             assert app.pages[app.task].item == item
         assert app.pages['convert'].model == ship.source
         panel = app.pages['convert']
-        assert (panel.projection.get(), panel.directions.get(), panel.mpp.get()) == ('사선', '32', '0.25')
+        assert (panel.projection.get(), panel.directions.get(), panel.mpp.get()) == (tr('Oblique'), '32', '0.25')
         assert app.pages['system'].tree.parent('moon') == 'earth'
         render.assert_not_called()
     print('restart and reopen OK', flush=True)

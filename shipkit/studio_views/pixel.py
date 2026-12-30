@@ -10,7 +10,7 @@ from pixels.jobs import PixelJob
 from pixels.ships import validate_scale
 from pixels.sprite_sheet import SpriteSheet
 from pixels.stack_source import check_source
-from studio import LOOKS_KO, ROLES_KO, Render
+from studio import FACTION_TEXT, ROLE_TEXT, Render
 from studio_files import write_json_atomic
 from studio_results import Result
 from .planet_palette import PlanetPalette
@@ -20,6 +20,8 @@ from .ship_preview import ShipPreview
 from .results import export_game
 from .tasks import TaskStatus, guidance
 from .widgets import ACCENT, BG, DANGER, FIELD, FONT, LINE, MUTED, PANEL, WARN, WHITE, button, label, ship_id
+
+from studio_i18n import tr
 
 
 class PixelPanel(tk.Frame):
@@ -38,16 +40,16 @@ class PixelPanel(tk.Frame):
         self.left.pack(side='left', fill='y', padx=(0, 14))
         self.left.pack_propagate(False)
         self.form = tk.Frame(self.left, bg=PANEL)
-        self.form.pack(fill='both', expand=True, padx=18, pady=16)
+        self.form.pack(fill='both', expand=True, padx=18, pady=10)
         right = tk.Frame(self, bg=PANEL, padx=18, pady=16)
         right.pack(fill='both', expand=True)
         heading = tk.Frame(right, bg=PANEL)
         heading.pack(fill='x')
-        self.heading = label(heading, '최근 결과 미리보기', 16, bold=True)
+        self.heading = label(heading, tr('Recent preview'), 16, bold=True)
         self.heading.pack(side='left')
         summary = tk.Frame(right, bg=PANEL)
         summary.pack(fill='x', pady=(4, 10))
-        self.previous_btn = button(summary, '이전 결과 선택', self.select_previous)
+        self.previous_btn = button(summary, tr('Select previous'), self.select_previous)
         self.previous_btn.config(padx=8, pady=4, fg=ACCENT)
         self.caption = label(summary, color=MUTED, justify='left', wraplength=460)
         self.caption.pack(side='left', fill='x', expand=True)
@@ -59,8 +61,8 @@ class PixelPanel(tk.Frame):
         footer = tk.Frame(right, bg=PANEL)
         footer.pack(fill='x', pady=(6, 0))
         self.folder_buttons = [button(footer, text, fn) for text, fn in (
-            ('저장 위치 선택', self.choose_folder), ('결과 폴더 열기', self.open_result),
-            ('게임용 묶음 내보내기', self.export))]
+            (tr('Choose output folder'), self.choose_folder), (tr('Open folder'), self.open_result),
+            (tr('Export game pack'), self.export))]
         self.folder_buttons[0].pack(side='left', fill='x', expand=True, padx=2)
         self.open_btn, self.export_btn = self.folder_buttons[1:]
         self.export_btn.config(state='disabled')
@@ -92,7 +94,7 @@ class PixelPanel(tk.Frame):
         path = filedialog.askdirectory(parent=self)
         if path:
             self.folder = Path(path)
-            self.status.config(text=f'다음 저장 위치  ·  {self.folder}', fg=MUTED)
+            self.status.config(text=tr('Next output  ·  {0}', self.folder), fg=MUTED)
 
     def open_result(self):
         self.open_path(self.display_folder or self.result or self.folder)
@@ -116,13 +118,13 @@ class PixelPanel(tk.Frame):
             return
         change = self.pending_change()
         if change:
-            self.previous_btn.config(text='선택 해제' if self.previous_selected else '이전 결과 선택')
+            self.previous_btn.config(text=tr('Deselect') if self.previous_selected else tr('Select previous'))
             self.previous_btn.pack(side='right', before=self.caption, padx=(8, 0))
         else:
             self.previous_selected = False
             self.previous_btn.pack_forget()
         blocked = bool(change and not self.previous_selected)
-        prefix = '이전 결과 선택됨  ·  ' if self.previous_selected else '이전 결과  ·  ' if change else ''
+        prefix = tr('Previous selected  ·  ') if self.previous_selected else tr('Previous  ·  ') if change else ''
         text = prefix + self.result_caption
         if change:
             text += '\n' + change
@@ -137,8 +139,8 @@ class PixelPanel(tk.Frame):
         self.result_caption = caption
         self.previous_selected = False
         self.has_scene = item.path.with_suffix('.tscn').is_file()
-        self.open_btn.config(text='결과 폴더 열기')
-        self.export_btn.config(text='시트 묶음 내보내기' if item.kind == 'ships' else '게임용 묶음 내보내기')
+        self.open_btn.config(text=tr('Open folder'))
+        self.export_btn.config(text=tr('Export sheets') if item.kind == 'ships' else tr('Export game pack'))
         self.open_btn.pack(side='left', fill='x', expand=True, padx=2)
         if self.has_scene:
             self.export_btn.pack(side='left', fill='x', expand=True, padx=2)
@@ -158,14 +160,14 @@ class PixelPanel(tk.Frame):
             self.feedback.recover(self.retry_for(action), exc=exc)
             return
         if self.job is None:
-            self.feedback.complete('상면 준비 완료')
+            self.feedback.complete(tr('Top view ready'))
             return
         self.action = action
         self.busy(True)
-        self.feedback.running('작업')
+        self.feedback.running(tr('Task'))
         self.feedback.progress(self.job)
         if action == 'editor':
-            self.status.config(text='편집기에서 ‘Studio에 적용’을 누르면 설정을 불러옵니다.', fg=MUTED)
+            self.status.config(text=tr('Click “Apply to Studio” in the editor to load settings.'), fg=MUTED)
         self.after(100, self.poll, self.job)
 
     def retry_for(self, action):
@@ -212,7 +214,7 @@ class PixelPanel(tk.Frame):
         try:
             job.result()
             if action == 'play':
-                self.feedback.complete('미리보기 종료', job)
+                self.feedback.complete(tr('Preview closed'), job)
                 return
             caption = self.show_result(job)
             if isinstance(job, PixelJob):
@@ -224,20 +226,20 @@ class PixelPanel(tk.Frame):
                 if action == 'ships':
                     sheet = self.preview.sheet
                     item = Result(action, job.folder / (job.model.stem + '.json'), job.model.stem,
-                                  source=job.model.absolute(), variant=f'{self.projection.get()} {sheet.directions}방향')
+                                  source=job.model.absolute(), variant=f'{sheet.projection}:{sheet.directions}')
                 else:
                     filename = 'planet.json' if action == 'bundle' else 'planet.tscn'
                     data = self.result_settings
                     item = Result(action, job.folder / filename, data['type'], data['seed'])
                 self.accept(item, caption)
-            self.feedback.complete({'ships': '함선 변환 완료', 'top': '상면 준비 완료', 'stack': '자유 회전 종료',
-                                    'bundle': '묶음 제작 완료', 'backdrop': '장면 제작 완료'}[action], job)
+            self.feedback.complete({'ships': tr('Ship converted'), 'top': tr('Top view ready'), 'stack': tr('Rotation closed'),
+                                    'bundle': tr('Bundle ready'), 'backdrop': tr('Scene ready')}[action], job)
         except (OSError, RuntimeError, ValueError, KeyError, IndexError, TypeError, tk.TclError) as exc:
             self.feedback.recover(retry, job, exc)
 
     def error(self, exc):
-        self.status.config(text='설정과 저장 위치를 확인하세요.', fg=DANGER)
-        messagebox.showerror('픽셀 제작', guidance(exc), parent=self)
+        self.status.config(text=tr('Check the settings and output folder.'), fg=DANGER)
+        messagebox.showerror(tr('Pixel tools'), guidance(exc), parent=self)
 
 
 class PlanetPanel(PixelPanel):
@@ -251,13 +253,13 @@ class PlanetPanel(PixelPanel):
         self.editor_files = None
         self.engine = None
         left = self.form
-        combo = self.field(left, '천체 종류', self.kind, list(spec.CATALOG))
+        combo = self.field(left, tr('Planet type'), self.kind, list(spec.CATALOG))
         combo.bind('<<ComboboxSelected>>', self.refresh)
-        self.field(left, '씨앗', self.seed)
-        self.actions(left, [('색상과 레이어', self.palette), ('상세 편집기', lambda: self.start('editor'))])
+        self.field(left, tr('Seed'), self.seed)
+        self.actions(left, [(tr('Colors & layers'), self.palette), (tr('Advanced editor'), lambda: self.start('editor'))])
         modes = tk.Frame(left, bg=PANEL)
         modes.pack(fill='x', pady=(14, 4))
-        for action, title in [('bundle', '시트 묶음'), ('backdrop', '실시간 배경')]:
+        for action, title in [('bundle', tr('Sheet bundle')), ('backdrop', tr('Live backdrop'))]:
             tab = tk.Radiobutton(modes, variable=self.mode, value=action, command=self.switch_mode, text=title,
                                  indicatoron=False, bd=0, highlightthickness=0, bg=BG, fg=WHITE, selectcolor=LINE,
                                  activebackground=FIELD, activeforeground=ACCENT, offrelief='flat', relief='flat',
@@ -267,21 +269,21 @@ class PlanetPanel(PixelPanel):
         options = tk.Frame(left, bg=PANEL)
         options.pack(fill='x')
         self.sheet_fields = tk.Frame(options, bg=PANEL)
-        self.field(self.sheet_fields, '크기 (px)', self.sizes)
-        label(self.sheet_fields, '여러 크기는 32, 64처럼 쉼표로 구분합니다.', 12, MUTED).pack(anchor='w')
-        self.field(self.sheet_fields, '프레임 수', self.frames)
-        self.field(self.sheet_fields, '한 줄 칸 수', self.columns)
-        self.field(self.sheet_fields, '재생 FPS', self.fps)
+        self.field(self.sheet_fields, tr('Sizes (px)'), self.sizes)
+        label(self.sheet_fields, tr('Separate sizes with commas, e.g. 32, 64.'), 12, MUTED).pack(anchor='w')
+        self.field(self.sheet_fields, tr('Frames'), self.frames)
+        self.field(self.sheet_fields, tr('Columns'), self.columns)
+        self.field(self.sheet_fields, tr('Playback FPS'), self.fps)
         self.normal_btn = ttk.Checkbutton(self.sheet_fields, variable=self.normals)
         self.normal_btn.pack(anchor='w', pady=4)
         self.inputs.append(self.normal_btn)
         self.live_fields = tk.Frame(options, bg=PANEL)
-        self.field(self.live_fields, '지름 (px)', self.diameter)
-        self.field(self.live_fields, '자전 주기 (초)', self.turn)
-        label(self.live_fields, '지름은 16~4096 px입니다. 자전 주기가 0이면 멈추고\n음수이면 반대 방향으로 돕니다.',
+        self.field(self.live_fields, tr('Diameter (px)'), self.diameter)
+        self.field(self.live_fields, tr('Rotation (s)'), self.turn)
+        label(self.live_fields, tr('Diameter 16–4096 px. Use 0 to stop rotation\nor a negative period to reverse it.'),
               12, MUTED, justify='left').pack(anchor='w', pady=4)
-        label(left, '설정 저장은 현재 입력을 JSON으로 보관합니다.', 12, MUTED).pack(anchor='w', pady=(6, 0))
-        self.actions(left, [('설정 열기', self.load), ('설정 저장', self.save)])
+        label(left, tr('Save settings writes the inputs to JSON.'), 12, MUTED).pack(anchor='w', pady=(6, 0))
+        self.actions(left, [(tr('Open settings'), self.load), (tr('Save settings'), self.save)])
         self.create, = self.actions(left, [('', lambda: self.start(self.mode.get()))], primary=0)
         self.set_spec(dict(type='Terran Wet', seed=21, extended_seed=True, pixels=96,
                            export=dict(frames=16, columns=8)))
@@ -290,7 +292,7 @@ class PlanetPanel(PixelPanel):
             field.trace_add('write', self.edited)
 
     def build_preview(self, right):
-        self.play_btn = button(self.heading.master, '미리보기 ↗', self.play, True)
+        self.play_btn = button(self.heading.master, tr('Preview ↗'), self.play, True)
         self.play_btn.config(pady=4, state='disabled')
         self.player = PlanetPreview(right)
         self.player.pack(fill='both', expand=True)
@@ -306,14 +308,14 @@ class PlanetPanel(PixelPanel):
         try:
             data = self.form_data(self.mode.get() == 'backdrop')
         except ValueError:
-            return '입력값을 확인하고 다시 만드세요.'
+            return tr('Check the inputs and rebuild.')
         if self.mode.get() != self.item.kind:
-            mode = '실시간 배경' if self.mode.get() == 'backdrop' else '시트 묶음'
-            return f'{mode}으로 바꿨습니다. 새로 만들어 주세요.'
+            mode = tr('Live backdrop') if self.mode.get() == 'backdrop' else tr('Sheet bundle')
+            return tr('Changed to {0}. Rebuild to apply.', mode)
         if data['seed'] != self.item.seed:
-            return f"입력 {data['seed']}  ·  마지막 결과 {self.item.seed}"
+            return tr('Input {0}  ·  Last result {1}', data['seed'], self.item.seed)
         if data != self.result_settings:
-            return '변경한 설정은 아직 결과에 반영되지 않았습니다.'
+            return tr('Rebuild to apply the new settings.')
         return ''
 
     def sync_result(self):
@@ -321,17 +323,21 @@ class PlanetPanel(PixelPanel):
         if self.job:
             return
         live = self.mode.get() == 'backdrop'
-        self.create.config(text=('실시간 배경' if live else '묶음') + (' 다시 만들기' if changed else ' 만들기'))
+        if live:
+            action = tr('Rebuild backdrop') if changed else tr('Build backdrop')
+        else:
+            action = tr('Rebuild bundle') if changed else tr('Build bundle')
+        self.create.config(text=action)
         if not self.item:
-            title = '실시간 배경' if live else '천체 시트'
+            title = tr('Live backdrop') if live else tr('Planet sheet')
             if self.heading['text'] == title or self.player.sheet:
                 return
             self.heading.config(text=title)
-            self.caption.config(text='종류와 씨앗을 선택하거나 최근 작업에서 결과를 여세요.')
-            self.player.message('지름과 자전 주기를 정하고 실시간 배경을 만드세요.' if live else
-                                '프레임 이미지는 시트 묶음으로 만드세요.\n게임에서 자전하는 행성은 실시간 배경을 선택하세요.')
+            self.caption.config(text=tr('Select a type and seed or open a result from Recent.'))
+            self.player.message(tr('Set the diameter and rotation, then build a live backdrop.') if live else
+                                tr('Use Sheet bundle for animation frames.\nUse Live backdrop for a planet that rotates in game.'))
         else:
-            self.heading.config(text='실시간 배경' if self.item.kind == 'backdrop' else '천체 시트')
+            self.heading.config(text=tr('Live backdrop') if self.item.kind == 'backdrop' else tr('Planet sheet'))
             if self.item.kind == 'backdrop':
                 self.play_btn.pack(side='right')
                 enabled = self.export_btn['state'] == 'normal'
@@ -354,9 +360,9 @@ class PlanetPanel(PixelPanel):
         except ValueError:
             if not self.engine or not Path(self.engine).is_file():
                 self.engine = filedialog.askopenfilename(
-                    parent=self, title='Godot 4를 찾지 못했습니다. 실행 파일을 선택하세요.')
+                    parent=self, title=tr('Godot 4 not found. Choose its executable.'))
                 if not self.engine:
-                    self.feedback.complete('Godot 선택 취소')
+                    self.feedback.complete(tr('Godot selection canceled'))
                     return
         self.start('play')
 
@@ -370,7 +376,7 @@ class PlanetPanel(PixelPanel):
         shown.pack(fill='x')
         self.sync_result()
         if self.feedback.retry_action:
-            self.feedback.complete('출력 방식 변경')
+            self.feedback.complete(tr('Output mode changed'))
 
     def make_job(self, action):
         if action == 'play':
@@ -384,7 +390,7 @@ class PlanetPanel(PixelPanel):
             if (job.folder / 'planet.spec.json').is_file():
                 self.editor_files = job.folder
                 if len(self.folder_buttons) == 3:
-                    btn = button(self.folder_buttons[0].master, '편집기 파일 열기',
+                    btn = button(self.folder_buttons[0].master, tr('Open editor file'),
                                  lambda: self.open_path(self.editor_files))
                     btn.pack(side='left', fill='x', expand=True, padx=2)
                     self.folder_buttons.append(btn)
@@ -393,8 +399,8 @@ class PlanetPanel(PixelPanel):
             saved = job.folder / 'studio-apply.json'
             if saved.is_file():
                 self.set_spec(spec.read(saved, live=self.mode.get() == 'backdrop'), applied=True)
-                return '편집 적용 완료'
-            return '적용 없이 편집 종료'
+                return tr('Edits applied')
+            return tr('Closed without applying')
         data = spec.read(job.folder / 'source.spec.json', live=job.action == 'backdrop')
         if job.action == 'bundle':
             self.player.load(job.folder / 'planet.json')
@@ -406,16 +412,16 @@ class PlanetPanel(PixelPanel):
     def describe_result(self, data):
         if self.player.sheet:
             sheet = self.player.sheet
-            detail = f'{len(sheet.sizes)}개 크기  ·  {sheet.frames}프레임  ·  {sheet.fps:g} FPS'
+            detail = tr('Sizes {0}  ·  Frames {1}  ·  {2:g} FPS', len(sheet.sizes), sheet.frames, sheet.fps)
         else:
             turn = data['turn_seconds']
-            rotation = '정지' if not turn else ('역회전 ' if turn < 0 else '자전 ') + f'{abs(turn):g}초'
+            rotation = tr('Stopped') if not turn else (tr('Reverse ') if turn < 0 else tr('Rotation ')) + tr('{0:g}s', abs(turn))
             detail = f"{data['pixels']} px  ·  {rotation}"
-        return f"{data['type']}  ·  씨앗 {data['seed']}  ·  {detail}"
+        return tr('{0}  ·  Seed {1}  ·  {2}', data['type'], data['seed'], detail)
 
     def show_live(self, data):
-        motion = '자전이 멈춰 있습니다.' if not data['turn_seconds'] else 'Space로 자전을 멈추거나 다시 시작합니다.'
-        self.player.message(f"미리보기는 임시 실행입니다. 게임 파일은 그대로 유지됩니다.\n{motion}\n\n1  실제 크기     F  화면 맞춤     Esc  닫기")
+        motion = tr('Rotation is stopped.') if not data['turn_seconds'] else tr('Press Space to pause or resume rotation.')
+        self.player.message(tr('Temporary preview. Your game files stay unchanged.\n{0}\n\n1  Actual size     F  Fit     Esc  Close', motion))
 
     def restore_result(self, item, payload, *, previous=None):
         data, full = payload
@@ -427,8 +433,8 @@ class PlanetPanel(PixelPanel):
         self.result_settings = self.settings()
         self.accept(item, self.describe_result(self.result_settings), previous=previous)
         if not full:
-            self.status.config(text=f'원본 설정이 없어 색상·레이어 등은 기본값입니다.\n{item.folder}', fg=WARN)
-        self.feedback.complete('천체 열기 완료')
+            self.status.config(text=tr('No source settings. Using default colors and layers.\n{0}', item.folder), fg=WARN)
+        self.feedback.complete(tr('Planet opened'))
 
     def refresh(self, event=None):
         if self.kind.get() != self.base['type']:
@@ -438,7 +444,7 @@ class PlanetPanel(PixelPanel):
         disabled = self.kind.get() in spec.NO_NORMALS
         if disabled and self.normals.get():
             self.normals.set(False)
-        self.normal_btn.configure(text='노멀맵 미지원  ·  자체 발광 천체' if disabled else '노멀맵 포함')
+        self.normal_btn.configure(text=tr('Self-lit body  ·  No normal map') if disabled else tr('Include normal map'))
         self.normal_btn.state(['disabled' if disabled else '!disabled'])
         self.sync_result()
 
@@ -477,28 +483,28 @@ class PlanetPanel(PixelPanel):
             try:
                 return convert(value)
             except ValueError:
-                raise ValueError(f'{field} 항목에 숫자를 입력하세요.') from None
+                raise ValueError(tr('Enter a number for {0}.', field)) from None
 
-        data = dict(self.base, type=self.kind.get(), seed=number(self.seed.get(), '씨앗'))
+        data = dict(self.base, type=self.kind.get(), seed=number(self.seed.get(), tr('Seed')))
         value = self.diameter.get() if live and self.mode.get() == 'backdrop' else self.sizes.get()
-        sizes = [number(v.strip(), '크기') for v in value.split(',')]
+        sizes = [number(v.strip(), tr('Size')) for v in value.split(',')]
         keep_list = not live and self.sheet_sizes == sizes
         data['pixels'] = sizes if len(sizes) > 1 or keep_list else sizes[0]
         if live:
             data.pop('export', None)
             data.pop('normal_map', None)
-            data['turn_seconds'] = number(self.turn.get(), '자전 주기', float)
+            data['turn_seconds'] = number(self.turn.get(), tr('Rotation period'), float)
         else:
             data.pop('turn_seconds', None)
             data['normal_map'] = self.normals.get()
             data['export'] = dict(self.sheet_export,
-                                  frames=number(self.frames.get(), '프레임 수'),
-                                  columns=number(self.columns.get(), '한 줄 칸 수'),
-                                  fps=number(self.fps.get(), '재생 FPS', float))
+                                  frames=number(self.frames.get(), tr('Frames')),
+                                  columns=number(self.columns.get(), tr('Columns')),
+                                  fps=number(self.fps.get(), tr('Playback FPS'), float))
         return data
 
     def load(self):
-        path = filedialog.askopenfilename(parent=self, filetypes=[('천체 설정', '*.json')])
+        path = filedialog.askopenfilename(parent=self, filetypes=[(tr('Planet settings'), '*.json')])
         if path:
             try:
                 self.set_spec(spec.read(path, allow_live=True))
@@ -509,14 +515,14 @@ class PlanetPanel(PixelPanel):
     def save(self):
         try:
             data = self.settings()
-            path = filedialog.asksaveasfilename(parent=self, title='현재 천체 입력을 JSON으로 저장',
+            path = filedialog.asksaveasfilename(parent=self, title=tr('Save planet inputs as JSON'),
                                                 initialfile='planet.spec.json', defaultextension='.json')
             if path:
                 target = Path(path)
                 if target.exists():
                     spec.read(target, allow_live=True)
                     if target.name.casefold() == 'source.spec.json' and (target.parent / 'planet.tscn').exists():
-                        raise ValueError('제작 결과를 보존하려면 새 파일 이름이나 다른 폴더를 선택하세요.')
+                        raise ValueError(tr('Choose another filename or folder to keep the existing results.'))
                 write_json_atomic(target, data)
                 self.status.config(text=path, fg=ACCENT)
         except (OSError, ValueError) as exc:
@@ -525,57 +531,56 @@ class PlanetPanel(PixelPanel):
 
 def ship_summary(ship):
     if not ship:
-        return '없음'
-    return f'{ship_id(ship)}  ·  {LOOKS_KO[ship.design.look][0]}  ·  씨앗 {ship.design.seed}'
+        return tr('None')
+    return tr('{0}  ·  {1}  ·  Seed {2}', ship_id(ship), FACTION_TEXT[ship.design.look][0], ship.design.seed)
 
 
 class ShipPanel(PixelPanel):
-    PROJECTIONS = {'상면': 'top', '사선': 'oblique'}
-    QUALITIES = {'경량': 'low', '표준': 'standard', '고품질': 'high', '전시용': 'showcase'}
-
     def __init__(self, parent, open_path, navigation, bar, library):
         super().__init__(parent, open_path, navigation, bar, library)
+        self.projections = {tr('Top'): 'top', tr('Oblique'): 'oblique'}
+        self.qualities = {tr('Low'): 'low', tr('Standard'): 'standard', tr('High'): 'high', tr('Showcase'): 'showcase'}
         self.result_model = None
         self.detached = False
         self.selected = self.external = None
-        self.projection = tk.StringVar(self, '상면')
+        self.projection = tk.StringVar(self, tr('Top'))
         self.directions = tk.StringVar(self, '16')
-        self._last_projection = '상면'
-        self._directions = {'상면': '16', '사선': '32'}
+        self._last_projection = tr('Top')
+        self._directions = {tr('Top'): '16', tr('Oblique'): '32'}
         self._standalone_pose = None
         self.mpp = tk.StringVar(self, '0.3')
-        self.quality = tk.StringVar(self, '표준')
+        self.quality = tk.StringVar(self, tr('Standard'))
         left = self.form
-        label(left, '2D 변환 대상', 16, bold=True).pack(anchor='w')
+        label(left, tr('Source for 2D'), 16, bold=True).pack(anchor='w')
         self.source = label(left, color=ACCENT, bold=True, wraplength=308, justify='left')
         self.source.pack(fill='x', pady=(6, 4))
         self.filename = tk.StringVar(self)
         self.model_label = tk.Entry(left, textvariable=self.filename, state='readonly', relief='flat',
                                     readonlybackground=FIELD, fg=WHITE, font=(FONT, -14), bd=6)
         self.model_label.pack(fill='x')
-        self.choose_btn, self.use_btn = self.actions(left, [('외부 GLB 선택', self.choose_model),
-                                                           ('선택한 함선 사용', self.use_selected)])
+        self.choose_btn, self.use_btn = self.actions(left, [(tr('Choose GLB'), self.choose_model),
+                                                           (tr('Use selection'), self.use_selected)])
         tk.Frame(left, height=1, bg=LINE).pack(fill='x', pady=7)
-        choice = self.field(left, '게임용 시트', self.projection, list(self.PROJECTIONS))
+        choice = self.field(left, tr('Game sheet'), self.projection, list(self.projections))
         choice.bind('<<ComboboxSelected>>', self.change_projection)
-        self.field(left, '방향 수', self.directions)
+        self.field(left, tr('Directions'), self.directions)
         self.field(left, 'm / px', self.mpp)
-        self.field(left, '슬라이스 품질', self.quality, list(self.QUALITIES))
-        label(left, 'm / px가 작을수록 배가 커집니다.  1 키로 실크기 확인', 12, MUTED).pack(anchor='w')
-        self.convert_btn, self.stack_btn = self.actions(left, [('함선 변환', lambda: self.start('ships')),
-                                                               ('자유 회전 ↗', lambda: self.start('stack'))], primary=0)
-        self.pack_btn, = self.actions(left, [('게임용 슬라이스 내보내기', self.export_stack)])
-        self.stack_result = button(self.pack_btn.master, '슬라이스 사용', lambda: stack_dialog(self, self.stack_path))
+        self.field(left, tr('Slice quality'), self.quality, list(self.qualities))
+        label(left, tr('Lower m/px gives a larger ship. Press 1 for 1×.'), 12, MUTED).pack(anchor='w')
+        self.convert_btn, self.stack_btn = self.actions(left, [(tr('Convert ship'), lambda: self.start('ships')),
+                                                               (tr('Free rotation ↗'), lambda: self.start('stack'))], primary=0)
+        self.pack_btn, = self.actions(left, [(tr('Export slices'), self.export_stack)])
+        self.stack_result = button(self.pack_btn.master, tr('Use slices'), lambda: stack_dialog(self, self.stack_path))
         self.stack_origin = None
         self.stack_result.config(padx=5, fg=ACCENT)
         tk.Frame(left, height=1, bg=LINE).pack(fill='x', pady=8)
-        label(left, '3D 모델 작업', 14, bold=True).pack(anchor='w')
+        label(left, tr('3D workspace'), 14, bold=True).pack(anchor='w')
         self.context = {}
-        for key, name in (('selected', '선택'), ('pinned', '고정'), ('draft', '입력')):
+        for key, name in (('selected', tr('Selected')), ('pinned', tr('Pinned')), ('draft', tr('Input'))):
             row = tk.Frame(left, bg=PANEL)
-            row.pack(fill='x', pady=(5, 0))
-            label(row, name, 13, MUTED, True, width=6).pack(side='left')
-            self.context[key] = label(row, wraplength=260, justify='left')
+            row.pack(fill='x', pady=(3, 0))
+            label(row, name, 13, MUTED, True, width=8).pack(side='left')
+            self.context[key] = label(row, size=12, wraplength=242, justify='left')
             self.context[key].pack(fill='x')
         for field in (self.projection, self.directions, self.mpp):
             field.trace_add('write', self.edited)
@@ -589,22 +594,22 @@ class ShipPanel(PixelPanel):
 
     def pending_change(self):
         if not self.detached and self.model != self.result_model:
-            return '변환 대상이 바뀌었습니다. 새 함선을 변환하세요.'
+            return tr('Source changed. Convert the new ship.')
         sheet = self.preview.sheet
         try:
             directions, mpp = int(self.directions.get()), float(self.mpp.get())
         except ValueError:
-            return '방향 수와 m / px를 확인하세요.'
-        if (self.PROJECTIONS.get(self.projection.get()), directions, mpp) != (
+            return tr('Check directions and m/px.')
+        if (self.projections.get(self.projection.get()), directions, mpp) != (
                 sheet.projection, sheet.directions, sheet.mpp):
-            return '변경한 시점·방향 수·축척으로 다시 변환하세요.'
+            return tr('Convert again to apply view, directions or scale.')
         return ''
 
     def sync_result(self):
         changed = super().sync_result()
         if not self.job:
             self.sync_stack()
-            self.convert_btn.config(text='다시 변환' if changed else '함선 변환')
+            self.convert_btn.config(text=tr('Convert again') if changed else tr('Convert ship'))
 
     def change_projection(self, event=None):
         count = self.directions.get().strip()
@@ -619,7 +624,7 @@ class ShipPanel(PixelPanel):
         except ValueError as exc:
             self.feedback.recover(self.export_stack, exc=exc)
             return
-        parent = filedialog.askdirectory(parent=self, title='슬라이스 장면을 새 폴더에 저장할 위치')
+        parent = filedialog.askdirectory(parent=self, title=tr('Choose where to save a new slice folder'))
         if parent:
             self.stack_parent = Path(parent)
             self.start('stack-pack')
@@ -631,7 +636,7 @@ class ShipPanel(PixelPanel):
         return self.external or (self.selected.model if self.selected else None)
 
     def build_preview(self, right):
-        self.link_btn = button(self.heading.master, '원본 GLB 다시 연결', self.relink)
+        self.link_btn = button(self.heading.master, tr('Relink source GLB'), self.relink)
         self.link_btn.config(pady=3, state='disabled')
         self.preview = ShipPreview(right, lambda: self.start('top'))
         self.preview.pack(fill='both', expand=True)
@@ -651,14 +656,14 @@ class ShipPanel(PixelPanel):
         renderable = bool(not self.detached and not stale and not self.external and self.selected)
         target = self.result_model if has_result else self.model
         has_top = self.preview.reference_for(None if self.detached else target, renderable)
-        self.heading.config(text='한 척 비교  ·  3D 상면과 2D 시트' if has_top or renderable else '2D 방향별 시트')
+        self.heading.config(text=tr('Compare  ·  3D top view and 2D sheet') if has_top or renderable else tr('Directional sheet'))
         if has_result:
             self.sync_result()
         elif self.model and not self.external:
-            self.caption.config(text='기준 방향은 오른쪽입니다. 변환하면 방향별로 볼 수 있습니다.')
+            self.caption.config(text=tr('0° points right. Convert to browse directions.'))
         else:
-            self.caption.config(text='외부 GLB를 변환하세요.' if self.external else
-                                '3D 모델에서 한 척을 만들거나 최근 작업에서 시트를 여세요.')
+            self.caption.config(text=tr('Convert an external GLB.') if self.external else
+                                tr('Build a ship in 3D Model or open a sheet from Recent.'))
 
     def selection(self, selected, pinned, draft, seed_text):
         before = self.model
@@ -669,11 +674,11 @@ class ShipPanel(PixelPanel):
         self.context['pinned'].config(text=ship_summary(pinned))
         pending = not selected or draft != selected.design
         if draft:
-            role = ROLES_KO.get(draft.role, (draft.role,))[0]
-            text = f'{role} · {LOOKS_KO[draft.look][0]} · 씨앗 {draft.seed}'
-            text += ' (미생성)' if pending else ' (동일)'
+            role = ROLE_TEXT.get(draft.role, (draft.role,))[0]
+            text = tr('{0} · {1} · Seed {2}', role, FACTION_TEXT[draft.look][0], draft.seed)
+            text += tr(' (unbuilt)') if pending else tr(' (same)')
         else:
-            text = '씨앗 입력 중  ·  ' + seed_text
+            text = tr('Editing seed  ·  ') + seed_text
         self.context['draft'].config(text=text, fg=WARN if pending else MUTED)
         self.refresh()
         self.sync_target()
@@ -683,23 +688,23 @@ class ShipPanel(PixelPanel):
             self.link_btn.pack(side='right')
             self.link_btn.config(state='normal')
         if self.detached:
-            source = '원본 GLB 없음  ·  시트만 열었습니다.'
+            source = tr('Source GLB missing  ·  Sheet only.')
         elif self.external:
-            source = '외부 GLB'
+            source = tr('External GLB')
         elif self.selected:
-            source = '선택  ·  ' + ship_summary(self.selected)
+            source = tr('Selected  ·  ') + ship_summary(self.selected)
         else:
-            source = '먼저 함선을 만들거나 외부 GLB를 선택하세요.'
+            source = tr('Build a ship or choose an external GLB first.')
         self.source.config(text=source)
         self.filename.set(self.model.name if self.model else
-                          self.result_model.name if self.detached and self.result_model else 'GLB 선택 대기')
+                          self.result_model.name if self.detached and self.result_model else tr('Waiting for GLB'))
         self.use_btn.config(state='normal' if (self.external or self.detached) and self.selected else 'disabled')
         self.convert_btn.config(state='normal' if self.model else 'disabled', bg=ACCENT if self.model else FIELD)
         self.stack_btn.config(state='normal' if self.model else 'disabled')
         self.pack_btn.config(state='normal' if self.model else 'disabled')
 
     def choose_model(self):
-        path = filedialog.askopenfilename(parent=self, filetypes=[('GLB 모델', '*.glb')])
+        path = filedialog.askopenfilename(parent=self, filetypes=[(tr('GLB model'), '*.glb')])
         if path:
             self.previous_selected = False
             self.detached = False
@@ -717,14 +722,14 @@ class ShipPanel(PixelPanel):
     def restore_result(self, item, sheet, *, previous=None):
         self.preview.load(item.path)
         self._standalone_pose = None
-        self.projection.set('사선' if sheet.projection == 'oblique' else '상면')
+        self.projection.set(tr('Oblique') if sheet.projection == 'oblique' else tr('Top'))
         self.change_projection()
         self.directions.set(sheet.directions)
         self.mpp.set(sheet.mpp)
-        self.result_caption = f'{item.name}  ·  {self.projection.get()} {sheet.directions}방향  ·  {sheet.mpp:g} m/px'
+        self.result_caption = tr('{0}  ·  {1} · {2} dirs  ·  {3:g} m/px', item.name, self.projection.get(), sheet.directions, sheet.mpp)
         self.accept(item, self.result_caption, previous=previous)
         self.connect_source(item.source)
-        self.feedback.complete('함선 시트 열기 완료')
+        self.feedback.complete(tr('Ship sheet opened'))
 
     def connect_source(self, path):
         self.result_model = path
@@ -734,24 +739,24 @@ class ShipPanel(PixelPanel):
         self.sync_target()
 
     def relink(self):
-        path = filedialog.askopenfilename(parent=self, title='이 시트를 만든 원본 GLB 선택',
-                                          filetypes=[('GLB 모델', '*.glb')])
+        path = filedialog.askopenfilename(parent=self, title=tr('Choose the original GLB for this sheet'),
+                                          filetypes=[(tr('GLB model'), '*.glb')])
         if not path:
             return
         try:
             path = Path(path).absolute()
             with path.open('rb') as stream:
                 if path.suffix.lower() != '.glb' or stream.read(8) != b'glTF\x02\x00\x00\x00':
-                    raise ValueError('GLB 2.0 모델 파일을 선택하세요.')
+                    raise ValueError(tr('Select a GLB 2.0 file.'))
             _, meta = SpriteSheet.read_with_metadata(self.item.path)
             check_source(path, meta)
             if 'source_id' not in meta and path.stem != self.item.name and not messagebox.askyesno(
-                    '원본 GLB 다시 연결', f'이전 시트에는 원본 식별값이 없습니다. {path.name}을 연결할까요?', parent=self):
+                    tr('Relink source GLB'), tr('This older sheet has no source ID. Link {0}?', path.name), parent=self):
                 return
             self.item = replace(self.item, source=path)
             self.connect_source(path)
             self.library.remember(self.item)
-            self.feedback.complete('원본 GLB 연결 완료')
+            self.feedback.complete(tr('Source GLB linked'))
         except (OSError, ValueError, KeyError, TypeError, IndexError, RecursionError) as exc:
             self.error(exc)
 
@@ -783,24 +788,24 @@ class ShipPanel(PixelPanel):
         linked = self.item.path if self.item and self.model == self.result_model else None
         if action == 'stack-pack':
             return PixelJob.start(action, self.stack_parent, model=self.model, mpp=self.mpp.get(),
-                                  quality=self.QUALITIES[self.quality.get()], sheet=linked)
+                                  quality=self.qualities[self.quality.get()], sheet=linked)
         if action == 'stack':
             self.preview.pause()
             sheet = self.preview.sheet if linked else None
             return PixelJob.start(action, self.folder, model=self.model,
-                                  mpp=self.mpp.get(), quality=self.QUALITIES[self.quality.get()],
+                                  mpp=self.mpp.get(), quality=self.qualities[self.quality.get()],
                                   sheet=linked,
                                   alternate=self.comparison_sheet(sheet) if sheet else None,
                                   angle=self._heading_for(self.model))
         if action == 'top':
             if not self.selected or self.external or self.result_model not in (None, self.model):
-                raise ValueError('3D 모델에서 비교할 함선을 선택하세요.')
+                raise ValueError(tr('Select a ship in 3D Model to compare.'))
             if self.preview.reference_for(self.model, True):
                 return None
             self.selected.load()
             return Render([self.selected], 'top')
         return PixelJob.start(action, self.folder, model=self.model,
-                              projection=self.PROJECTIONS[self.projection.get()],
+                              projection=self.projections[self.projection.get()],
                               directions=self.directions.get(), mpp=self.mpp.get())
 
     def show_result(self, job):
@@ -813,12 +818,12 @@ class ShipPanel(PixelPanel):
                 self.sync_stack()
                 if self.stack_result not in self.inputs:
                     self.inputs.append(self.stack_result)
-            self.open_btn.config(text='슬라이스 폴더 열기')
+            self.open_btn.config(text=tr('Open slice folder'))
             self.open_btn.pack(side='left', fill='x', expand=True, padx=2)
             self.status.config(text=str(job.folder), fg=ACCENT)
-            if messagebox.askyesno('슬라이스 내보내기', f'{job.folder}\n\n배포 시 CREDITS.txt를 포함하세요. 저장한 폴더를 열까요?', parent=self):
+            if messagebox.askyesno(tr('Export slice pack'), tr('{0}\n\nInclude CREDITS.txt when distributing. Open the output folder?', job.folder), parent=self):
                 self.open_path(job.folder)
-            return '슬라이스 내보내기 완료'
+            return tr('Slices exported')
         if isinstance(job, PixelJob) and job.action == 'stack':
             if self.item and job.model == self.result_model and self.preview.sheet:
                 self.preview.align(job.angle)
@@ -827,14 +832,14 @@ class ShipPanel(PixelPanel):
             return None
         if isinstance(job, Render):
             if not self.preview.reference_for(self.model, True):
-                raise ValueError('상면 이미지를 읽을 수 없습니다.')
+                raise ValueError(tr('Cannot read the top view.'))
             return None
         self.preview.load(job.folder / (job.model.stem + '.json'), heading=self._heading_for(job.model))
         self._standalone_pose = None
         self.result_model = job.model
         self.refresh()
-        source = '외부 GLB' if self.external else ship_summary(self.selected)
+        source = tr('External GLB') if self.external else ship_summary(self.selected)
         sheet = self.preview.sheet
-        self.result_caption = f'{job.model.name}  ·  {source}  ·  {self.projection.get()} {sheet.directions}방향  ·  {sheet.mpp:g} m/px'
+        self.result_caption = tr('{0}  ·  {1}  ·  {2} · {3} dirs  ·  {4:g} m/px', job.model.name, source, self.projection.get(), sheet.directions, sheet.mpp)
         self.sync_target()
         return self.result_caption

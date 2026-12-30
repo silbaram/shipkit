@@ -6,6 +6,8 @@ import shutil
 import subprocess
 from tempfile import TemporaryDirectory
 
+from studio_i18n import tr
+
 ROOT = Path(__file__).resolve().parents[2]
 PROJECT = ROOT / 'pixelplanets'
 
@@ -28,7 +30,7 @@ def godot():
     if requested:
         path = shutil.which(requested)
         if not path:
-            raise ValueError(f'GODOT 실행 파일을 찾지 못했습니다. {requested}')
+            raise ValueError(tr('GODOT executable not found. {0}', requested))
         return path
     path = shutil.which('godot4') or shutil.which('godot')
     if path:
@@ -37,7 +39,7 @@ def godot():
     for exe in sorted((ROOT / 'out/tools/godot').glob('Godot_v4*.exe'), key=_portable_version, reverse=True):
         if exe.is_file():
             return str(exe)
-    raise ValueError('Godot 4가 필요합니다. GODOT 환경 변수에 실행 파일의 전체 경로를 지정하세요.')
+    raise ValueError(tr('Godot 4 is required. Set GODOT to the full path of the executable.'))
 
 
 def require_images():
@@ -45,13 +47,13 @@ def require_images():
         import numpy
         import PIL.Image
     except ImportError as exc:
-        raise ValueError('이미지 처리에 NumPy와 Pillow가 필요합니다. python -m pip install numpy Pillow') from exc
+        raise ValueError(tr('Image processing requires NumPy and Pillow. Run python -m pip install numpy Pillow')) from exc
 
 
 def asset_name(value):
     if (not isinstance(value, str) or not re.fullmatch(r'[\w-]+', value)
             or (hasattr(os.path, 'isreserved') and os.path.isreserved(value))):
-        raise ValueError(f'에셋 이름에는 글자, 숫자, _ 또는 -를 사용하세요. {value!r}')
+        raise ValueError(tr('Use letters, numbers, underscores or hyphens in asset names. {0!r}', value))
     return value
 
 
@@ -59,7 +61,7 @@ def output_folder(folder):
     out = Path(folder).resolve()
     if out == ROOT or any(s == out or s in out.parents for s in
                           (PROJECT, ROOT / 'shipkit', ROOT / 'godot', ROOT / 'backdrop')):
-        raise ValueError(f'소스와 다른 출력 폴더를 선택하세요. {out}')
+        raise ValueError(tr('Choose an output folder separate from the source. {0}', out))
     return out
 
 
@@ -86,7 +88,7 @@ def _run(args, timeout):
         if log.exists():
             output += log.read_text('utf8', errors='replace')
         if result.returncode or 'ERROR:' in output:
-            raise ValueError(f'Godot 실행 오류 ({result.returncode})\n{output[-2000:]}')
+            raise ValueError(tr('Godot failed ({0})\n{1}', result.returncode, output[-2000:]))
 
 
 def run_script(script, *args, timeout=300):
@@ -102,11 +104,11 @@ def editor(folder, spec=None):
         from .spec import read
         data = read(spec, allow_live=True)
         if Path(spec).resolve() == (out / 'planet.spec.json').resolve():
-            raise ValueError('편집기 입력 설정과 다른 출력 폴더를 선택하세요.')
+            raise ValueError(tr('Choose an output folder separate from the editor input.'))
     out.mkdir(parents=True, exist_ok=True)
-    report_stage('편집기 준비 중')
+    report_stage(tr('Preparing editor'))
     _run(['--headless', '--import'], 120)
-    report_stage('천체 편집 중')
+    report_stage(tr('Editing planet'))
     args = [godot(), '--path', str(PROJECT), '--', str(out)]
     if spec:
         # Godot JSON.parse_string expects UTF-8 without a BOM.

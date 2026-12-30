@@ -6,6 +6,8 @@ import subprocess
 import sys
 import time
 
+from studio_i18n import language, tr
+
 
 class Worker:
     """Keep each job's process tree, phase and diagnostic file together."""
@@ -36,7 +38,8 @@ class Worker:
                 self.process = subprocess.Popen(
                     [sys.executable, '-u', '-X', 'utf8', *args],
                     stdin=subprocess.DEVNULL, stdout=output, stderr=subprocess.STDOUT,
-                    env={**os.environ, 'PYTHONIOENCODING': 'utf-8', 'SHIPKIT_STUDIO': '1'},
+                    env={**os.environ, 'PYTHONIOENCODING': 'utf-8', 'SHIPKIT_STUDIO': '1',
+                         'SHIPKIT_STUDIO_LANG': language()},
                     start_new_session=os.name != 'nt',
                     creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
             except BaseException:
@@ -72,9 +75,9 @@ class Worker:
                         self.phase = line[9:].decode('utf8', errors='replace').strip()
                     elif line.startswith((b'[game] ', b'[hi] ')):
                         if b'] rendering ' in line:
-                            self.phase = '미리보기 렌더 중'
+                            self.phase = tr('Rendering preview')
                         elif b'] verifying ' in line:
-                            self.phase = 'GLB 검증 중'
+                            self.phase = tr('Verifying GLB')
         except OSError:
             pass
 
@@ -83,7 +86,7 @@ class Worker:
         if self.cancelled:
             return
         self.cancelled = True
-        self.phase = '취소 중'
+        self.phase = tr('Canceling')
         if self.group:
             # Close the registration window if the interpreter hasn't joined yet.
             if self.group.empty():
@@ -100,7 +103,7 @@ class Worker:
         if self.group and self.process.returncode is not None:
             self.group.close()
         if self.cancelled or self.process.returncode is None:
-            raise RuntimeError('작업을 완료하지 않았습니다.')
+            raise RuntimeError(tr('The task did not finish.'))
         if self.process.returncode:
             with self.log.open('rb') as stream:
                 stream.seek(max(0, self.log.stat().st_size - 16384))
@@ -108,7 +111,7 @@ class Worker:
             reason = next((s.strip() for s in reversed(lines)
                            if 'Error:' in s or 'FAIL' in s or 'error:' in s), '')
             if "No module named 'bpy'" in reason:
-                reason = 'bpy가 필요합니다. bpy를 설치한 파이썬으로 Studio를 실행하세요.'
+                reason = tr('bpy is required. Start Studio with the Python environment that has bpy installed.')
             if not reason:
-                reason = next((s.strip() for s in reversed(lines) if s.strip()), '빌드 프로세스가 종료됐습니다.')
-            raise RuntimeError(f'{self.phase} 실패 ({self.process.returncode})\n{reason[:420]}')
+                reason = next((s.strip() for s in reversed(lines) if s.strip()), tr('The build process exited.'))
+            raise RuntimeError(tr('{0} failed ({1})\n{2}', self.phase, self.process.returncode, reason[:420]))

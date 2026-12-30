@@ -12,6 +12,8 @@ from . import orbits
 from .scenes import write_bundle, GD_SCRIPT
 from .output import destination, staged_output
 
+from studio_i18n import tr
+
 
 SYS_FILE = "system.json"
 
@@ -45,7 +47,7 @@ def check_target(folder, previous):
             if destination(folder, Path(name)).exists():
                 raise ValueError('system already exists, choose a separate directory')
     elif _load(folder) != previous:
-        raise ValueError('항성계가 외부에서 변경됐습니다. 폴더를 다시 열어 확인하세요.')
+        raise ValueError(tr('The system changed on disk. Reopen its folder.'))
 
 
 def check_outputs(folder, old, body, source):

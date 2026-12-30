@@ -11,6 +11,8 @@ from .spec import CATALOG, read
 from .output import staged_output, destination
 from .normals import write_normal_map
 
+from studio_i18n import tr
+
 
 def sheet_info(spec, outs):
     """What a game needs to play the sheets: one entry per size, smallest first."""
@@ -74,7 +76,7 @@ def _check_layout(spec, path, old):
     new = sheet_info(spec, _images(spec, path))
     keys = ('frames', 'columns', 'fps', 'relative_scale', 'sizes')
     if any(old.get(key) != new[key] for key in keys):
-        raise ValueError(f'기존 장면의 시트 구성이 달라집니다. pixel bundle로 장면도 갱신하거나 다른 이름을 선택하세요. {scene}')
+        raise ValueError(tr('The sheet layout will change. Update the scene with pixel bundle or choose another name. {0}', scene))
 
 
 def write_sheets(spec, path):
@@ -85,11 +87,11 @@ def write_sheets(spec, path):
     with TemporaryDirectory(dir=path.parent) as folder:
         temp = Path(folder)
         for index, (size, sheet) in enumerate(images, 1):
-            report_stage(f'천체 렌더 중  {index}/{len(images)}')
+            report_stage(tr('Rendering planet  {0}/{1}', index, len(images)))
             one = dict(spec, pixels=size)
             _draw(one, temp, sheet)
             if spec.get('normal_map'):
-                report_stage(f'노멀맵 제작 중  {index}/{len(images)}')
+                report_stage(tr('Creating normal map  {0}/{1}', index, len(images)))
                 normal = sheet.with_name(sheet.stem + '_normal.png')
                 ring = None
                 if one['type'] == 'Gas giant 2' and one.get('layers', {}).get('Ring', True):

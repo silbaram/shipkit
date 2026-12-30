@@ -56,15 +56,15 @@ class StudioChoices(unittest.TestCase):
         self.assertEqual(set(studio.role_names()), set(ROLES))
         count = 0
         for role in studio.role_names():
-            self.assertIn(role, studio.ROLES_KO)
+            self.assertIn(role, studio.ROLE_TEXT)
             recipe = catalog.recipe(role)
             self.assertEqual(studio.looks(recipe), tuple(FACTIONS))
             for look in studio.looks(recipe):
-                self.assertIn(look, studio.LOOKS_KO)
+                self.assertIn(look, studio.FACTION_TEXT)
                 options = studio.variants(recipe, look)
                 self.assertEqual(options, (None, *catalog.family_for(role, look, 'all')['variants']))
                 for variant in options:
-                    self.assertIn(variant, studio.VARIANTS_KO)
+                    self.assertIn(variant, studio.VARIANT_TEXT)
                     d = studio.Design(role, look, variant, 2)
                     self.assertEqual(d.filename(), role + '_03.glb')
                     self.assertIn(FACTIONS[look], d.args())
@@ -110,7 +110,8 @@ class StudioWindow(unittest.TestCase):
         self.addCleanup(self.root.destroy)
         self.enterContext(contextlib.chdir(self.enterContext(tempfile.TemporaryDirectory())))
         self.dialog = self.enterContext(patch.object(studio_ui.messagebox, 'showerror'))
-        self.app = studio_ui.Studio(self.root)
+        with patch('studio_start.language', return_value='ko'):
+            self.app = studio_ui.Studio(self.root)
         self.root.update()
         self.addCleanup(self.stop_child)
 
@@ -439,7 +440,7 @@ class StudioWindow(unittest.TestCase):
             self.assertEqual(ships.model, second.model)
             self.assertEqual(ships.filename.get(), second.model.name)
             self.assertIn(second.spec['marks']['number'], ships.source['text'])
-            self.assertIn(studio.LOOKS_KO[second.design.look][0], ships.source['text'])
+            self.assertIn(studio.FACTION_TEXT[second.design.look][0], ships.source['text'])
             for i, key in enumerate(('pinned', 'selected', 'draft')):
                 self.assertIn(f'씨앗 {i}', ships.context[key]['text'])
             self.assertIn('미생성', ships.context['draft']['text'])

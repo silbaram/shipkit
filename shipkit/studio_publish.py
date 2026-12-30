@@ -12,14 +12,16 @@ from file_publish import digest, linked
 from pixels.engine import output_folder
 from pixels.output import destination, staged_output
 from studio_files import write_json_atomic
-from studio_scene import key
+from studio_scene import asset_detail, key
+
+from studio_i18n import tr
 
 
 def checked_root(folder):
     folder = Path(folder).absolute()
     for path in (folder, *folder.parents):
         if linked(path):
-            raise ValueError(f'연결된 폴더에는 적용할 수 없습니다. {path}')
+            raise ValueError(tr('Cannot apply changes to a linked folder. {0}', path))
     return output_folder(folder)
 
 
@@ -28,7 +30,7 @@ def project_info(root):
     config = destination(root, Path('project.godot'))
     text = config.read_text('utf-8-sig')
     if not re.search(r'(?m)^\s*config_version\s*=\s*5\s*$', text):
-        raise ValueError('Godot 4 프로젝트의 project.godot을 선택하세요.')
+        raise ValueError(tr('Choose project.godot from a Godot 4 project.'))
     name = re.search(r'(?m)^config/name\s*=\s*"([^"]+)"', text)
     stat = root.stat()
     return dict(root=str(root), name=name[1] if name else root.name, identity=[stat.st_dev, stat.st_ino])
@@ -43,7 +45,7 @@ def inventory(folder):
             rel = file.relative_to(folder)
             files[rel.as_posix()] = digest(destination(folder, rel))
     if 'main.tscn' not in files:
-        raise ValueError('장면을 다시 준비하세요.')
+        raise ValueError(tr('Prepare the scene again.'))
     check_resources(folder, files)
     return files
 
@@ -62,14 +64,14 @@ def check_resources(folder, files):
                 child = (scene.parent / path[1]).resolve()
                 if child.is_relative_to(folder.resolve()) and child.relative_to(folder.resolve()).as_posix() in files:
                     continue
-            raise ValueError(f'장면에서 참조하는 파일을 확인하세요. {name}\n{line}')
+            raise ValueError(tr('Check the files referenced by the scene. {0}\n{1}', name, line))
 
 
 def verify(folder, files):
     for name, expected in files.items():
         f = destination(folder, Path(name))
         if not f.is_file() or digest(f) != expected:
-            raise ValueError(f'외부에서 수정하거나 이동한 파일입니다. 별도로 추가하세요.\n{f}')
+            raise ValueError(tr('A file changed or moved outside Studio. Choose Add separately.\n{0}', f))
 
 
 def clone(src, dst, files):
@@ -82,7 +84,7 @@ def clone(src, dst, files):
 def next_example(parent):
     parent = checked_root(parent)
     if any((p / 'project.godot').exists() for p in (parent, *parent.parents)):
-        raise ValueError('기존 Godot 프로젝트 밖에 새 예제를 저장하세요.')
+        raise ValueError(tr('Save the example outside existing Godot projects.'))
     i, name = 1, 'ShipkitGame'
     while (parent / name).exists() or (parent / name).is_symlink():
         i += 1
@@ -93,13 +95,13 @@ def next_example(parent):
 def install_example(prepared, target):
     """Publish by same-volume rename. Never merge into an existing folder."""
     if target != next_example(target.parent):
-        raise ValueError('저장 위치가 바뀌었습니다. 상위 폴더를 다시 선택하세요.')
+        raise ValueError(tr('The destination changed. Select the parent folder again.'))
     inventory(prepared / 'content')
     with tempfile.TemporaryDirectory(dir=target.parent, prefix='.shipkit-') as tmp:
         copy = Path(tmp) / 'project'
         shutil.copytree(prepared, copy)
         if target.exists() or target.is_symlink():
-            raise ValueError('다른 폴더를 선택하세요.')
+            raise ValueError(tr('Choose a different folder.'))
         copy.rename(target)
 
 
@@ -111,8 +113,49 @@ def connections(store, root):
             if data['project']['identity'] != info['identity']:
                 continue
             if path.stem != key(data['slot']):
-                raise ValueError('저장된 게임 연결 정보를 확인하세요.')
+                raise ValueError(tr('Check the saved game connection.'))
             yield data
+
+
+def _legacy_label(text):
+    """Recognize complete Studio-generated labels. Leave names and custom text intact."""
+    match = re.fullmatch(r'2D (?:장면 · (\d+)개|Scene · (\d+) assets?) · ([0-9a-f]{6})', text)
+    if match:
+        return dict(kind='scene', count=int(match[1] or match[2]), id=match[3])
+    match = re.fullmatch(r'(.+) · (실시간 배경|Live backdrop|천체 시트|Planet sheet) · (?:씨앗|Seed) (-?\d+)', text)
+    if match:
+        kind = 'backdrop' if match[2] in ('실시간 배경', 'Live backdrop') else 'bundle'
+        return dict(kind=kind, name=match[1], seed=match[3])
+    match = re.fullmatch(r'(.+) · (?:항성계 · (\d+)개|System · (\d+) bod(?:y|ies))', text)
+    if match:
+        return dict(kind='system', name=match[1], bodies=int(match[2] or match[3]))
+    match = re.fullmatch(r'(.+) · (슬라이스|Slices|(?:상면|사선) \d+방향|(?:Top|Oblique) · \d+ directions)'
+                         r' · (\d+(?:\.\d+)?(?:e[+-]?\d+)?) m/px', text)
+    if match:
+        name, view, scale = match.groups()
+        if view in ('슬라이스', 'Slices'):
+            return dict(kind='stack', name=name, mpp=float(scale))
+        if ' · ' in view:
+            projection, directions = view.split(' · ')
+            view = f'{projection.lower()}:{directions.split()[0]}'
+        return dict(kind='ships', name=name, mpp=float(scale), variant=view)
+    return text
+
+
+def connection_label(data):
+    # The unmodified record is also used for concurrent change detection and undo.
+    try:
+        if isinstance(data, str):
+            data = _legacy_label(data)
+            if isinstance(data, str):
+                return data
+        if data['kind'] == 'scene':
+            if data['count'] == 1:
+                return tr('2D Scene · 1 asset · {0}', data['id'])
+            return tr('2D Scene · {0} assets · {1}', data['count'], data['id'])
+        return f"{data['name']} · {asset_detail(data)}"
+    except (KeyError, TypeError, ValueError, OverflowError):
+        return tr('Check the saved game connection.')
 
 
 def revision(files):
@@ -124,7 +167,7 @@ class Change:
     store: Path
     project: dict
     slot: str
-    label: str
+    label: dict | str
     source: Path
     files: dict
     before: dict | None
@@ -145,7 +188,7 @@ class Change:
     @property
     def changes(self):
         names = sorted(self.files.keys() | self.old.keys())
-        return {s: '추가' if s not in self.old else '제거' if s not in self.files else '변경'
+        return {s: tr('Add') if s not in self.old else tr('Remove') if s not in self.files else tr('Change')
                 for s in names if self.files.get(s) != self.old.get(s)}
 
     @property
@@ -155,18 +198,18 @@ class Change:
     def check(self):
         root = Path(self.project['root'])
         if project_info(root) != self.project:
-            raise ValueError('프로젝트가 바뀌었습니다. project.godot을 다시 선택하세요.')
+            raise ValueError(tr('The project changed. Select project.godot again.'))
         checked_root(self.folder)
         if self.before:
             if json.loads(self.record.read_text('utf8')) != self.before:
-                raise ValueError('다른 작업에서 먼저 적용했습니다. 대상을 다시 선택하세요.')
+                raise ValueError(tr('Another task applied changes first. Select the target again.'))
             verify(self.folder, self.old)
         elif self.folder.exists() or self.record.exists():
-            raise ValueError('이미 사용 중인 장면입니다. 별도로 추가하세요.')
+            raise ValueError(tr('This scene is already in use. Choose Add separately.'))
         for name in self.files.keys() - self.old.keys():
             target = destination(self.folder, Path(name))
             if target.exists():
-                raise ValueError(f'기존 파일과 겹칩니다. 별도로 추가하세요.\n{target}')
+                raise ValueError(tr('Files already exist. Choose Add separately.\n{0}', target))
         verify(self.source, self.files)
 
     def commit(self):
@@ -223,10 +266,10 @@ def plan_change(store, project, prepared, label, *, link=None, undo=False):
     info = project_info(project)
     slot = key(link['slot']) if link else uuid4().hex
     if link and link['project'] != info:
-        raise ValueError('연결한 프로젝트와 다른 위치입니다. 프로젝트를 다시 확인하세요.')
+        raise ValueError(tr('The path differs from the linked project. Check the project location.'))
     if undo:
         if not link or not link.get('previous'):
-            raise ValueError('되돌릴 버전이 없습니다.')
+            raise ValueError(tr('No previous version to restore.'))
         previous = link['previous']
         files, label = previous['files'], previous['label']
         prepared = store / slot / revision(files)

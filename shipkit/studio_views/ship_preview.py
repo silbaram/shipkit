@@ -8,9 +8,11 @@ from preview_frame import read_frame_m
 from .preview import ImageCache
 from .widgets import ACCENT, BG, FIELD, FONT, LINE, MUTED, PANEL, WARN, WHITE, button, label
 
-LAYERS = {'image': '색상', 'normal_map': '노멀', 'glow_map': '발광'}
-SOCKETS = {'weapon': ('무기', WARN), 'engine': ('엔진', ACCENT), 'light': ('조명', '#a4bfff')}
-ZOOMS = {'맞춤': 0, '1×': 1, '2×': 2, '4×': 4, '8×': 8, '16×': 16}
+from studio_i18n import Labels, tr
+
+LAYERS = Labels({'image': 'Color', 'normal_map': 'Normal', 'glow_map': 'Glow'})
+SOCKETS = {'weapon': ('Weapons', WARN), 'engine': ('Engines', ACCENT), 'light': ('Lights', '#a4bfff')}
+ZOOMS = (0, 1, 2, 4, 8, 16)
 
 
 def socket_group(name):
@@ -37,9 +39,9 @@ class ShipPreview(tk.Frame):
         self.views.pack(fill='both', expand=True)
         self.views.columnconfigure((0, 1), weight=1, uniform='view')
         self.views.rowconfigure(0, weight=1)
-        self.left, self.reference = self.pane(0, '3D 상면  ·  0°')
-        self.right, self.canvas = self.pane(1, '2D 시트')
-        self.top_btn = button(self.reference, '상면 만들기', request_top)
+        self.left, self.reference = self.pane(0, tr('3D top  ·  0°'))
+        self.right, self.canvas = self.pane(1, tr('2D sheet'))
+        self.top_btn = button(self.reference, tr('Build top view'), request_top)
         self.reference.bind('<Configure>', self.draw_top)
         self.canvas.bind('<Configure>', self.draw)
         self.canvas.bind('<Button-1>', self.begin_pan)
@@ -52,26 +54,27 @@ class ShipPreview(tk.Frame):
         self.bind('<Unmap>', lambda _: self.pause())
 
         self.controls = controls = tk.Frame(self, bg=PANEL)
-        self.prev = self.control(controls, '이전', lambda: self.step(-1))
-        self.play = self.control(controls, '재생', self.toggle)
-        self.next = self.control(controls, '다음', lambda: self.step(1))
-        self.heading = label(controls, '방향 대기', color=ACCENT, bold=True)
+        self.prev = self.control(controls, tr('Prev'), lambda: self.step(-1))
+        self.play = self.control(controls, tr('Play'), self.toggle)
+        self.next = self.control(controls, tr('Next'), lambda: self.step(1))
+        self.heading = label(controls, tr('Awaiting sheet'), color=ACCENT, bold=True)
         self.heading.pack(side='left', padx=8)
-        self.zoom = ttk.Combobox(controls, state='readonly', values=list(ZOOMS), width=5, font=(FONT, -13))
+        self.zoom = ttk.Combobox(controls, state='readonly', values=[tr('Fit view'), *(f'{n}×' for n in ZOOMS[1:])],
+                                 width=7, font=(FONT, -13))
         self.zoom.current(0)
         self.zoom.pack(side='right')
         self.zoom.bind('<<ComboboxSelected>>', self.reset_pan)
-        label(controls, '배율', color=MUTED).pack(side='right', padx=6)
+        label(controls, tr('Zoom'), color=MUTED).pack(side='right', padx=6)
 
         self.tools = tools = tk.Frame(self, bg=PANEL)
         self.layers = {k: self.control(tools, name, lambda key=k: self.change_layer(key))
                        for k, name in LAYERS.items()}
         self.sockets = tk.BooleanVar(self)
-        self.socket_btn = ttk.Checkbutton(tools, text='소켓', variable=self.sockets, command=self.draw)
+        self.socket_btn = ttk.Checkbutton(tools, text=tr('Sockets'), variable=self.sockets, command=self.draw)
         self.socket_btn.pack(side='left', padx=5)
         self.legend = tk.Frame(tools, bg=PANEL)
         for name, color in SOCKETS.values():
-            label(self.legend, '● ' + name, 12, color).pack(side='left', padx=4)
+            label(self.legend, '● ' + tr(name), 12, color).pack(side='left', padx=4)
         self.set_busy(False)
 
     def pane(self, column, text):
@@ -85,7 +88,7 @@ class ShipPreview(tk.Frame):
             self.hint = label(box, size=12, color=MUTED, width=1)
             self.hint.pack(fill='x', padx=8, pady=(0, 4))
         else:
-            label(box, '기준 방향', 12, MUTED).pack(fill='x', padx=8, pady=(0, 4))
+            label(box, tr('Reference angle'), 12, MUTED).pack(fill='x', padx=8, pady=(0, 4))
         box.title = title
         return box, canvas
 
@@ -185,7 +188,7 @@ class ShipPreview(tk.Frame):
             image = tk.PhotoImage(master=self, file=str(self.sheet.layers[key]))
         except tk.TclError as exc:
             self.pause()
-            messagebox.showerror('레이어를 열 수 없습니다', f'결과 폴더의 이미지를 확인하세요.\n{exc}', parent=self)
+            messagebox.showerror(tr('Cannot open layer'), tr('Check the images in the result folder.\n{0}', exc), parent=self)
             return
         self.image, self.layer = image, key
         self.set_busy(False)
@@ -195,7 +198,7 @@ class ShipPreview(tk.Frame):
         if self.timer is not None:
             self.after_cancel(self.timer)
             self.timer = None
-        self.play.config(text='재생')
+        self.play.config(text=tr('Play'))
 
     def step(self, delta):
         if self.sheet and not self.locked:
@@ -208,7 +211,7 @@ class ShipPreview(tk.Frame):
         if self.timer is not None:
             self.pause()
         elif self.sheet and self.sheet.directions > 1 and not self.locked:
-            self.play.config(text='정지')
+            self.play.config(text=tr('Stop'))
             self.timer = self.after(160, self.advance)
 
     def advance(self):
@@ -242,13 +245,13 @@ class ShipPreview(tk.Frame):
         c.delete('all')
         self.markers = []
         if not self.sheet:
-            c.create_text(w // 2, h // 2, text='함선 변환 후 방향별로 볼 수 있습니다.',
+            c.create_text(w // 2, h // 2, text=tr('Convert a ship to view each direction.'),
                           width=max(1, w - 26), justify='center', fill=MUTED, font=(FONT, -13))
             return
         sheet, i = self.sheet, self.index
         angle = i * 360 / sheet.directions
-        self.heading.config(text=f'방향 {i}  ·  {angle:.2f}'.rstrip('0').rstrip('.') + '°')
-        scale = ZOOMS[self.zoom.get()] or self.fit(w, h)
+        self.heading.config(text=tr('Direction {0}  ·  {1:.2f}', i, angle).rstrip('0').rstrip('.') + '°')
+        scale = ZOOMS[self.zoom.current()] or self.fit(w, h)
         self.right.title.config(text=f'2D {LAYERS[self.layer]}  ·  {sheet.cell} px  ·  {scale:.2g}×')
         if self.sockets.get():
             self.legend.pack(side='right')
@@ -263,9 +266,9 @@ class ShipPreview(tk.Frame):
         self.pan = tuple(min(max(v, -limit), limit) for v, limit in zip(self.pan, limits))
         dx, dy = (w - side) // 2 + self.pan[0], (h - side) // 2 + self.pan[1]
         c.config(cursor='fleur' if any(limits) else '')
-        self.help_text = ('드래그로 이동' if any(limits) else
-                          '소켓 위에 마우스를 올려 이름 확인' if self.sockets.get() else
-                          '오른쪽에서 시계 방향' if sheet.directions > 1 else '단일 방향')
+        self.help_text = (tr('Drag to pan') if any(limits) else
+                          tr('Hover over a socket for its name') if self.sockets.get() else
+                          tr('Clockwise from right') if sheet.directions > 1 else tr('Single direction'))
         self.hint.config(text=self.help_text)
         sx, sy = sheet.origin(i)
         x, y = max(0, math.floor(-dx / scale)), max(0, math.floor(-dy / scale))

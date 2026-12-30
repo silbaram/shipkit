@@ -27,7 +27,7 @@ def parser():
     sub = ap.add_subparsers(dest='cmd', required=True)
     doctor.register(sub)
     pixel.register(sub)
-    sub.add_parser('studio', help='open the Korean single-ship generator (optional Tkinter window)')
+    sub.add_parser('studio', help='open Shipkit Studio in English or Korean (optional Tkinter window)')
     b = sub.add_parser('build', help='build a fleet pack')
     b.add_argument('--profile', default='both', choices=['game', 'hi', 'both', 'ultra'],
                    help='both: game and hi (default). ultra (trial): 20-80k triangles (carriers, freighters and battleships up to 250k) and 4096 px textures for a few ships up close')

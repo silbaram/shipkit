@@ -8,6 +8,8 @@ from studio_jobs import Worker
 from .engine import ROOT, output_folder
 from .ships import validate_scale
 
+from studio_i18n import tr
+
 
 class PixelJob(Worker):
     def __init__(self, action, folder, model, args):
@@ -18,7 +20,7 @@ class PixelJob(Worker):
         if action in ('stack', 'stack-pack'):
             log = ROOT / 'out/pixel/stack_logs' / f'{action}-{uuid4().hex}.log'
         log.parent.mkdir(exist_ok=True, parents=True)
-        self.launch([ROOT / 'shipkit.py', 'pixel', action, *argv], log, '준비 중')
+        self.launch([ROOT / 'shipkit.py', 'pixel', action, *argv], log, tr('Preparing'))
 
     def discard_stack_log(self):
         """Only after Studio has accepted the result. Failed and cancelled jobs keep diagnostics."""
@@ -33,12 +35,12 @@ class PixelJob(Worker):
               projection='top', sheet=None, angle=0, quality='standard', alternate=None):
         if action in ('ships', 'stack', 'stack-pack'):
             if not model:
-                raise ValueError('먼저 함선을 생성하거나 GLB 파일을 선택하세요.')
+                raise ValueError(tr('Build a ship or choose a GLB file first.'))
             if not model.is_file():
-                raise FileNotFoundError(f'GLB 파일을 찾을 수 없습니다.\n{model}')
+                raise FileNotFoundError(tr('GLB file not found.\n{0}', model))
             validate_scale(directions if action == 'ships' else 1, mpp)
         elif action not in ('bundle', 'editor', 'backdrop') or data is None:
-            raise ValueError('천체 설정과 작업을 확인하세요.')
+            raise ValueError(tr('Check the planet settings and task.'))
         if action == 'stack':
             cache = ROOT / 'out/pixel/stack_cache'
             args = [model, '--out', cache, '--mpp', mpp, '--angle', angle, '--view', '--quality', quality]

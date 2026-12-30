@@ -17,8 +17,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'shipkit'))
 from file_publish import publish_files
 from pixels.engine import PROJECT
 from pixels.scenes import backdrop
+import studio_i18n as i18n
 from studio_game import prepare_game
-from studio_publish import connections, install_example, inventory, next_example, plan_change, project_info
+from studio_publish import connection_label, connections, install_example, inventory, next_example, plan_change, project_info
 from studio_results import inspect_result
 from studio_scene import Asset, Layout
 
@@ -34,6 +35,7 @@ def planet(parent, seed):
 
 class LayoutTests(unittest.TestCase):
     def setUp(self):
+        self.addCleanup(i18n.set_language, i18n.language())
         temp = tempfile.TemporaryDirectory(prefix='Shipkit 게임 ')
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
@@ -99,6 +101,40 @@ class LayoutTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ship.compatible(replace(ship, kind='stack', **bad))
 
+    def test_example_language_stays_with_preview_only(self):
+        for layout in (Layout.one(self.a), Layout.empty().add(self.a)):
+            files = []
+            for language, value in [('en', 'true'), ('ko', 'false')]:
+                i18n.set_language(language)
+                prepared = self.root / f'{layout.id}-{language}'
+                prepare_game(layout, prepared)
+                game = next_example(self.root)
+                install_example(prepared, game)
+                self.assertIn(f'english = {value}', (game / 'preview.tscn').read_text('utf8'))
+                self.assertNotIn('SHIPKIT_STUDIO_LANG', (game / 'preview.gd').read_text('utf8'))
+                files.append(inventory(game / 'content'))
+            self.assertEqual(*files)
+
+    def test_saved_and_legacy_connection_names(self):
+        scene = Layout.empty().add(self.a)
+        for layout, ko, en in [
+            (scene, f'2D 장면 · 1개 · {scene.id[:6]}', f'2D Scene · 1 asset · {scene.id[:6]}'),
+            (Layout.one(self.a), 'Terran Wet · 실시간 배경 · 씨앗 1234', 'Terran Wet · Live backdrop · Seed 1234'),
+            (Layout.one(replace(self.a, kind='bundle', seed=-2)),
+             'Terran Wet · 천체 시트 · 씨앗 -2', 'Terran Wet · Planet sheet · Seed -2'),
+            (Layout.one(replace(self.a, kind='system', name='별 · Sol', bodies=2)),
+             '별 · Sol · 항성계 · 2개', '별 · Sol · System · 2 bodies'),
+            (Layout.one(replace(self.a, kind='ships', name='사선', variant='oblique:32', mpp=.25)),
+             '사선 · 사선 32방향 · 0.25 m/px', '사선 · Oblique · 32 directions · 0.25 m/px'),
+            (Layout.one(replace(self.a, kind='stack', name='Top', mpp=1)),
+             'Top · 슬라이스 · 1 m/px', 'Top · Slices · 1 m/px'),
+        ]:
+            for lang, expected in [('en', en), ('ko', ko)]:
+                i18n.set_language(lang)
+                for stored in (layout.label_data(), ko, en):
+                    self.assertEqual(connection_label(stored), expected)
+                self.assertEqual(connection_label('내 작업 · Top'), '내 작업 · Top')
+
     def test_new_project_never_merges(self):
         prepared = self.root / 'prepared'
         prepare_game(self.a.path, prepared)
@@ -124,6 +160,8 @@ class LayoutTests(unittest.TestCase):
             root = tk.Tk()
             root.withdraw()
             try:
+                import studio_start
+                studio_start.remember(Path('out/studio'), language='ko')
                 app = Studio(root)
                 panel = app.switch('scene')
                 panel.insert(self.a)
@@ -196,14 +234,18 @@ class LayoutTests(unittest.TestCase):
                     win.close()
                     panel.fields['turn'].set('90')
                     panel.flush()
+                    i18n.set_language('en')
                     for undo in (False, True):
                         win = prepare()
                         win.connect()
+                        self.assertIn('2D Scene', win.choices['values'][1])
+                        self.assertNotIn('장면', win.choices['values'][1])
                         self.assertEqual(win.apply['state'], 'disabled')
                         win.choices.current(1)
                         win.review()
                         if undo:
                             win.undo.invoke()
+                            self.assertIn('2D Scene', win.note['text'])
                         win.apply.invoke()
                         self.assertEqual(inventory(slot) == first, undo)
                         self.assertEqual(panel.current.turn, 90)
@@ -233,6 +275,25 @@ class ApplyTests(unittest.TestCase):
     def update(self, seed=1235, **kwargs):
         link, = connections(self.store, self.game)
         return plan_change(self.store, self.game, self.sources[seed], str(seed), link=link, **kwargs)
+
+    def test_legacy_label_survives_update_and_undo(self):
+        self.addCleanup(i18n.set_language, i18n.language())
+        i18n.set_language('en')
+        record = self.first.record
+        data = json.loads(record.read_text('utf8'))
+        data['label'] = 'Terran Wet · 실시간 배경 · 씨앗 1234'
+        record.write_text(json.dumps(data), 'utf8')
+        link, = connections(self.store, self.game)
+        self.assertIn('Seed 1234', connection_label(link['label']))
+        label = dict(kind='backdrop', name='Terran Wet', seed=1235)
+        self.assertTrue(plan_change(self.store, self.game, self.sources[1235], label, link=link).commit())
+        updated, = connections(self.store, self.game)
+        self.assertEqual(updated['label'], label)
+        undo = self.update(undo=True)
+        self.assertIn('Seed 1234', connection_label(undo.label))
+        self.assertTrue(undo.commit())
+        restored, = connections(self.store, self.game)
+        self.assertEqual(restored['label'], data['label'])
 
     def test_existing_reapply_no_op_undo(self):
         folder = self.first.folder

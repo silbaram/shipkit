@@ -2,6 +2,7 @@
 import platform
 import sys
 
+from studio_i18n import tr
 from tool_checks import TASKS, PROBES, hint, package_hint, probe
 
 DEFAULT = ('studio', 'build', 'images')
@@ -40,5 +41,5 @@ def run(only=None):
     for key, (label, tools) in TASKS.items():
         if key in selected:
             missing = ', '.join(tool for tool in tools if tool in failed)
-            print(f'  {key:7} {label}  ' + (f'필요한 도구  {missing}' if missing else 'OK'))
+            print(f'  {key:7} {tr(label)}  ' + (f'필요한 도구  {missing}' if missing else 'OK'))
     return int(bool(required & failed))

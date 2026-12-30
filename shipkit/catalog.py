@@ -7,6 +7,8 @@ import random as R
 from pathlib import Path
 from profiles import FACTIONS, LOOK_OF, PROFILES, ROLES
 
+from studio_i18n import tr
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 STUDIO_DIR = Path('out') / 'studio'
 REQUIRED = ['must', 'pod_rate', 'size', 'hull', 'nose', 'engines', 'slots']
@@ -66,7 +68,7 @@ def part_choices(role, lk, variant=None):
 
 def check_part(role, lk, variant, part):
     if part is not None and part not in part_choices(role, lk, variant):
-        raise ValueError(f'{role} ({lk})에서 사용할 수 없거나 사라진 부품입니다. {part}')
+        raise ValueError(tr('Part {2} is missing or unavailable for {0} ({1}).', role, lk, part))
 
 
 def with_part(spec, part):
@@ -82,7 +84,7 @@ def with_part(spec, part):
     edited = copy.deepcopy(spec)
     matches = [p for p in edited['parts'] if p['at'] == at and p['use'] in group]
     if len(matches) != 1:
-        raise ValueError(f'부품을 교체할 위치가 명확하지 않습니다. {role} / {at}')
+        raise ValueError(tr('Cannot identify a unique mount for this part. {0} / {1}', role, at))
     matches[0]['use'] = part
     edited['manual_part'] = part
     return edited

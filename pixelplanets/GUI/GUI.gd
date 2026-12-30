@@ -91,7 +91,10 @@ func _setup_studio():
 	for action in ["Apply", "Cancel"]:
 		var button := Button.new()
 		button.name = action
-		button.text = "Studio에 적용" if action == "Apply" else "취소"
+		if OS.get_environment("SHIPKIT_STUDIO_LANG") == "en":
+			button.text = "Apply to Studio" if action == "Apply" else "Cancel"
+		else:
+			button.text = "Studio에 적용" if action == "Apply" else "취소"
 		button.add_theme_font_override("font", font)
 		button.add_theme_font_size_override("font_size", 11)
 		button.custom_minimum_size = Vector2(98 if action == "Apply" else 54, 23)

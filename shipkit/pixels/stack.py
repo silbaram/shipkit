@@ -17,6 +17,8 @@ from .sprite_sheet import SpriteSheet, sheet_image
 from .stack_geometry import draw_regions, region_penalty
 from .stack_source import read_model, prepare, signature, validate_reference, faction_for
 
+from studio_i18n import tr
+
 VERSION = '0.1.1'
 FORMAT = 3
 # Longest axis (minimum, maximum), palette budget. Keep standard compatible with phase 26.
@@ -30,13 +32,13 @@ INSTALL = f'{NPM} install --prefix out/tools/ply2d --ignore-scripts --no-save pl
 def node_runtime():
     node = shutil.which('node')
     if not node:
-        raise ValueError('슬라이스 제작에는 Node.js 20 이상이 필요합니다.')
+        raise ValueError(tr('Creating slices requires Node.js 20 or later.'))
     result = subprocess.run([node, '-v'], timeout=10, capture_output=True, encoding='utf8', errors='replace',
                             creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
     version = result.stdout.strip()
     major = version.removeprefix('v').split('.')[0]
     if result.returncode or not major.isdecimal() or int(major) < 20:
-        raise ValueError(f'Node.js 20 이상이 필요합니다. {version or node}')
+        raise ValueError(tr('Node.js 20 or later is required. {0}', version or node))
     return node, version
 
 
@@ -46,11 +48,11 @@ def ply2d_package():
     try:
         data = json.loads(manifest.read_text('utf8')) if manifest.is_file() else None
     except ValueError as exc:
-        raise ValueError(f'ply2d 설정 파일을 읽을 수 없습니다. {manifest}\n  {INSTALL}') from exc
+        raise ValueError(tr('Cannot read the ply2d configuration. {0}\n  {1}', manifest, INSTALL)) from exc
     files = ('dist/importers/glb.js', 'dist/importers/voxelize.js', 'LICENSE')
     if (not isinstance(data, dict) or data.get('version') != VERSION
             or not all((package / file).is_file() for file in files)):
-        raise ValueError(f'슬라이스 제작용 ply2d {VERSION} 설치가 필요합니다.\n  {INSTALL}')
+        raise ValueError(tr('Install ply2d {0} to create slices.\n  {1}', VERSION, INSTALL))
     return package
 
 
@@ -254,15 +256,15 @@ def build_with_origin(model, parent, mpp, quality='standard', *, references=()):
     """Report the origin of the exact geometry used, including on a cache hit."""
     validate_scale(1, mpp)
     if quality not in QUALITY:
-        raise ValueError('슬라이스 품질 설정을 확인하세요.')
+        raise ValueError(tr('Check slice quality.'))
     model = Path(model).resolve()
     try:
-        report_stage('함선과 외부 텍스처 확인 중')
+        report_stage(tr('Checking ship and textures'))
         snapshot = read_model(model)
         origin = credits.document_origin(snapshot[0])
         return _build(model, parent, float(mpp), quality, references, snapshot), origin
     except (KeyError, IndexError, TypeError, AttributeError, ArithmeticError, RecursionError) as exc:
-        raise ValueError(f'GLB 메시, 노드 또는 텍스처 정보를 확인하세요. {model}') from exc
+        raise ValueError(tr('Check the GLB mesh, nodes or textures. {0}', model)) from exc
 
 
 def _build(model, parent, mpp, quality, references, snapshot):
@@ -278,9 +280,9 @@ def _build(model, parent, mpp, quality, references, snapshot):
     folder = family / key
     legacy = root / key
     if any(map(_linked, (family, folder, legacy))):
-        raise ValueError(f'미리보기 캐시 경로를 확인하세요. {folder}')
+        raise ValueError(tr('Check the preview cache path. {0}', folder))
     if info := _cached(folder / 'stack.json', key):
-        report_stage('저장된 단면 사용 중')
+        report_stage(tr('Using cached slices'))
         # Only refresh derived geometry in a verified, current-layout cache.
         # Older flat caches and the source images remain untouched.
         try:
@@ -290,10 +292,10 @@ def _build(model, parent, mpp, quality, references, snapshot):
         except ImportError:
             pass  # Cached atlases remain usable without Pillow.
     elif (legacy / 'stack.json').is_file() and (info := _cached(legacy / 'stack.json', key)):
-        report_stage('기존 단면의 표시 범위 계산 중')
+        report_stage(tr('Measuring cached slices'))
         folder = _upgrade_cache(legacy, folder, info, mpp)
     elif _reuse_scale(folder, source, faction, quality, mpp):
-        report_stage('기존 단면에 새 축척 적용 중')
+        report_stage(tr('Rescaling cached slices'))
     else:
         return _voxelize(data, binary, images, source, faction, quality, mpp, folder)
     print('cached', folder / 'stack.json', flush=True)
@@ -304,7 +306,7 @@ def _voxelize(data, binary, images, source, faction, quality, mpp, folder):
     path = folder / 'stack.json'
     node, package = dependency()
     require_images()
-    report_stage('ply2d 단면 제작 중')
+    report_stage(tr('Creating slices with ply2d'))
     with TemporaryDirectory() as temp:
         work = Path(temp)
         sockets = prepare(data, binary, images, work / 'visible.glb')
@@ -312,7 +314,7 @@ def _voxelize(data, binary, images, source, faction, quality, mpp, folder):
                                 encoding='utf8', errors='replace', timeout=180,
                                 creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
         if result.returncode:
-            raise ValueError(f'ply2d 변환 실패\n{result.stderr[-1200:]}')
+            raise ValueError(tr('ply2d conversion failed\n{0}', result.stderr[-1200:]))
         info = json.loads(result.stdout)
         with staged_output(folder) as stage:
             info.update(atlas(work, stage, info['size']))
@@ -337,19 +339,19 @@ def preview_angle(text):
             if math.isfinite(angle):
                 return angle % 360
             break
-    raise ValueError('자유 회전 창의 종료 각도를 확인할 수 없습니다. 미리보기를 다시 열어 주세요.')
+    raise ValueError(tr('Cannot read the final rotation angle. Reopen the preview.'))
 
 
 def stack(a):
     if not math.isfinite(a.angle):
-        raise ValueError('회전 각도를 확인하세요.')
+        raise ValueError(tr('Check the rotation angle.'))
     sheets = {}
     references = []
     mpp = a.mpp
     for file in a.sheet or ():
         sheet, reference = SpriteSheet.read_with_metadata(file)
         if sheet.projection in sheets:
-            raise ValueError('상면과 사선 시트는 한 장씩 선택하세요.')
+            raise ValueError(tr('Choose one top sheet and one oblique sheet.'))
         references.append(reference)
         sheets[sheet.projection] = Path(file).resolve()
         if mpp is None:
@@ -357,7 +359,7 @@ def stack(a):
     path = build(a.model, a.out, .3 if mpp is None else mpp, a.quality, references=references)
     if not a.view:
         return 0
-    report_stage('자유 회전 중 · 창을 닫으면 시트로 돌아갑니다')
+    report_stage(tr('Free rotation · Close to return to the sheet'))
     args = [godot(), '--path', PROJECT, '--windowed', '--resolution', '920x620',
             '--rendering-method', 'gl_compatibility', '--audio-driver', 'Dummy',
             '-s', 'res://tools/ships/stack_view.gd', '--', path, str(a.angle % 360), Path(a.model).stem]
@@ -368,6 +370,6 @@ def stack(a):
         code = subprocess.call([args[0], '--log-file', log, *args[1:]], stdout=subprocess.DEVNULL)
         text = log.read_text('utf8', errors='replace') if log.is_file() else ''
         if 'ERROR:' in text or code:
-            raise ValueError(f'자유 회전 미리보기 실패 ({code})\n{text[-1200:]}')
+            raise ValueError(tr('Free rotation preview failed ({0})\n{1}', code, text[-1200:]))
         print('SHIPKIT_ANGLE', preview_angle(text))
     return code

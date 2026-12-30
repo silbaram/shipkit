@@ -1,13 +1,27 @@
 """Local pointers to successful results. Inspect the actual assets again on open."""
 from dataclasses import dataclass
 import json
+import re
 from pathlib import Path
 
 import studio
 from studio_files import write_json_atomic
 
-KINDS = {'model': '3D 모델', 'ships': '2D 함선', 'stack': '슬라이스', 'scene': '2D 장면', 'bundle': '천체 시트',
-         'backdrop': '실시간 배경', 'system': '2D 항성계'}
+from studio_i18n import Labels, tr
+
+KINDS = Labels({'model': '3D Model', 'ships': '2D Ship', 'stack': 'Slices', 'scene': '2D Scene', 'bundle': 'Planet sheet',
+         'backdrop': 'Live backdrop', 'system': '2D System'})
+
+
+def result_label(kind, variant=''):
+    if kind == 'ships':
+        # v0.1.1 kept Korean display text in recent.json.
+        match = re.fullmatch(r'(top|oblique):([0-9]+)|(상면|사선) ([0-9]+)방향', variant)
+        if match:
+            view, count, legacy, old_count = match.groups()
+            name = tr('Top') if view == 'top' or legacy == '상면' else tr('Oblique')
+            return tr('{0} · {1} directions', name, count or old_count)
+    return variant or KINDS[kind]
 
 
 @dataclass(frozen=True)
@@ -31,6 +45,10 @@ class Result:
     def system(cls, folder, data):
         centre = data['centre']
         return cls('system', folder.absolute() / 'system.json', centre['name'], centre['spec'].get('seed', 0))
+
+    @property
+    def label(self):
+        return result_label(self.kind, self.variant)
 
     def record(self):
         return dict(kind=self.kind, path=str(self.path), name=self.name, seed=self.seed,
@@ -138,14 +156,14 @@ def inspect_result(path, previous=None, *, allow_scene=True):
         ship = studio.saved_ship(path.parent.parent, path.parent.name)
         return Result.ship(ship), ship
     if path.suffix.lower() not in ('.json', '.tscn'):
-        raise ValueError('결과 JSON이나 Godot 장면을 선택하세요.')
+        raise ValueError(tr('Choose a result JSON file or Godot scene.'))
 
     try:
         from pixels import systems
         from pixels.engine import asset_name
         from pixels.sprite_sheet import PlanetSheet, SpriteSheet
     except ModuleNotFoundError as exc:
-        raise ValueError('2D 결과를 열려면 Shipkit 픽셀 모듈이 필요합니다.') from exc
+        raise ValueError(tr('Opening a 2D result requires the Shipkit pixel module.')) from exc
 
     if path.suffix.lower() == '.tscn':
         text = path.read_text('utf-8-sig')
@@ -161,25 +179,25 @@ def inspect_result(path, previous=None, *, allow_scene=True):
         return Result.system(path.parent, data), data
     meta = json.loads(path.read_text('utf-8-sig'))
     if not isinstance(meta, dict):
-        raise ValueError('천체 또는 함선의 시트 정보 파일을 선택하세요.')
+        raise ValueError(tr('Choose a planet or ship sheet metadata file.'))
     if meta.get('format') == 'shipkit.scene':
         if not allow_scene:
-            raise ValueError('다른 장면 파일을 에셋으로 추가할 수 없습니다.')
+            raise ValueError(tr('Open other scenes separately. They cannot be added as assets.'))
         from studio_scene import Layout
         return Result('scene', path, path.stem), Layout.parse(meta, path.parent)
     if path.name == 'ships.json' and 'ships' in meta:
         rows = meta['ships']
         if not isinstance(rows, list) or len(rows) != 1:
-            raise ValueError('함선별 JSON을 선택하세요. 한 번에 한 척을 열 수 있습니다.')
+            raise ValueError(tr('Select the JSON file for one ship at a time.'))
         stem = asset_name(rows[0]['name'])
         if meta.get('projection') == 'stack':
             return inspect_result(path.with_name(stem + '.tscn'))
         if stem.casefold() in ('ships', 'fleet', 'system'):
-            raise ValueError('함선 이름이 올바르지 않습니다.')
+            raise ValueError(tr('Invalid ship name.'))
         path = path.with_name(stem + '.json')
     if 'directions' in meta or 'ships' in meta:
         sheet = SpriteSheet.read(path)
-        variant = ('사선' if sheet.projection == 'oblique' else '상면') + f' {sheet.directions}방향'
+        variant = f'{sheet.projection}:{sheet.directions}'
         return Result('ships', path, path.stem, source=previous.source if previous else None, variant=variant), sheet
     if 'sizes' in meta:
         sheet = PlanetSheet.read(path)
@@ -191,4 +209,4 @@ def inspect_result(path, previous=None, *, allow_scene=True):
             basic['extended_seed'] = meta['extended_seed']
         data, full = planet_input(path.parent, basic, False)
         return Result('bundle', path, data['type'], data['seed']), (data, full)
-    raise ValueError('결과의 JSON이나 장면 파일을 선택하세요. 입력 설정은 천체 화면의 설정 열기로 불러오세요.')
+    raise ValueError(tr('Select a result JSON file or scene. To load input settings, use Open settings under Planets.'))

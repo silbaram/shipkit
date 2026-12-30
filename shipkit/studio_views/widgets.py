@@ -1,16 +1,18 @@
-"""Shared theme, controls and Korean display text."""
+"""Shared theme, controls and localized display text."""
 import sys
 import tkinter as tk
 from tkinter import ttk
 
-from studio import LOOKS_KO, ROLES_KO, VARIANTS_KO
+from studio import FACTION_TEXT, ROLE_TEXT, VARIANT_TEXT
+
+from studio_i18n import Labels, tr
 
 BG, PANEL, FIELD = '#0c121c', '#141e2b', '#202e40'
 LINE, MUTED, WHITE = '#2c4054', '#a6b9cf', '#eff5fc'
 ACCENT, WARN, DANGER = '#62e1ce', '#ffd285', '#ff9998'
-VIEWS = {'persp': '사선', 'top': '상면', 'side': '측면', 'bottom': '복부'}
-PARTS = {None: '자동 선택', 'arm_canted_short': '짧은 경사 팔', 'arm_canted': '표준 경사 팔',
-         'arm_canted_long': '긴 경사 팔', 'drill_head': '표준 드릴', 'drill_long': '장축 드릴'}
+VIEWS = Labels({'persp': 'Oblique', 'top': 'Top', 'side': 'Side', 'bottom': 'Bottom'})
+PARTS = Labels({None: 'Auto', 'arm_canted_short': 'Short angled arm', 'arm_canted': 'Angled arm',
+         'arm_canted_long': 'Long angled arm', 'drill_head': 'Standard drill', 'drill_long': 'Long drill'})
 FONT = 'Malgun Gothic' if sys.platform == 'win32' else 'sans-serif'
 
 
@@ -29,14 +31,14 @@ def button(parent, text, cmd, primary=False):
 
 
 def title(design):
-    return '  ·  '.join((LOOKS_KO[design.look][0], ROLES_KO.get(design.role, (design.role,))[0],
-                        VARIANTS_KO.get(design.variant, (design.variant,))[0]))
+    return '  ·  '.join((FACTION_TEXT[design.look][0], ROLE_TEXT.get(design.role, (design.role,))[0],
+                        VARIANT_TEXT.get(design.variant, (design.variant,))[0]))
 
 
 def ship_id(ship):
     # Some Corsair hulls deliberately have no painted number.
     number = (ship.spec.get('marks') or {}).get('number')
-    return f'함번 {number}' if number else ship.model.stem
+    return tr('Hull {0}', number) if number else ship.model.stem
 
 
 def selected_part(ship):
@@ -45,14 +47,14 @@ def selected_part(ship):
     if not ship.design.variant:
         for item in ship.spec['parts']:
             if item['use'] in PARTS:
-                return PARTS[item['use']] + ' (자동)'
+                return PARTS[item['use']] + tr(' (auto)')
     return ''
 
 
 def describe(design):
-    return f'씨앗 {design.seed}    /    ' + ('고품질' if design.profile == 'hi' else '게임용') + (
+    return tr('Seed {0}    /    ', design.seed) + (tr('High') if design.profile == 'hi' else tr('Game')) + (
         '    /    ' + PARTS[design.part] if design.part else '') + (
-        '    /    사용감' if design.wear else '') + ('    /    텍스처 내장' if design.embed else '')
+        tr('    /    Wear') if design.wear else '') + (tr('    /    Embedded textures') if design.embed else '')
 
 
 def apply_style(root):

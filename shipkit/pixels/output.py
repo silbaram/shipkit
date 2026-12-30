@@ -6,6 +6,8 @@ from tempfile import TemporaryDirectory
 
 from file_publish import destination, publish_files
 
+from studio_i18n import tr
+
 
 def check_scene(folder, name, script):
     """Keep a live planet, a baked sprite and a ship from replacing one another."""
@@ -47,7 +49,7 @@ def _check_shared_image(folder, image, changing):
             for key in ('image', 'normal_map', 'glow_map'):
                 name = layer.get(key)
                 if isinstance(name, str) and Path(name) == Path(image.name):
-                    raise ValueError(f'{relative}에서 사용 중인 이미지입니다. 다른 이름을 선택하세요. {image}')
+                    raise ValueError(tr('{0} uses this image. Choose another name. {1}', relative, image))
 
 
 def _same_notice(target, source):
@@ -84,7 +86,7 @@ def staged_output(folder, *, remove=(), protect=(), expected=None, on_commit=Non
                 if target.exists():
                     if _same_notice(target, stage / rel):
                         continue
-                    raise FileExistsError(f'기존 고지 파일을 유지하려면 다른 출력 폴더를 선택하세요. {target}')
+                    raise FileExistsError(tr('Choose another folder to keep the existing notices. {0}', target))
                 notices.add(rel)
             if rel.suffix.lower() == '.png' and target.is_file():
                 _check_shared_image(folder, rel, changing)

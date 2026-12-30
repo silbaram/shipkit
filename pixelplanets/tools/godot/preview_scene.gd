@@ -3,6 +3,7 @@ extends Node2D
 
 @export var canvas_size := Vector2(960, 540)
 @export var centered := false
+@export var english := false
 var fit := true
 
 func _ready() -> void:
@@ -16,7 +17,10 @@ func _layout() -> void:
 	var ratio := minf(size.x / canvas_size.x, size.y / canvas_size.y) if fit else 1.0
 	$Layout.scale = Vector2.ONE * ratio
 	$Layout.position = (size * 0.5 if centered else (size - canvas_size * ratio) * 0.5).round()
-	get_window().title = "Shipkit  ·  2D 장면    |    1 실제 크기    F 화면 맞춤    Esc 닫기"
+	if english:
+		get_window().title = "Shipkit  ·  2D Scene    |    1 Actual size    F Fit    Esc Close"
+	else:
+		get_window().title = "Shipkit  ·  2D 장면    |    1 실제 크기    F 화면 맞춤    Esc 닫기"
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed:

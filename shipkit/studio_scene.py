@@ -11,7 +11,9 @@ from uuid import uuid4
 from pixels.engine import asset_name
 from pixels.spec import CATALOG
 from studio_files import write_json_atomic
-from studio_results import KINDS, inspect_result
+from studio_results import KINDS, inspect_result, result_label
+
+from studio_i18n import tr
 
 SHIPS = ('ships', 'stack')
 PLACEMENT_TYPES = (*SHIPS, 'bundle', 'backdrop', 'system')
@@ -19,13 +21,13 @@ PLACEMENT_TYPES = (*SHIPS, 'bundle', 'backdrop', 'system')
 
 def number(value, low=-1000000, high=1000000):
     if type(value) not in (int, float) or not low <= value <= high:
-        raise ValueError(f'숫자 범위를 확인하세요. {low} ~ {high}')
+        raise ValueError(tr('Check the range. {0} to {1}', low, high))
     return value
 
 
 def key(value):
     if not isinstance(value, str) or not re.fullmatch('[0-9a-f]{32}', value):
-        raise ValueError('장면 또는 배치 ID를 확인하세요.')
+        raise ValueError(tr('Check the scene or placement ID.'))
     return value
 
 
@@ -38,6 +40,17 @@ def relative(path, base):
     return str(path)
 
 
+def asset_detail(data):
+    kind = data['kind']
+    if kind in SHIPS:
+        return f"{result_label(kind, data.get('variant', ''))} · {data['mpp']:g} m/px"
+    if kind == 'system':
+        if data['bodies'] == 1:
+            return tr('System · 1 body')
+        return tr('System · {0} bodies', data['bodies'])
+    return tr('{0} · Seed {1}', KINDS[kind], data['seed'])
+
+
 @dataclass(frozen=True)
 class Asset:
     path: Path
@@ -45,11 +58,28 @@ class Asset:
     name: str
     version: str
     size: float = 72
-    detail: str = ''
     source: str = ''
     mpp: float = 0.0
     turn: float = 0.0
     extent: float = 1.0
+    variant: str = ''
+    seed: int | None = None
+    bodies: int = 0
+    needs_relink: bool = False
+
+    def label_data(self):
+        data = dict(kind=self.kind, name=self.name)
+        if self.kind in SHIPS:
+            data.update(variant=self.variant, mpp=self.mpp)
+        elif self.kind == 'system':
+            data.update(bodies=self.bodies)
+        else:
+            data.update(seed=self.seed)
+        return data
+
+    @property
+    def detail(self):
+        return tr('Relink required') if self.needs_relink else asset_detail(self.label_data())
 
     @classmethod
     def open(cls, path):
@@ -57,7 +87,7 @@ class Asset:
         path = Path(path)
         item, payload = inspect_result(path.parent.resolve() / path.name, allow_scene=False)
         if item.kind not in PLACEMENT_TYPES:
-            raise ValueError('3D 함선은 2D로 변환한 뒤 추가하세요. 장면 파일은 열기로 불러오세요.')
+            raise ValueError(tr('Convert 3D ships to 2D first. Use Open for scene files.'))
         scene = item.path.with_suffix('.tscn')
         asset_name(scene.stem)
         digest = sha256(scene.read_bytes())
@@ -71,25 +101,25 @@ class Asset:
             else:
                 meta, mpp = payload
             return cls(**info, size=meta['cell'], source=meta.get('source_id', ''), mpp=mpp,
-                       detail=f'{item.variant or "슬라이스"} · {mpp:g} m/px')
+                       variant=item.variant)
         if item.kind == 'system':
-            return cls(**info, size=100, detail=f"항성계 · {len(payload['bodies']) + 1}개")
+            return cls(**info, size=100, bodies=len(payload['bodies']) + 1)
         data, _ = payload
         pixels = data['pixels']
         size = min(pixels) if isinstance(pixels, list) else pixels
-        return cls(**info, size=size, detail=f'{KINDS[item.kind]} · 씨앗 {item.seed}',
+        return cls(**info, size=size, seed=item.seed,
                    turn=data.get('turn_seconds', 0), extent=CATALOG[item.name]['relative_scale'])
 
     def verify(self):
         actual = Asset.open(self.path)
         if actual.kind != self.kind or actual.version != self.version:
-            raise ValueError(f'원본이 변경되었습니다. 다시 연결하세요. {self.path}')
+            raise ValueError(tr('The source changed. Relink it. {0}', self.path))
         return actual
 
     def compatible(self, other):
         if self.kind in SHIPS and other.kind in SHIPS and self.kind != other.kind:
             if not self.source or self.source != other.source or not math.isclose(self.mpp, other.mpp):
-                raise ValueError('같은 원본과 축척의 시트·슬라이스만 전환할 수 있습니다. 다른 함선은 새로 추가하세요.')
+                raise ValueError(tr('To switch between sheets and slices, use the same source and scale. Add other ships separately.'))
 
 
 @dataclass(frozen=True)
@@ -109,10 +139,10 @@ class Placement:
         number(self.angle)
         if self.diameter is not None:
             if type(self.diameter) is not int:
-                raise ValueError('지름은 정수로 입력하세요.')
+                raise ValueError(tr('Enter a whole number for the diameter.'))
             number(self.diameter, 16, 4096)
         if self.turn is not None and (type(self.turn) not in (int, float) or not math.isfinite(self.turn)):
-            raise ValueError('자전 주기는 유한한 숫자여야 합니다.')
+            raise ValueError(tr('The rotation period must be finite.'))
 
     def exchange(self, asset):
         self.asset.compatible(asset)
@@ -132,12 +162,12 @@ class Layout:
     def __post_init__(self):
         key(self.id)
         if len({p.id for p in self.items}) != len(self.items):
-            raise ValueError('배치 ID가 중복됩니다.')
+            raise ValueError(tr('Duplicate placement ID.'))
         for value in (self.width, self.height):
             if type(value) is not int or not 64 <= value <= 16384:
-                raise ValueError('화면 크기는 64~16384 px 사이의 정수로 입력하세요.')
+                raise ValueError(tr('Enter a whole number from 64 to 16384 px for the screen size.'))
         if type(self.single) is not bool or self.single and len(self.items) != 1:
-            raise ValueError('단일 에셋 정보를 확인하세요.')
+            raise ValueError(tr('Check the asset details.'))
 
     @classmethod
     def empty(cls):
@@ -152,6 +182,11 @@ class Layout:
         entry = Placement(uuid4().hex, asset, self.width / 2, self.height / 2)
         return replace(self, items=(*self.items, entry))
 
+    def label_data(self):
+        if self.single:
+            return self.items[0].asset.label_data()
+        return dict(kind='scene', count=len(self.items), id=self.id[:6])
+
     def record(self, base=None):
         if base is not None:
             base = Path(base).resolve()
@@ -165,26 +200,26 @@ class Layout:
 
     def save(self, path):
         if any(path.resolve() == p.asset.path.resolve() for p in self.items):
-            raise ValueError('원본과 다른 장면 파일 이름을 선택하세요.')
+            raise ValueError(tr('Choose a scene filename different from the source.'))
         write_json_atomic(path, self.record(path.parent))
 
     @classmethod
     def parse(cls, doc, base):
         if (not isinstance(doc, dict) or doc.get('format') != 'shipkit.scene' or doc.get('schema') != 1
                 or not isinstance(doc.get('items'), list)):
-            raise ValueError('지원하지 않는 2D 장면입니다.')
+            raise ValueError(tr('Unsupported 2D scene.'))
         items = []
         for row in doc['items']:
             if (not isinstance(row, dict) or row.get('kind') not in PLACEMENT_TYPES or
                     not {'id', 'x', 'y'} <= row.keys() or
                     not all(isinstance(row.get(k), str) and row[k] for k in ('name', 'path', 'version'))):
-                raise ValueError('배치한 에셋 정보를 확인하세요.')
+                raise ValueError(tr('Check the placed assets.'))
             path = (base / row['path']).resolve()
             asset = Asset(path, row['kind'], row['name'], row['version'])
             try:
                 asset = asset.verify()
             except (OSError, ValueError, TypeError, KeyError, IndexError):
-                asset = replace(asset, detail='다시 연결 필요')
+                asset = replace(asset, needs_relink=True)
             items.append(Placement(row['id'], asset, row['x'], row['y'], row.get('angle', 0),
                                    row.get('diameter'), row.get('turn')))
         return cls(doc['id'], tuple(items), doc['width'], doc['height'], doc.get('single', False))

@@ -14,6 +14,8 @@ from studio_scene import Asset, Layout, SHIPS
 from studio_publish import inventory
 from studio_jobs import Worker
 
+from studio_i18n import language, tr
+
 
 PROJECT_CONFIG = """config_version=5
 
@@ -34,7 +36,7 @@ environment/defaults/default_clear_color=Color(0.025, 0.046, 0.086, 1)
 def build_scene(layout, folder):
     """The reusable scene has no camera, lighting rig, background or project paths."""
     if not layout.items:
-        raise ValueError('장면에 에셋을 먼저 추가하세요.')
+        raise ValueError(tr('Add an asset to the scene first.'))
     resources, refs = {}, []
     notices = set()
     nodes = ['[node name="Shipkit" type="Node2D"]']
@@ -75,7 +77,7 @@ def prepare_game(scene, game):
     notices = build_scene(layout, game / 'content')
     credits.write(game, notices)
     inventory(game / 'content')
-    report_stage('미리보기 장면 준비 중')
+    report_stage(tr('Preparing scene'))
     live = layout.single and layout.items[0].asset.kind == 'backdrop'
     script = 'preview_planet.gd' if live else 'preview_scene.gd'
     shutil.copyfile(PROJECT / 'tools/godot' / script, game / 'preview.gd')
@@ -90,6 +92,7 @@ def prepare_game(scene, game):
 
 [node name="Preview" type="Node2D"]
 script = ExtResource("1")
+english = {str(language() == 'en').lower()}
 {size}
 
 [node name="Layout" parent="." instance=ExtResource("2")]
@@ -103,8 +106,8 @@ range_item_cull_mask = 2
 
 def play(engine, game, *, extra=(), logs=None):
     for phase, args, timeout, filename in (
-            ('Godot 가져오기 중', ['--headless', '--import'], 120, 'import.log'),
-            ('게임에서 보는 중', ['--audio-driver', 'Dummy', *extra], None, 'play.log')):
+            (tr('Importing in Godot'), ['--headless', '--import'], 120, 'import.log'),
+            (tr('Running in Godot'), ['--audio-driver', 'Dummy', *extra], None, 'play.log')):
         report_stage(phase)
         log = (logs or game.parent) / filename
         code = subprocess.call([engine, '--path', game, '--log-file', log, *args], timeout=timeout,
@@ -112,7 +115,7 @@ def play(engine, game, *, extra=(), logs=None):
         output = log.read_text('utf8', errors='replace') if log.is_file() else ''
         if code or not log.is_file() or 'ERROR:' in output:
             print(output, flush=True)
-            raise RuntimeError(f'Godot 실행 오류 ({code})')
+            raise RuntimeError(tr('Godot failed ({0})', code))
 
 
 class GamePreview(Worker):
@@ -129,7 +132,7 @@ class GamePreview(Worker):
                 scene = path
             self.launch([Path(__file__).resolve(), scene, engine, self.temp.name,
                          'build' if build_only else 'installed' if installed else 'preview'],
-                        logs / 'preview.log', '미리보기 준비 중')
+                        logs / 'preview.log', tr('Preparing preview'))
         except BaseException:
             self.temp.cleanup()
             raise

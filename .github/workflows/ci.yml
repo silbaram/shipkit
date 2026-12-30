@@ -48,6 +48,7 @@ jobs:
           tests.test_credits tests.test_file_publish tests.test_project_publish
           tests.test_pixels tests.test_ship_views tests.test_studio_results
           tests.test_studio_jobs tests.test_studio_start.StartupPreferences
+          tests.test_studio_language.LanguageTests
 
   full:
     name: Windows Studio and 3D exports

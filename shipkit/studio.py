@@ -8,39 +8,41 @@ import catalog
 from studio_jobs import Worker
 from profiles import FACTIONS, ROLES
 
+from studio_i18n import Labels, tr
+
 CLI = Path(__file__).resolve().parents[1] / 'shipkit.py'
 # Only display text lives here. Which choices can be combined comes from the recipes.
-ROLES_KO = {
-    'fighter': ('전투기', '날렵한 소형 기체'), 'corvette': ('코르벳', '근거리 호위와 초계'),
-    'frigate': ('호위함', '함대와 수송선 보호'), 'destroyer': ('구축함', '기동전과 대함 공격'),
-    'cruiser': ('순양함', '장거리 작전과 화력 지원'), 'battleship': ('전함', '대형 주포를 갖춘 주력함'),
-    'carrier': ('항모', '함재기 출격과 정비'), 'transport': ('수송선', '화물과 연료 운송'),
-    'freighter': ('대형 화물선', '대량 화물 운송'), 'miner': ('채굴선', '광물 탐사와 채굴'),
-}
-LOOKS_KO = {
-    'regular': ('이지스 네이비', '청회색 장갑과 각진 스텔스 선체'),
-    'outlaw': ('커세어', '흑연빛 선체와 비대칭 장비'),
-    'sovereign': ('소버린', '진주빛 곡면 장갑과 금색 장식'),
-}
-VARIANTS_KO = {
-    None: ('기본형', '씨앗에 따라 선체와 장비를 함께 정합니다.'),
-    'interceptor': ('요격형', '가벼운 고정포로 적기를 요격합니다.'),
-    'strike': ('타격형', '세력별 공격 무장을 강화합니다.'),
-    'escort': ('호위형', '선체 아래에 방어포를 답니다.'),
-    'patrol': ('초계형', '주변을 감시하는 센서를 답니다.'),
-    'early': ('초기형', '계열에서 무장이 가장 가볍습니다.'),
-    'refit': ('개량형', '초기형에 무장을 하나 추가합니다.'),
-    'heavy': ('중무장형', '개량형보다 무장을 하나 더 답니다.'),
-    'aa': ('대공형', '작은 포탑을 여러 방향으로 배치합니다.'),
-    'missile': ('미사일형', '수직 발사관이나 중어뢰를 답니다.'),
-    'recon': ('정찰형', '함교 앞쪽에 정찰 센서를 답니다.'),
-    'launch': ('출격형', '긴 발진 통로와 넓은 격납구를 씁니다.'),
-    'service': ('정비형', '격납구를 나누고 정비 공간을 둡니다.'),
-    'haul': ('적재형', '화물 적재대나 적재용 포드를 답니다.'),
-    'fuel': ('급유형', '연료 공급용 탱크를 답니다.'),
-    'bore': ('굴착형', '긴 드릴과 높은 광석통을 답니다.'),
-    'survey': ('탐사형', '짧은 드릴과 탐사 센서를 답니다.'),
-}
+ROLE_TEXT = Labels({
+    'fighter': ('Fighter', 'Fast, agile craft'), 'corvette': ('Corvette', 'Close escort and patrol'),
+    'frigate': ('Frigate', 'Fleet and convoy defense'), 'destroyer': ('Destroyer', 'Fast anti-ship attacks'),
+    'cruiser': ('Cruiser', 'Long-range fire support'), 'battleship': ('Battleship', 'Heavy main batteries'),
+    'carrier': ('Carrier', 'Fighter launch and service'), 'transport': ('Transport', 'Cargo and fuel transport'),
+    'freighter': ('Freighter', 'Bulk cargo transport'), 'miner': ('Miner', 'Prospecting and mining'),
+})
+FACTION_TEXT = Labels({
+    'regular': ('Vanguard', 'Blue-gray armor and angular stealth hull'),
+    'outlaw': ('Corsair', 'Graphite hull and asymmetric gear'),
+    'sovereign': ('Sovereign', 'Pearl armor with gold trim'),
+})
+VARIANT_TEXT = Labels({
+    None: ('Standard hull', 'Seed controls hull and equipment.'),
+    'interceptor': ('Interceptor', 'Light fixed guns intercept fighters.'),
+    'strike': ('Strike', 'Heavier faction-specific weapons.'),
+    'escort': ('Escort', 'Defensive guns below the hull.'),
+    'patrol': ('Patrol', 'Sensors scan the surrounding area.'),
+    'early': ('Early', 'Lightest armament in the family.'),
+    'refit': ('Refit', 'One more weapon than Early.'),
+    'heavy': ('Heavy', 'One more weapon than Refit.'),
+    'aa': ('Anti-air', 'Small turrets cover multiple angles.'),
+    'missile': ('Missile', 'Vertical launchers or heavy torpedoes.'),
+    'recon': ('Recon', 'Scout sensors ahead of the bridge.'),
+    'launch': ('Launch', 'Long launch lane and wide hangar.'),
+    'service': ('Service', 'Split hangar with service bays.'),
+    'haul': ('Hauler', 'Cargo racks or pods.'),
+    'fuel': ('Tanker', 'Refueling tanks.'),
+    'bore': ('Borer', 'Long drill and tall ore bins.'),
+    'survey': ('Survey', 'Short drill and survey sensors.'),
+})
 
 
 def role_names():
@@ -60,7 +62,7 @@ def variants(recipe, look):
 def parse_seed(value):
     value = value.strip()
     if not value.isdecimal():
-        raise ValueError('씨앗은 0 이상의 정수로 입력하세요.')
+        raise ValueError(tr('Enter a whole number of 0 or more for the seed.'))
     return int(value)
 
 
@@ -89,7 +91,7 @@ class Design:
     def filename(self):
         names, lk = catalog.selection(self.role, self.look, self.variant)
         if len(names) != 1 or self.variant == 'all' or self.profile not in ('game', 'hi'):
-            raise ValueError('함종, 임무형, 출력 품질을 하나씩 선택하세요.')
+            raise ValueError(tr('Choose one class, variant and quality level.'))
         catalog.check_part(self.role, lk, self.variant, self.part)
         return catalog.seed_plan(names, self.seed, lk, self.variant)[0]['file']
 
@@ -117,29 +119,29 @@ class Ship:
     def load(self):
         rows = json.loads((self.folder / 'fleet.json').read_text(encoding='utf-8'))
         if len(rows) != 1 or rows[0]['file'] != self.filename:
-            raise ValueError('생성한 파일과 fleet.json의 기록이 일치하지 않습니다.')
+            raise ValueError(tr('The files do not match fleet.json.'))
         row = rows[0]
         spec = json.loads(self.blueprint.read_text(encoding='utf-8'))
         args = catalog.rebuild_args(row, spec, direct=True)
         if (row.get('manual_part') != self.design.part or spec.get('manual_part') != self.design.part or
                 row['parts'] != [p['use'] for p in spec['parts']] or
                 self.design.part and catalog.with_part(spec, self.design.part) != spec):
-            raise ValueError('부품 선택과 설계도가 일치하지 않습니다.')
+            raise ValueError(tr('The selected part differs from the blueprint.'))
         if (row['seed'] != spec['seed'] or row['role'] != self.design.role or spec['role'] != row['role'] or
                 row['look'] != self.design.look or spec['look'] != self.design.look or
                 spec.get('variant') != self.design.variant or row.get('variant') != self.design.variant or
                 args[2] != self.design.profile or
                 bool(spec.get('wear')) != self.design.wear or row['textures_embedded'] != self.design.embed):
-            raise ValueError('이 배의 설정이 저장된 설계도와 일치하지 않습니다.')
+            raise ValueError(tr('The ship settings differ from its saved blueprint.'))
         if (not row.get('size_m') or not row.get('length_m') or not row.get('mb') or
                 not isinstance(row.get('weapons'), list) or not isinstance(spec.get('parts'), list)):
-            raise ValueError('크기나 장비 정보가 없습니다.')
+            raise ValueError(tr('Dimensions or equipment data are missing.'))
         for item in row['textures']:
             if not isinstance(item, str) or not item.startswith('textures/') or item != 'textures/' + Path(item).name:
-                raise ValueError('텍스처 경로가 올바르지 않습니다.')
+                raise ValueError(tr('Invalid texture path.'))
         for path in (self.model, *(self.folder / item for item in row['textures'])):
             if not path.is_file():
-                raise FileNotFoundError(f'원본 파일을 찾을 수 없습니다.\n{path}')
+                raise FileNotFoundError(tr('Source file not found.\n{0}', path))
         self.row, self.spec = row, spec
         return row
 
@@ -151,13 +153,13 @@ def saved_ship(run, profile=None):
     """Only the verified profile of a completed Studio run can enter either history."""
     log = run / 'build.log'
     if (run / '.studio-pending').exists():
-        raise ValueError('제작을 마친 Studio 함선의 game 또는 hi 폴더를 선택하세요.')
+        raise ValueError(tr('Choose the game or hi folder of a completed Studio ship.'))
     with log.open('rb') as f:
         f.seek(max(0, log.stat().st_size - 4096))
         tail = f.read()
     verified = next((p for p in ('game', 'hi') if f'[{p}] verify: 1 of 1 ok'.encode() in tail), None)
     if not verified or (profile and profile != verified) or not run.name.startswith('seed-'):
-        raise ValueError('검증을 마친 함선만 열 수 있습니다.')
+        raise ValueError(tr('Only verified ships can be opened.'))
     folder = run.absolute() / verified
     [row] = json.loads((folder / 'fleet.json').read_text(encoding='utf-8'))
     seed = parse_seed(folder.parent.name.split('-')[1])
@@ -194,7 +196,7 @@ class Build(Ship, Worker):
         super().__init__(design, root / design.profile, filename)
         self.pending = root / '.studio-pending'
         self.pending.touch()
-        self.launch([str(CLI), *design.args(), '--out', str(root)], root / 'build.log', '생성 중')
+        self.launch([str(CLI), *design.args(), '--out', str(root)], root / 'build.log', tr('Building'))
 
     def result(self):
         super().result()
@@ -210,4 +212,4 @@ class Render(Worker):
         self.ships = ships
         renderer = Path(__file__).with_name('rend.py')
         self.launch([str(renderer), view, *(str(s.model) for s in ships)],
-                    ships[-1].folder.parent / 'render.log', '미리보기 렌더 중')
+                    ships[-1].folder.parent / 'render.log', tr('Rendering preview'))

@@ -3,7 +3,7 @@
     python shipkit.py build                      # game + hi packs, 3 ships per role, into out/
     python shipkit.py build --profile game --per-role 5 --roles fighter,frigate
     python shipkit.py pixel --help                 # 2D planet editor, bundles, systems and ship sprites
-    python shipkit.py studio                          # Korean desktop UI for one ship
+    python shipkit.py studio                          # English / Korean desktop UI
     python shipkit.py build --roles fighter --seed 1    # fighter_02 in a fresh studio folder
     python shipkit.py build --embed-textures      # textures inside each GLB instead of a shared textures/ folder
     python shipkit.py build --look corsair --out out_cor   # every ship of one faction (vanguard, corsair, sovereign)

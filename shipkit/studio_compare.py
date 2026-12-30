@@ -4,25 +4,27 @@ import json
 
 from preview_frame import HULL_FACTOR
 
-WEAPONS = {
-    'cannon': '기관포', 'laser': '레이저', 'rocket': '로켓', 'missile': '미사일',
-    'rotary': '개틀링', 'rail_cannon': '레일 캐논', 'railgun': '레일건',
-    'prism_beam': '프리즘 빔', 'torpedo': '어뢰',
-}
-POSITIONS = {'wingtip': '날개 끝', 'base': '선체', 'cutter': '절삭 팔'}
+from studio_i18n import Labels, tr
+
+WEAPONS = Labels({
+    'cannon': 'Cannon', 'laser': 'Laser', 'rocket': 'Rocket', 'missile': 'Missile launcher',
+    'rotary': 'Gatling', 'rail_cannon': 'Rail cannon', 'railgun': 'Railgun',
+    'prism_beam': 'Prism beam', 'torpedo': 'Torpedo',
+})
+POSITIONS = Labels({'wingtip': 'Wingtip', 'base': 'Hull', 'cutter': 'Cutter arm'})
 
 
 def weapons(row):
     counts = Counter(w['type'] for w in row['weapons'])
-    return '  ·  '.join(f'{WEAPONS.get(k, k)} ×{n}' for k, n in sorted(counts.items())) or '무장 없음'
+    return '  ·  '.join(f'{WEAPONS.get(k, k)} ×{n}' for k, n in sorted(counts.items())) or tr('Unarmed')
 
 
 def dimensions(before, after):
     """Finished model bounds in metres, including the wings and weapons."""
     lines = []
-    for name, left, right in zip(('전장', '폭', '높이'), before['size_m'], after['size_m'], strict=True):
+    for name, left, right in zip((tr('Length'), tr('Width'), tr('Height')), before['size_m'], after['size_m'], strict=True):
         delta = round(right - left, 2)
-        suffix = f'({delta:+.2f} m)' if delta else '(동일)'
+        suffix = f'({delta:+.2f} m)' if delta else tr('(same)')
         lines.append(f'{name}    {left:.2f} → {right:.2f} m    {suffix}')
     return '\n'.join(lines)
 
@@ -42,12 +44,12 @@ def changes(before, after):
 
 def change_text(diff):
     def names(parts):
-        return ', '.join(p['use'] for p in parts) or '없음'
+        return ', '.join(p['use'] for p in parts) or tr('None')
 
     lines = []
     for key, (left, right) in diff.items():
         a, b = names(left), names(right)
-        desc = f'{a}  →  {b}' if a != b else f'{a}  ·  세부 설정 변경'
+        desc = f'{a}  →  {b}' if a != b else tr('{0}  ·  Settings changed', a)
         lines.append(f'{POSITIONS.get(key, key)}     {desc}')
     return '\n\n'.join(lines)
 

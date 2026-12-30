@@ -8,17 +8,17 @@ To use a ship in both 3D and 2D, start by checking the selected GLB in Studio. C
 
 ## Inspect results in Studio
 
-- **Convert to 2D** on a 3D result uses the selected ship. Returning to the **2D conversion** tab also preserves any external GLB you chose.
-- Select **Celestial bodies → Live backdrop → Create live backdrop → Preview ↗** to see the planet in motion. See [controls and placement](../pixelplanets/README.en.md#preview-a-planet-in-godot). The [preview job](../shipkit/studio_game.py) runs the [game files](../shipkit/pixels/delivery.py) with a [preview screen](../pixelplanets/tools/godot/preview_planet.gd) in a temporary project.
-- If you edit the inputs for a celestial body or sheet, Studio flags the difference from the last result. After a cancellation or failure, choose **Select previous result** to reuse the last successful output. Reopening a result in **Recent work** (`Ctrl+O`) restores its inputs too.
+- **Convert to 2D** on a 3D result uses the selected ship. Returning to the **2D Convert** tab also preserves any external GLB you chose.
+- Select **Planets → Live backdrop → Build backdrop → Preview ↗** to see the planet in motion. See [controls and placement](../pixelplanets/README.en.md#preview-a-planet-in-godot). The [preview job](../shipkit/studio_game.py) runs the [game files](../shipkit/pixels/delivery.py) with a [preview screen](../pixelplanets/tools/godot/preview_planet.gd) in a temporary project.
+- If you edit the inputs for a celestial body or sheet, Studio flags the difference from the last result. After a cancellation or failure, choose **Select previous** to reuse the last successful output. Reopening a result in **Recent** (`Ctrl+O`) restores its inputs too.
 
 ## Move assets from Studio into a game
 
 | Task | Steps | What to check |
 |---|---|---|
-| Start with one planet | In **Celestial bodies**, create a live backdrop with `Terran Wet`, seed 1234, diameter 256 px and period 120 s. Select **Apply to game… → Create new example → Run**. | Reopen the [new project’s](../pixelplanets/README.en.md#run-a-standalone-example) `project.godot` in Godot 4 and press F5. |
-| Place a ship in front of a planet | Click **Add to scene** for both results. Press `Ctrl+5`, select the ship and click **Bring forward**, then **Save → Preview ↗**. | Compare the same layout [in the editor](images/studio_layout.png) and [in Godot](images/studio_game.png). |
-| Connect to the combat example | Under **Connect to existing game**, choose the example’s `project.godot` and click **Connect for the first time**. In Godot, place the generated `main.tscn` under `Battle` after `Planet` and save. | Try (180, 140). The default planet rotates once every 90 seconds and the new planet every 120 seconds. In the `compare` example, press Tab to switch ships. |
+| Start with one planet | In **Planets**, create a live backdrop with `Terran Wet`, seed 1234, diameter 256 px and period 120 s. Select **Apply to game… → New example → Run**. | Reopen the [new project’s](../pixelplanets/README.en.md#run-a-standalone-example) `project.godot` in Godot 4 and press F5. |
+| Place a ship in front of a planet | Click **Add to scene** for both results. Press `Ctrl+5`, select the ship and click **Forward**, then **Save → Preview ↗**. | Compare the same layout [in the editor](images/studio_layout.png) and [in Godot](images/studio_game.png). |
+| Connect to the combat example | Under **Link existing game**, choose the example’s `project.godot` and click **First connection**. In Godot, place the generated `main.tscn` under `Battle` after `Planet` and save. | Try (180, 140). The default planet rotates once every 90 seconds and the new planet every 120 seconds. In the `compare` example, press Tab to switch ships. |
 | Replace an asset in place | Rebuild with seed 1235, click **Replace existing connection → Apply changes** and reopen the game. | [Undo last update](../pixelplanets/README.en.md#connect-to-a-game-and-roll-back-changes) restores 1234. Position and user files stay intact. |
 
 [Saving a scene](../shipkit/studio_scene.py) keeps references to assets, so keep the source folders too. [Applying to a game](../shipkit/studio_publish.py) copies the runtime files. Only the new demo’s `preview.tscn` includes automatic framing and ship lighting. In an existing game, ships use light mask 2 and starlight in a composite system uses mask 4. If the game lacks a directional light, add a `DirectionalLight2D` in Godot and set `range_item_cull_mask` to 2.
@@ -88,11 +88,11 @@ Generate 3D backdrops separately. Set the [3D ship seed](02_build_pipeline.en.md
 | Asset | How to keep editing |
 |---|---|
 | 3D ship | A `.shipkit.json` file restores the input settings. To move a finished Studio result, keep the entire `seed-번호/` folder, including `build.log`, the profile folder and textures. Open `fleet.json`. |
-| Ship sheet | Open the JSON or scene with the same name as the sheet. Playback works without the GLB. To change direction count or make slices, click **Reconnect original GLB** and locate the moved file. |
+| Ship sheet | Open the JSON or scene with the same name as the sheet. Playback works without the GLB. To change direction count or make slices, click **Relink source GLB** and locate the moved file. |
 | Celestial sheet or live backdrop | Keep the `source.spec.json` saved by Studio. For CLI builds, keep the specification file used in the command to edit colors and layers later. |
 | 2D star system | Move the editable `system.json` with the body subfolders. A [game export](../pixelplanets/README.en.md#recent-work-and-game-bundles) omits some editing files. |
 
-**Save settings** records the current inputs. **Export game bundle** uses the last result you opened or built successfully. If you move a folder, use **Recent work → Locate moved result** to set its new path. [Recent work](../shipkit/studio_results.py) stores up to 40 paths in `out/studio/recent.json`. Keep the actual files separately.
+**Save settings** records the current inputs. **Export game pack** uses the last result you opened or built successfully. If you move a folder, use **Recent → Locate moved result** to set its new path. [Recent work](../shipkit/studio_results.py) stores up to 40 paths in `out/studio/recent.json`. Keep the actual files separately.
 
 ## Troubleshooting
 

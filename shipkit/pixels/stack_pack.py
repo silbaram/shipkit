@@ -10,6 +10,8 @@ from .output import staged_output
 from .stack import build_with_origin
 from .sprite_sheet import SpriteSheet
 
+from studio_i18n import tr
+
 
 def _scene(name, meta):
     # Embedded metadata also works when a game exports only referenced resources.
@@ -35,26 +37,26 @@ def export_stacks(inputs, folder, mpp, cache=None, quality='standard', *, sheet=
     out = output_folder(folder)
     cache = output_folder(cache or ROOT / 'out/pixel/stack_cache')
     if out.is_relative_to(cache) or cache.is_relative_to(out):
-        raise ValueError('게임용 폴더와 단면 캐시를 분리하세요.')
+        raise ValueError(tr('Keep the game folder separate from the slice cache.'))
     if out.exists() and any(out.iterdir()):
-        raise ValueError(f'슬라이스 묶음은 새 폴더에 저장하세요. {out}')
+        raise ValueError(tr('Save the slice pack in a new folder. {0}', out))
     files = []
     seen = set()
     for src in map(Path, inputs):
         for model in sorted(src.glob('*.glb')) if src.is_dir() else [src]:
             if not model.is_file() or model.suffix.lower() != '.glb':
-                raise ValueError(f'GLB 파일이 필요합니다. {model}')
+                raise ValueError(tr('A GLB file is required. {0}', model))
             key = asset_name(model.stem).casefold()
             if key in seen:
-                raise ValueError(f'중복 함선 이름입니다. {model.stem}')
+                raise ValueError(tr('Duplicate ship name. {0}', model.stem))
             seen.add(key)
             files.append(model)
     if not files:
-        raise ValueError('변환할 GLB가 없습니다.')
+        raise ValueError(tr('No GLB files to convert.'))
     references = []
     if sheet:
         if len(files) != 1:
-            raise ValueError('시트와 대조할 때는 함선 한 척을 선택하세요.')
+            raise ValueError(tr('Choose one ship to compare with the sheet.'))
         _, reference = SpriteSheet.read_with_metadata(sheet)
         references.append(reference)
     index = []
@@ -63,7 +65,7 @@ def export_stacks(inputs, folder, mpp, cache=None, quality='standard', *, sheet=
             shutil.copyfile(PROJECT / 'tools/ships' / file, stage / file)
         for i, model in enumerate(files, 1):
             name = model.stem
-            report_stage(f'슬라이스 내보내기 {i}/{len(files)} · {name}')
+            report_stage(tr('Exporting slices {0}/{1} · {2}', i, len(files), name))
             manifest, origin = build_with_origin(model, cache, mpp, quality, references=references)
             meta = json.loads(manifest.read_text('utf8'))
             meta['ship_origin'] = origin

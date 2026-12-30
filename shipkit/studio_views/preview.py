@@ -6,6 +6,8 @@ from studio import Ship
 import studio_compare as compare
 from .widgets import ACCENT, FONT, LINE, MUTED, PANEL, WHITE, selected_part, title
 
+from studio_i18n import tr
+
 
 class ImageCache:
     """Keep the resized Tk images alive for a single view."""
@@ -77,16 +79,16 @@ class Preview:
                           text=f"{row['length_m']} m   /   {row['mb']} MB")
         elif state.last:
             c.create_text(x, y, fill=MUTED, font=(FONT, -15),
-                          text='미리보기 렌더 중…' if state.busy else '미리보기를 보려면 시점을 선택하세요.')
+                          text=tr('Rendering preview…') if state.busy else tr('Select a view for the preview.'))
         else:
             self.blueprint(x, y-25)
             c.create_text(x, y+102, fill=WHITE, font=(FONT, -16, 'bold'),
-                          text='첫 우주선을 만들고 있습니다' if state.busy else '첫 우주선을 만들어 보세요')
+                          text=tr('Building your first ship') if state.busy else tr('Build your first ship'))
             c.create_text(x, y+132, fill=MUTED, font=(FONT, -13),
-                          text='검증이 끝나면 이곳에 미리보기가 표시됩니다.' if state.busy else
-                          '한 척 만들기를 누르거나 최근 작업(Ctrl+O)에서 여세요.')
+                          text=tr('The preview appears here after verification.') if state.busy else
+                          tr('Click Build ship or open Recent (Ctrl+O).'))
         c.create_text(30, 32, anchor='w', fill=MUTED, font=(FONT, -13, 'bold'),
-                      text='고정한 배' if state.pinned else ('선택한 배' if state.last else '미리보기'))
+                      text=tr('Pinned ship') if state.pinned else (tr('Selected ship') if state.last else tr('Preview')))
 
     def draw_pair(self, w, h, state: PreviewState):
         c, mid = self.canvas, w//2
@@ -101,20 +103,20 @@ class Preview:
             x = mid * i + mid//2
             color = ACCENT if not i else '#9cc6ff'
             actual = selected_part(ship)
-            if mid < 330: actual = actual.removesuffix(' (자동)')
+            if mid < 330: actual = actual.removesuffix(tr(' (auto)'))
             c.create_text(x, 31, fill=color, font=(FONT, -13, 'bold'),
-                          text=('고정' if not i else '선택') + f'   /   씨앗 {ship.design.seed}'
+                          text=(tr('Pinned') if not i else tr('Selected')) + tr('   /   Seed {0}', ship.design.seed)
                           + ('   /   ' + actual if actual else ''))
             c.create_text(x, 56, fill=WHITE, font=(FONT, -14, 'bold'), text=title(ship.design))
             c.create_image(x, h//2-6, image=self.images.resize(photo, side))
             c.create_text(x, h-80, fill=WHITE, width=mid-26, justify='center', font=(FONT, -13),
                           text=f"{ship.row['length_m']} m    /    " + compare.weapons(ship.row))
         diff = compare.changes(ships[0].spec, ships[1].spec)
-        text = '장착 위치와 부품 설정 동일    ·    치수 비교  ›'
+        text = tr('Same mounts and parts    ·    Compare size  ›')
         if diff:
             locations = ', '.join(compare.POSITIONS.get(k, k) for k in list(diff)[:4])
-            if len(diff) > 4: locations += ' 외'
-            text = f'장착 위치 {len(diff)}곳 변경    ·    {locations}     상세 보기  ›'
+            if len(diff) > 4: locations += tr(' and more')
+            text = tr('Changed mounts · {0}    ·    {1}     Details  ›', len(diff), locations)
         c.create_rectangle(1, h-51, w-2, h-2, fill=PANEL, outline='', tags='diff')
         c.create_text(mid, h-26, text=text, fill=ACCENT, width=w-24, justify='center',
                       font=(FONT, -13, 'bold'), tags='diff')

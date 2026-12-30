@@ -6,6 +6,8 @@ import tkinter as tk
 from pixels import orbits, spec
 from .widgets import ACCENT, BG, FONT, LINE, MUTED, PANEL, WHITE, button, label
 
+from studio_i18n import tr
+
 
 class OrbitPreview(tk.Frame):
     def __init__(self, parent):
@@ -19,12 +21,12 @@ class OrbitPreview(tk.Frame):
         self.bind('<Unmap>', lambda _: self.pause())
         bar = tk.Frame(self, bg=PANEL)
         bar.pack(fill='x', pady=(9, 0))
-        self.play = button(bar, '공전 재생', self.toggle)
+        self.play = button(bar, tr('Play orbits'), self.toggle)
         self.play.pack(side='left')
-        button(bar, '처음으로', self.reset).pack(side='left', padx=6)
-        self.clock = label(bar, '0.0초', color=ACCENT, bold=True)
+        button(bar, tr('Reset'), self.reset).pack(side='left', padx=6)
+        self.clock = label(bar, tr('0.0s'), color=ACCENT, bold=True)
         self.clock.pack(side='left', padx=6)
-        label(bar, '0°는 오른쪽  ·  양수는 시계 방향', 12, MUTED).pack(side='right')
+        label(bar, tr('0° points right  ·  Positive angles run clockwise'), 12, MUTED).pack(side='right')
 
     def show(self, data, selected):
         self.data, self.selected = data, selected
@@ -37,7 +39,7 @@ class OrbitPreview(tk.Frame):
     def toggle(self):
         if self.timer is None:
             self.started = time.monotonic() - self.seconds
-            self.play.config(text='일시정지')
+            self.play.config(text=tr('Pause'))
             self.tick()
         else:
             self.pause()
@@ -51,7 +53,7 @@ class OrbitPreview(tk.Frame):
         if self.timer is not None:
             self.after_cancel(self.timer)
             self.timer = None
-            self.play.config(text='공전 재생')
+            self.play.config(text=tr('Play orbits'))
 
     def reset(self):
         self.pause()
@@ -63,7 +65,7 @@ class OrbitPreview(tk.Frame):
         w, h = canvas.winfo_width(), canvas.winfo_height()
         if not self.data or min(w, h) < 60:
             return
-        self.clock.config(text=f'{self.seconds:.1f}초')
+        self.clock.config(text=tr('{0:.1f}s', self.seconds))
         canvas.delete('all')
         cx, cy = w / 2, h / 2
         points = orbits.positions(self.data, self.seconds)

@@ -13,6 +13,8 @@ from .results import ResultPicker
 from .tasks import TaskStatus
 from .widgets import ACCENT, BG, FIELD, FONT, LINE, MUTED, PANEL, WARN, WHITE, button, label
 
+from studio_i18n import tr
+
 
 class ScenePanel(tk.Frame):
     def __init__(self, parent, open_path, bar, library):
@@ -29,12 +31,12 @@ class ScenePanel(tk.Frame):
         self.initial = ()
         header = tk.Frame(self, bg=PANEL, padx=8, pady=8)
         header.pack(fill='x', pady=(0, 8))
-        for text, cmd in [('새 장면', self.new), ('열기', self.open), ('저장', self.save),
-                          ('다른 이름', lambda: self.save(True)), ('실행 취소', self.undo)]:
+        for text, cmd in [(tr('New scene'), self.new), (tr('Open'), self.open), (tr('Save'), self.save),
+                          (tr('Save as'), lambda: self.save(True)), (tr('Undo'), self.undo)]:
             self.btn(header, text, cmd).pack(side='left', padx=2)
-        self.apply_btn = self.btn(header, '게임에 적용…', self.publish, True)
+        self.apply_btn = self.btn(header, tr('Apply to game…'), self.publish, True)
         self.apply_btn.pack(side='right', padx=2)
-        self.preview_btn = self.btn(header, '미리보기 ↗', lambda: self.publish(True))
+        self.preview_btn = self.btn(header, tr('Preview ↗'), lambda: self.publish(True))
         self.preview_btn.pack(side='right', padx=3)
         self.status = label(self, color=MUTED, width=1)
         self.status.pack(side='bottom', fill='x', pady=(8, 0))
@@ -43,43 +45,43 @@ class ScenePanel(tk.Frame):
         self.area.columnconfigure(1, weight=1)
         self.area.rowconfigure(1, weight=1)
         self.tabs = tk.Frame(self.area, bg=BG)
-        for i, text in enumerate(('배치 목록', '속성')):
+        for i, text in enumerate((tr('Assets'), tr('Properties'))):
             self.btn(self.tabs, text, lambda n=i: self.pane(n)).pack(side='left', fill='x', expand=True, padx=1)
         self.mode = 0
         self.list_side = left = self.side()
         self.details = right = self.side()
-        label(left, '배치 목록', 16, bold=True).pack(anchor='w')
-        label(left, '맨 위 항목이 가장 앞에 보입니다.', 12, MUTED).pack(anchor='w', pady=4)
-        self.btn(left, '＋ 에셋 추가', lambda: self.pick('add'), True).pack(fill='x', pady=4)
+        label(left, tr('Assets'), 16, bold=True).pack(anchor='w')
+        label(left, tr('The top item appears in front.'), 12, MUTED).pack(anchor='w', pady=4)
+        self.btn(left, tr('＋ Add asset'), lambda: self.pick('add'), True).pack(fill='x', pady=4)
         self.rows = tk.Listbox(left, height=3, bg=BG, fg=WHITE, font=(FONT, -13), relief='flat',
                                bd=4, exportselection=False, selectbackground=LINE, selectforeground=ACCENT)
         self.rows.pack(fill='both', expand=True, pady=4)
         self.rows.bind('<<ListboxSelect>>', self.choose)
-        self.pair(left, '앞으로', lambda: self.move(1), '뒤로', lambda: self.move(-1))
-        self.pair(left, '복제', self.duplicate, '제거', self.remove)
-        self.pair(left, '교체', lambda: self.pick('replace'), '다시 연결', lambda: self.pick('link'))
-        self.info = label(right, '항목 선택', 14, ACCENT, True, wraplength=196, justify='left')
+        self.pair(left, tr('Forward'), lambda: self.move(1), tr('Back'), lambda: self.move(-1))
+        self.pair(left, tr('Duplicate'), self.duplicate, tr('Remove'), self.remove)
+        self.pair(left, tr('Replace'), lambda: self.pick('replace'), tr('Relink'), lambda: self.pick('link'))
+        self.info = label(right, tr('Select an item'), 14, ACCENT, True, wraplength=196, justify='left')
         self.info.pack(fill='x', pady=(0, 6))
         self.fields = {}
         self.groups = {}
-        for name, title in [('x', '중심 X'), ('y', '중심 Y'), ('diameter', '지름 px'), ('turn', '주기 초'),
-                            ('angle', '방향 °')]:
+        for name, title in [('x', tr('Center X')), ('y', tr('Center Y')), ('diameter', tr('Diameter px')), ('turn', tr('Period s')),
+                            ('angle', tr('Angle °'))]:
             row = self.groups[name] = tk.Frame(right, bg=PANEL)
-            label(row, title, width=8).pack(side='left')
+            label(row, title, width=11).pack(side='left')
             var = self.fields[name] = tk.StringVar(self)
             field = ttk.Entry(row, textvariable=var, width=8)
             field.pack(fill='x', expand=True)
             field.bind('<Return>', lambda _: self.flush())
             var.trace_add('write', self.describe)
-        self.field_btn = self.btn(right, '입력 반영', self.flush)
-        self.reset_btn = self.btn(right, '원본 값 사용', self.reset)
+        self.field_btn = self.btn(right, tr('Update'), self.flush)
+        self.reset_btn = self.btn(right, tr('Use source'), self.reset)
         self.help = label(right, color=MUTED, wraplength=195, justify='left')
         self.help.pack(side='bottom', fill='x', pady=4)
         middle = tk.Frame(self.area, bg=PANEL, padx=10, pady=10)
         middle.grid(row=0, column=1, rowspan=2, sticky='nsew', padx=8)
         strip = tk.Frame(middle, bg=PANEL)
         strip.pack(fill='x', pady=(0, 8))
-        label(strip, '배치 미리보기', 15, bold=True).pack(side='left')
+        label(strip, tr('Layout preview'), 15, bold=True).pack(side='left')
         self.size = ttk.Combobox(strip, values=['960 × 540', '1280 × 720', '1920 × 1080',
                                                 '1024 × 768', '720 × 1280'], width=14, state='readonly')
         self.size.pack(side='right')
@@ -92,7 +94,7 @@ class ScenePanel(tk.Frame):
         self.canvas.bind('<ButtonRelease-1>', self.release)
         self.canvas.bind('<Delete>', lambda _: self.remove())
         self.canvas.bind('<Control-z>', lambda _: self.undo())
-        label(middle, '드래그로 이동  ·  실제 크기와 움직임은 미리보기에서 확인하세요.', 12,
+        label(middle, tr('Drag to move  ·  Use Preview to check size and motion.'), 12,
               MUTED, wraplength=365, justify='left').pack(pady=(8, 0))
         self.bind('<Configure>', self.fit)
         self.refresh()
@@ -144,14 +146,14 @@ class ScenePanel(tk.Frame):
     def describe(self, *_):
         if not self.initial:
             return
-        name = self.path.name if self.path else '새 장면'
-        saved = '저장 전' if self.dirty() else '저장됨' if self.path else '빈 장면'
-        state = '미리보기 또는 게임에 적용 가능' if self.layout.items else '에셋을 추가하세요.'
+        name = self.path.name if self.path else tr('New scene')
+        saved = tr('Unsaved') if self.dirty() else tr('Saved') if self.path else tr('Empty scene')
+        state = tr('Ready for preview or export') if self.layout.items else tr('Add an asset.')
         if self.applied is not None:
-            state = '게임에 적용할 변경 있음'
+            state = tr('Game update pending')
         if self.applied == self.layout and self.values() == self.initial:
-            state = '게임 파일 반영 완료'
-        self.status.config(text=f'{name}  ·  {saved}  ·  {len(self.layout.items)}개  ·  {state}',
+            state = tr('Game updated')
+        self.status.config(text=tr('{0}  ·  {1}  ·  Assets {2}  ·  {3}', name, saved, len(self.layout.items), state),
                            fg=WARN if self.dirty() else MUTED)
 
     def refresh(self):
@@ -160,7 +162,7 @@ class ScenePanel(tk.Frame):
         for i, item in reversed(list(enumerate(self.layout.items))):
             hint = item.asset.detail.split(' · ')[0]
             self.rows.insert('end', f'{i+1:02}  {item.asset.name}  ·  {hint}')
-            if not item.asset.path.is_file() or item.asset.detail == '다시 연결 필요':
+            if not item.asset.path.is_file() or item.asset.needs_relink:
                 self.rows.itemconfigure('end', fg=WARN)
         self.initial = ()
         p = self.current
@@ -179,20 +181,20 @@ class ScenePanel(tk.Frame):
                         k == 'angle' and a.kind in SHIPS):
                     self.groups[k].pack(fill='x', pady=3)
             self.field_btn.pack(fill='x', pady=(8, 4))
-            hint = '중심 위치는 장면 좌상단을 기준으로 합니다.'
+            hint = tr('Position from the top-left corner.')
             if a.kind == 'backdrop':
                 self.reset_btn.pack(fill='x')
-                hint = f'빈칸은 원본 값입니다.\n지름 {a.size:g} px · 주기 {a.turn:g}초\n0은 정지, 음수는 역회전입니다.'
+                hint = tr('Blank uses source values.\nDiameter {0:g} px · Period {1:g}s\n0 stops, negative reverses.', a.size, a.turn)
             elif a.kind in SHIPS:
-                hint = '0°는 오른쪽입니다. 시계 방향으로 증가합니다.'
+                hint = tr('0° points right, increasing clockwise.')
             elif a.kind == 'system':
-                hint = '공전 대상과 주기는 2D 항성계 화면에서 편집하세요.'
-            if not a.path.is_file() or a.detail == '다시 연결 필요':
-                hint = '원본을 찾지 못했습니다. 배치 목록에서 다시 연결하세요.'
+                hint = tr('Edit orbits and periods in 2D System.')
+            if not a.path.is_file() or a.needs_relink:
+                hint = tr('Missing source. Relink it in Assets.')
             self.help.config(text=hint)
         else:
-            self.info.config(text='배치할 에셋을 추가하세요.')
-            self.help.config(text='행성, 함선 시트, 슬라이스, 항성계를 한 화면에 배치합니다.')
+            self.info.config(text=tr('Add an asset to get started.'))
+            self.help.config(text=tr('Arrange planets, ship sheets, slices and systems in one scene.'))
         self.initial = self.values()
         self.describe()
         for btn in (self.apply_btn, self.preview_btn):
@@ -219,7 +221,7 @@ class ScenePanel(tk.Frame):
                              turn=float(t) if t.strip() else None, angle=float(a)))
             return True
         except (ValueError, OverflowError):
-            messagebox.showerror('배치 설정', '좌표와 방향, 주기는 숫자로 입력하세요. 지름은 16~4096 정수입니다.', parent=self)
+            messagebox.showerror(tr('Placement'), tr('Enter numbers for position, angle and period. Diameter must be an integer from 16 to 4096.'), parent=self)
             return False
 
     def reset(self):
@@ -275,9 +277,9 @@ class ScenePanel(tk.Frame):
         else:
             old = self.current
             if mode == 'link' and (asset.kind != old.asset.kind or asset.version != old.asset.version):
-                raise ValueError('원본과 다릅니다. 다른 결과를 사용하려면 교체를 선택하세요.')
+                raise ValueError(tr('Source mismatch. Choose Replace to use a different result.'))
             self.put(old.exchange(asset))
-        self.feedback.complete('장면에 추가' if mode == 'add' else '배치 변경 완료')
+        self.feedback.complete(tr('Add to scene') if mode == 'add' else tr('Layout updated'))
         return True
 
     def pick(self, mode):
@@ -287,13 +289,13 @@ class ScenePanel(tk.Frame):
             chosen = choose_stack(self, path)
             return bool(chosen and self.insert(Asset.open(chosen), mode))
         entries = [r for r in self.library.entries if r.kind in PLACEMENT_TYPES]
-        title = {'add': '하나 더 추가', 'replace': '선택한 항목 교체', 'link': '다시 연결'}[mode]
+        title = {'add': tr('Add another'), 'replace': tr('Replace selection'), 'link': tr('Relink')}[mode]
         ResultPicker(self.winfo_toplevel(), entries, accept, action=title)
 
     def discard(self):
         if not self.dirty():
             return True
-        choice = messagebox.askyesnocancel('2D 장면', '변경한 장면을 저장할까요?\n아니요를 선택하면 변경을 버립니다.', parent=self)
+        choice = messagebox.askyesnocancel(tr('2D Scene'), tr('Save scene changes?\nChoose No to discard them.'), parent=self)
         return choice is False or choice is True and self.save()
 
     def restore(self, layout, path=None, previous=None):
@@ -313,15 +315,15 @@ class ScenePanel(tk.Frame):
         self.restore(Layout.empty())
 
     def open(self):
-        path = filedialog.askopenfilename(parent=self, filetypes=[('Shipkit 장면', '*.json')])
+        path = filedialog.askopenfilename(parent=self, filetypes=[(tr('Shipkit scene'), '*.json')])
         if path:
             try:
                 item, layout = inspect_result(path)
                 if item.kind != 'scene':
-                    raise ValueError('장면 JSON을 선택하세요. 에셋은 배치 목록에서 추가하세요.')
+                    raise ValueError(tr('Choose a scene JSON file. Use Assets to add individual items.'))
                 self.restore(layout, item.path)
             except ERRORS as exc:
-                messagebox.showerror('장면 열기', str(exc), parent=self)
+                messagebox.showerror(tr('Open scene'), str(exc), parent=self)
 
     def save(self, another=False):
         if not self.flush():
@@ -329,7 +331,7 @@ class ScenePanel(tk.Frame):
         path = self.path
         if not path or another:
             selected = filedialog.asksaveasfilename(parent=self, defaultextension='.json',
-                                                    initialfile='scene.shipkit.json', filetypes=[('2D 장면', '*.json')])
+                                                    initialfile='scene.shipkit.json', filetypes=[(tr('2D Scene'), '*.json')])
             if not selected:
                 return False
             path = Path(selected).absolute()
@@ -337,15 +339,15 @@ class ScenePanel(tk.Frame):
             if path.exists():
                 prev, existing = inspect_result(path)
                 if prev.kind != 'scene' or (path == self.path and existing.record() != self.saved.record()):
-                    raise ValueError('다른 파일 또는 외부 변경이 있습니다. 다른 이름으로 저장하세요.')
+                    raise ValueError(tr('The file differs or changed on disk. Use Save as.'))
             self.layout.save(path)
         except ERRORS as exc:
-            messagebox.showerror('장면 저장', str(exc), parent=self)
+            messagebox.showerror(tr('Save scene'), str(exc), parent=self)
             return False
         self.saved, self.path = self.layout, path
         self.library.remember(Result('scene', path, path.stem))
         self.describe()
-        self.feedback.complete('장면 저장 완료')
+        self.feedback.complete(tr('Scene saved'))
         return True
 
     def publish(self, preview=False):
@@ -355,7 +357,7 @@ class ScenePanel(tk.Frame):
     def mark_applied(self, path):
         self.applied = self.layout if path else None
         self.describe()
-        self.feedback.complete('파일 반영 완료' if path else '직전 적용 되돌림')
+        self.feedback.complete(tr('Files applied') if path else tr('Last update undone'))
 
     def draw(self, event=None):
         c = self.canvas
@@ -370,7 +372,7 @@ class ScenePanel(tk.Frame):
             c.create_line(x, y0, x, h-y0, fill='#17293e')
             c.create_line(x0, y, w-x0, y, fill='#17293e')
         if not self.layout.items:
-            c.create_text(w/2, h/2, text='에셋 추가 또는 제작 결과의 장면에 추가를 누르세요.',
+            c.create_text(w/2, h/2, text=tr('Click Add asset or use Add to scene on a result.'),
                           fill=MUTED, font=(FONT, -13))
         self.targets = []
         for n, p in enumerate(self.layout.items):

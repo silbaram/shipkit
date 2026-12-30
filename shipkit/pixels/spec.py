@@ -6,6 +6,8 @@ import re
 import sys
 from pathlib import Path
 
+from studio_i18n import tr
+
 CATALOG = json.loads(Path(__file__).with_name("planet_catalog.json").read_text(encoding="utf8"))
 HEX = re.compile(r"^#?[0-9a-fA-F]{6}$")
 
@@ -86,7 +88,7 @@ def validate(spec, live=False):
     if not isinstance(spec, dict):
         return ["expected a planet spec object"], []
     if 'sizes' in spec:
-        return ['천체 시트 정보는 최근 작업에서 여세요. 설정을 불러오려면 원본 .spec.json을 선택하세요.'], []
+        return [tr('Open the planet sheet from Recent. To load settings, choose the original .spec.json file.')], []
     for key in ("extra", "layers", "export"):
         if not isinstance(spec.get(key, {}), dict):
             return [f"{key} must be an object"], []

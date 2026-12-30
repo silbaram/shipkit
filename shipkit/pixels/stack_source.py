@@ -9,6 +9,8 @@ from urllib.parse import unquote
 
 from glb import read_document, shipkit_hull
 
+from studio_i18n import tr
+
 
 def input_files(model):
     model = Path(model).resolve()
@@ -27,21 +29,21 @@ def read_model(model):
         data = read_document(stream)
         header = stream.read(8)
         if header[4:] != b'BIN\0' or any('uri' in buf for buf in data.get('buffers', [])):
-            raise ValueError(f'GLB 내장 메시가 필요합니다. {model}')
+            raise ValueError(tr('Embed the mesh in the GLB. {0}', model))
         length = struct.unpack_from('<I', header)[0]
         binary = stream.read(length)
         if len(binary) != length:
-            raise ValueError(f'GLB 메시 길이를 확인하세요. {model}')
+            raise ValueError(tr('Check the GLB mesh length. {0}', model))
     images = {}
     for i, image in enumerate(data.get('images', [])):
         if 'uri' in image:
             if image['uri'].startswith('data:'):
-                raise ValueError('슬라이스에 사용할 텍스처를 GLB에 내장하거나 PNG, JPG로 저장하세요.')
+                raise ValueError(tr('Embed textures in the GLB or save them as PNG or JPG files.'))
             file = (model.parent / unquote(image['uri'])).resolve()
             if not file.is_relative_to(model.parent) or file.suffix.lower() not in ('.png', '.jpg', '.jpeg'):
-                raise ValueError(f'모델 폴더 안의 PNG 또는 JPG를 사용하세요. {file}')
+                raise ValueError(tr('Use a PNG or JPG inside the model folder. {0}', file))
             if not file.is_file():
-                raise ValueError(f'함선 텍스처가 없습니다. {file}')
+                raise ValueError(tr('Ship texture missing. {0}', file))
             images[i] = file.read_bytes()
     return data, binary, images
 
@@ -61,7 +63,7 @@ def check_source(model, sheet):
 
 def validate_reference(data, source, sheet):
     """Check the same snapshot that is going to be voxelized, even on cache hits."""
-    message = '시트를 만든 원본과 다릅니다. 원본 GLB를 선택하거나 시트를 다시 변환하세요.'
+    message = tr('This GLB differs from the sheet source. Choose the original or convert again.')
     if not isinstance(sheet, dict) or sheet.get('source_id', source) != source:
         raise ValueError(message)
     try:
@@ -114,13 +116,13 @@ def _socket_positions(data):
     try:
         import numpy as np
     except ImportError as exc:
-        raise ValueError('원본 소켓 확인에 NumPy가 필요합니다. python -m pip install numpy') from exc
+        raise ValueError(tr('Checking source sockets requires NumPy. Run python -m pip install numpy')) from exc
     sockets = {}
     visited = set()
 
     def visit(index, parent):
         if type(index) is not int or index < 0 or index in visited:
-            raise ValueError('GLB 노드 연결 또는 중복을 확인하세요.')
+            raise ValueError(tr('Check the GLB for duplicate or incorrectly linked nodes.'))
         visited.add(index)
         node = data['nodes'][index]
         if 'matrix' in node:
@@ -134,10 +136,10 @@ def _socket_positions(data):
         world = parent @ local
         name = node.get('name', '')
         if not isinstance(name, str) or not np.isfinite(world).all():
-            raise ValueError('GLB 노드 이름과 변환 좌표를 확인하세요.')
+            raise ValueError(tr('Check GLB node names and transforms.'))
         if name.startswith('socket_'):
             if name in sockets:
-                raise ValueError(f'중복 소켓 이름입니다. {name}')
+                raise ValueError(tr('Duplicate socket name. {0}', name))
             sockets[name] = world[:3, 3].tolist()
         for child in node.get('children', []):
             visit(child, world)

@@ -7,6 +7,8 @@ from pixels.delivery import copy_game_files, unique_folder
 from pixels.engine import output_folder
 from studio_jobs import Worker
 
+from studio_i18n import tr
+
 
 class GameExport(Worker):
     def __init__(self, item, parent, logs):
@@ -14,14 +16,14 @@ class GameExport(Worker):
         label = item.name.replace(' ', '_')
         self.name = f'{item.kind}-{label}' + (f'-{item.seed}' if item.seed is not None else '')
         if self.parent.is_relative_to(item.folder.resolve()):
-            raise ValueError('결과 폴더 밖에 있는 게임 프로젝트 폴더를 선택하세요.')
+            raise ValueError(tr('Choose a game project outside the result folder.'))
         self.parent.mkdir(parents=True, exist_ok=True)
         logs.mkdir(parents=True, exist_ok=True)
         self.temp = tempfile.TemporaryDirectory(dir=self.parent, prefix='.shipkit-')
         self.stage = Path(self.temp.name) / 'pack'
         try:
             self.launch([Path(__file__).resolve(), item.kind, item.path, self.stage],
-                        logs / 'delivery.log', '내보내기 준비 중')
+                        logs / 'delivery.log', tr('Preparing export'))
         except BaseException:
             self.temp.cleanup()
             raise

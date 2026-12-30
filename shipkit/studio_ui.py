@@ -8,11 +8,13 @@ from tkinter import filedialog, messagebox, ttk
 
 import catalog
 import studio_files
+import studio_start
+from studio_i18n import language, set_language, tr
 from studio_results import History, Result, inspect_result
 import studio_compare as compare
 from preview_frame import read_frame_m
 from studio import Render, next_seed, recent
-from studio import Build, Design, LOOKS_KO, ROLES_KO, VARIANTS_KO, looks, parse_seed, role_names, variants
+from studio import Build, Design, FACTION_TEXT, ROLE_TEXT, VARIANT_TEXT, looks, parse_seed, role_names, variants
 from studio_gallery import Gallery
 from studio_views.preview import Preview, PreviewState
 from studio_views.tasks import TaskStatus
@@ -24,17 +26,19 @@ from studio_views.widgets import (ACCENT, BG, DANGER, FIELD, FONT, LINE, MUTED, 
 class Studio:
     def __init__(self, root):
         self.root = root
+        self.restart = False
+        set_language(studio_start.language(catalog.STUDIO_DIR))
         self.job = self.last = self.photo = None
         self.pinned = self.fixed_photo = None
         self.gallery = None
         self.view = 'persp'
         self.history = recent(catalog.STUDIO_DIR)
         self.library = History(catalog.STUDIO_DIR / 'recent.json', lambda exc: messagebox.showwarning(
-            '최근 작업', f'작업 결과는 유지됩니다. 최근 목록을 저장하지 못했습니다.\n{exc}', parent=root))
+            tr('Recent'), tr('Your results are safe. Could not save the recent list.\n{0}', exc), parent=root))
         self.closing = False
         self.controls = []
         self.task = 'model'
-        root.title('Shipkit Studio  ·  함선과 천체 제작')
+        root.title(tr('Shipkit Studio  ·  Ships and planets'))
         root.configure(bg=BG)
         root.geometry(f'{min(1180, root.winfo_screenwidth()-40)}x{min(780, root.winfo_screenheight()-90)}')
         root.minsize(950, 645)
@@ -73,8 +77,8 @@ class Studio:
         gap = tk.Frame(bar, bg=BG, width=16)
         gap.pack(side='left')
         self.tabs = {}
-        titles = {'model': '3D 모델', 'convert': '2D 변환', 'planet': '천체', 'system': '2D 항성계',
-                  'scene': '2D 장면'}
+        titles = {'model': tr('3D Model'), 'convert': tr('2D Convert'), 'planet': tr('Planets'), 'system': tr('2D System'),
+                  'scene': tr('2D Scene')}
         for i, (key, name) in enumerate(titles.items(), 1):
             if key == 'planet':
                 tk.Frame(bar, bg=LINE, width=1, height=24).pack(side='left', padx=10)
@@ -85,27 +89,36 @@ class Studio:
             self.root.bind(f'<Control-Key-{i}>', lambda event, k=key: self.switch(k))
 
         def fit_tabs(event):
-            compact = event.width < 1050
+            # Leave room for the progress label and all three recovery actions.
+            compact = event.width < 1270
+            narrow = event.width < 1080
             logo.config(width=0 if compact else 36)
             logo.pack_configure(padx=(0, 0 if compact else 10))
             gap.config(width=6 if compact else 16)
             suffix.config(text='' if compact else ' Studio')
             self.recent_btn.config(padx=5 if compact else 12)
-            self.guide_btn.config(text='안내' if compact else '시작·진단')
+            self.license_btn.config(padx=4 if narrow else 6)
+            self.guide_btn.config(text=tr('Help') if compact else tr('Start & tools'))
             for i, (key, title) in enumerate(titles.items(), 1):
-                self.tabs[key].config(text=title if event.width < 1420 else f'{title}  Ctrl+{i}',
-                                      padx=4 if event.width < 1120 else 9)
+                if narrow:
+                    title = {'model': '3D', 'convert': '2D', 'system': tr('System'), 'scene': tr('Scene')}.get(key, title)
+                elif event.width >= 1580:
+                    title = f'{title}  Ctrl+{i}'
+                self.tabs[key].config(text=title, padx=4 if compact else 9)
 
         bar.bind('<Configure>', fit_tabs)
-        self.recent_btn = button(bar, '최근 작업', self.recent_dialog)
+        self.recent_btn = button(bar, tr('Recent'), self.recent_dialog)
         self.recent_btn.pack(side='left', padx=(10, 0))
-        self.guide_btn = button(bar, '시작·진단', self.guide)
+        self.guide_btn = button(bar, tr('Start & tools'), self.guide)
         self.guide_btn.config(padx=6)
         self.guide_btn.pack(side='left', padx=(5, 0))
         self.root.bind('<F2>', lambda _: self.guide())
-        self.license_btn = button(bar, '라이선스', self.licenses)
+        self.license_btn = button(bar, tr('Licenses'), self.licenses)
         self.license_btn.config(padx=6)
         self.license_btn.pack(side='left', padx=(5, 0))
+        self.language_btn = button(bar, self.other_language(), self.change_language)
+        self.language_btn.config(padx=6, fg=ACCENT)
+        self.language_btn.pack(side='left', padx=(5, 0))
         self.root.bind('<F1>', lambda _: self.licenses())
         self.root.bind('<Control-o>', lambda _: self.recent_shortcut())
         self.navigation()
@@ -117,15 +130,42 @@ class Studio:
         self.task_status = {'model': self.feedback}
 
     def first_run(self):
-        from studio_start import should_open
-        if should_open(self.library.path.parent, bool(self.history or self.library.entries)):
-            self.guide()
+        if studio_start.should_open(self.library.path.parent, bool(self.history or self.library.entries)):
+            self.guide(first=True)
 
-    def guide(self, check=None, retry=None):
+    def other_language(self):
+        return '한국어' if language() == 'en' else 'English'
+
+    def change_language(self, welcome=None, first=False):
+        if self.closing or self.job or self.gallery or self.pixel_busy() or self.root.grab_current() != welcome:
+            return
+        if not first:
+            prompt = tr('Restart Studio in Korean? Unsaved inputs will reset. Saved files will stay intact.')
+            if not messagebox.askyesno(tr('Language'), prompt, parent=welcome or self.root):
+                return
+        if not self.confirm_close():
+            return
+        target = 'ko' if language() == 'en' else 'en'
+        # An untouched first-run checkbox must still open the translated guide.
+        show = None
+        if welcome and welcome.show_again.get() != welcome.initial_show:
+            show = welcome.show_again.get()
+        try:
+            studio_start.remember(self.library.path.parent, show, language=target)
+        except OSError as exc:
+            messagebox.showerror(tr('Language'), tr('Could not save the language. Studio will stay open.\n{0}', exc),
+                                 parent=welcome or self.root)
+            return
+        self.restart = True
+        self.root.destroy()
+
+    def guide(self, check=None, retry=None, *, first=False):
         if self.closing or self.root.grab_current() or self.job or self.gallery or self.pixel_busy():
             return
         from studio_views.welcome import Welcome
-        return Welcome(self.root, self.library.path.parent, self.begin, check, retry)
+        switch = None if retry else lambda win: self.change_language(win, first)
+        return Welcome(self.root, self.library.path.parent, self.begin, check, retry,
+                       change_language=switch, language_label=self.other_language())
 
     def begin(self, task):
         page = self.switch(task)
@@ -145,6 +185,7 @@ class Studio:
             show(self.root)
 
     def navigation(self, busy=False):
+        self.language_btn.config(state='disabled' if busy else 'normal')
         self.guide_btn.config(state='disabled' if busy else 'normal')
         self.recent_btn.config(state='disabled' if busy else 'normal')
         for key, tab in self.tabs.items():
@@ -159,7 +200,7 @@ class Studio:
             try:
                 self.pages[task] = self.create_pixel_page(task)
             except (ModuleNotFoundError, OSError, ValueError) as exc:
-                messagebox.showerror('작업 열기', f'2D 제작에 필요한 파일을 확인하세요.\n{exc}', parent=self.root)
+                messagebox.showerror(tr('Open work'), tr('Check the files required for 2D tools.\n{0}', exc), parent=self.root)
                 return
             self.task_status[task] = self.pages[task].feedback
             self.task_status[task].on_check = self.guide
@@ -234,7 +275,7 @@ class Studio:
             item = next((r for r in self.library.entries if r.path == item.path and r.kind == 'ships'), item)
         if previous and (previous.kind != item.kind or
                          previous.path != item.path and (previous.name, previous.seed) != (item.name, item.seed)):
-            raise ValueError('선택한 작업과 일치하지 않습니다. 별도 결과라면 다른 결과 파일 열기를 사용하세요.')
+            raise ValueError(tr('This result differs from your selection. Use Open other file to open it separately.'))
         if item.kind == 'model':
             self.switch('model')
             return self.activate(payload, previous=previous)
@@ -253,7 +294,7 @@ class Studio:
             if page is None or not page.discard():
                 return False
             page.accept(item.folder, payload, item.name, previous=previous)
-            page.feedback.complete('항성계 열기 완료')
+            page.feedback.complete(tr('System opened'))
         else:
             page = self.switch('convert' if item.kind == 'ships' else 'planet')
             if page is None:
@@ -272,12 +313,12 @@ class Studio:
             btn.config(padx=10, pady=5)
             btn.pack(side='left', padx=(0, 3))
             self.angles[key] = btn
-        self.pin_btn = button(tools, '비교할 배 고정', self.pin)
+        self.pin_btn = button(tools, tr('Pin to compare'), self.pin)
         self.pin_btn.config(pady=5)
         self.pin_btn.pack(side='right')
-        self.swap_btn = button(tools, '좌우 교체', self.swap_pair)
+        self.swap_btn = button(tools, tr('Swap'), self.swap_pair)
         self.swap_btn.config(padx=8, pady=5)
-        self.scale = ttk.Combobox(tools, state='readonly', values=('형태 비교', '실제 크기'),
+        self.scale = ttk.Combobox(tools, state='readonly', values=(tr('Fit'), tr('True scale')),
                                   width=9, font=(FONT, -13))
         self.scale.current(0)
         self.scale.bind('<<ComboboxSelected>>', self.draw)
@@ -285,9 +326,9 @@ class Studio:
         details.pack(side='bottom', fill='x', padx=21, pady=16)
         heading = tk.Frame(details, bg=PANEL)
         heading.pack(fill='x')
-        self.restore = button(heading, '설정 복원', self.restore_last)
+        self.restore = button(heading, tr('Restore'), self.restore_last)
         self.restore.config(pady=1, fg=ACCENT)
-        self.export_btn = button(heading, '한 척 내보내기', self.export_dialog)
+        self.export_btn = button(heading, tr('Export ship'), self.export_dialog)
         self.export_btn.config(pady=3, fg=ACCENT)
         self.export_btn.pack(side='right', padx=(8, 0))
         self.name = label(heading, size=18, bold=True, justify='left')
@@ -298,13 +339,13 @@ class Studio:
         self.result_note = label(details, color=MUTED, wraplength=495, justify='left')
         self.result_note.pack(fill='x', pady=(0, 9))
         self.file_actions = files = tk.Frame(details, bg=PANEL)
-        self.convert_btn = button(files, '2D로 변환', self.convert_selected)
+        self.convert_btn = button(files, tr('Convert to 2D'), self.convert_selected)
         self.convert_btn.config(fg=ACCENT)
-        self.open_btn = button(files, '결과 폴더 열기', self.open_folder)
+        self.open_btn = button(files, tr('Open folder'), self.open_folder)
         self.open_btn.pack(side='right', padx=(10, 0))
-        self.spec_btn = button(files, '설계도', lambda: self.open_path(self.last.blueprint))
+        self.spec_btn = button(files, tr('Blueprint'), lambda: self.open_path(self.last.blueprint))
         self.spec_btn.pack(side='right', padx=(8, 0))
-        self.copy_btn = button(files, '명령 복사', self.copy_command)
+        self.copy_btn = button(files, tr('Copy command'), self.copy_command)
         self.copy_btn.pack(side='right', padx=(8, 0))
         self.path = tk.Entry(files, readonlybackground=PANEL, fg=MUTED, relief='flat',
                              font=(FONT, -13), highlightthickness=0)
@@ -330,7 +371,7 @@ class Studio:
             widget = ttk.Entry(controls, width=5, font=(FONT, -15))
             widget.pack(side='left', fill='x', expand=True)
             self.steps = {}
-            for step, text in ((-1, '이전'), (1, '다음'), (None, '무작위')):
+            for step, text in ((-1, tr('Prev')), (1, tr('Next')), (None, tr('Random'))):
                 btn = button(controls, text, lambda n=step: self.navigate(n))
                 btn.config(padx=9, pady=6)
                 btn.pack(side='left', padx=(4, 0))
@@ -346,14 +387,14 @@ class Studio:
         bottom.pack(side='bottom', fill='x', padx=20, pady=(4, 14))
         actions = tk.Frame(bottom, bg=PANEL)
         actions.pack(side='bottom', fill='x')
-        self.make = button(actions, '한 척 만들기', self.start, True)
+        self.make = button(actions, tr('Build ship'), self.start, True)
         self.make.pack(side='left', expand=True, fill='x', ipady=4, padx=(0, 3))
-        self.browse_btn = button(actions, '씨앗 4개 보기', self.browse)
+        self.browse_btn = button(actions, tr('View 4 seeds'), self.browse)
         self.browse_btn.config(fg=ACCENT)
         self.browse_btn.pack(side='right', fill='both', padx=(3, 0))
         self.controls.append(self.browse_btn)
-        self.save_btn = button(bottom, '설정 저장', self.save_settings)
-        self.load_btn = button(bottom, '설정 열기', self.load_settings)
+        self.save_btn = button(bottom, tr('Save settings'), self.save_settings)
+        self.load_btn = button(bottom, tr('Open settings'), self.load_settings)
         self.save_btn.pack(side='left', expand=True, fill='x', padx=(0, 3), pady=(0, 8))
         self.load_btn.pack(side='right', expand=True, fill='x', padx=(3, 0), pady=(0, 8))
         self.controls += [self.save_btn, self.load_btn]
@@ -376,43 +417,43 @@ class Studio:
             if str(event.widget).startswith(str(self.left) + '.') and not isinstance(event.widget, ttk.Combobox):
                 self.scroll.yview_scroll(-int(event.delta / 120), 'units')
         self.root.bind('<MouseWheel>', wheel, add='+')
-        self.role, self.role_hint = self.field(form, '함종')
-        self.faction, self.look_hint = self.field(form, '세력')
-        self.variant, self.variant_hint = self.field(form, '임무형')
-        self.seed, hint = self.field(form, '씨앗', True)
+        self.role, self.role_hint = self.field(form, tr('Class'))
+        self.faction, self.look_hint = self.field(form, tr('Faction'))
+        self.variant, self.variant_hint = self.field(form, tr('Variant'))
+        self.seed, hint = self.field(form, tr('Seed'), True)
         self.seed_text = tk.StringVar(self.root)
         self.seed.config(textvariable=self.seed_text)
-        hint.config(text='버튼을 누르면 바로 불러오거나 만듭니다.')
+        hint.config(text=tr('Buttons open or build a ship immediately.'))
         self.roles = role_names()
-        self.role.config(values=[ROLES_KO.get(r, (r,))[0] for r in self.roles])
+        self.role.config(values=[ROLE_TEXT.get(r, (r,))[0] for r in self.roles])
         self.role.bind('<<ComboboxSelected>>', self.refresh)
         self.faction.bind('<<ComboboxSelected>>', self.refresh)
         self.variant.bind('<<ComboboxSelected>>', self.update)
         self.seed.bind('<Return>', lambda e: self.start())
         self.part_key, self.parts = None, (None,)
-        self.part_box, self.part_hint = self.field(form, '부품 선택')
+        self.part_box, self.part_hint = self.field(form, tr('Part'))
         self.part_box.bind('<<ComboboxSelected>>', self.update)
         options = tk.Frame(form, bg=PANEL)
         options.pack(fill='x')
-        self.auto_btn = button(options, '자동 선택으로 복원', self.restore_auto)
+        self.auto_btn = button(options, tr('Reset to auto'), self.restore_auto)
         self.auto_btn.config(fg=ACCENT)
         self.auto_btn.pack(side='left', fill='x', expand=True, padx=(0, 3))
         self.controls += [self.auto_btn, self.part_box]
-        self.toggle = button(options, '＋  추가 설정', self.expand)
+        self.toggle = button(options, tr('＋  Options'), self.expand)
         self.toggle.pack(side='right', fill='x', expand=True, padx=(3, 0))
         self.extra = tk.Frame(form, bg=PANEL)
         self.hi, self.wear, self.embed = (tk.BooleanVar(self.root) for _ in range(3))
-        for i, (name, var) in enumerate((('고품질 출력', self.hi), ('사용감 적용', self.wear),
-                                         ('GLB에 텍스처 포함', self.embed))):
+        for i, (name, var) in enumerate(((tr('High quality'), self.hi), (tr('Wear'), self.wear),
+                                         (tr('Embed textures in GLB'), self.embed))):
             cb = ttk.Checkbutton(self.extra, text=name, variable=var, command=self.update)
             cb.grid(row=i//2, column=i%2, sticky='w', pady=2)
             self.controls.append(cb)
-        label(self.extra, '저장 위치', 13, bold=True).grid(row=2, column=0, sticky='w', pady=(6, 4))
-        reset = button(self.extra, '기본 위치', self.default_parent)
+        label(self.extra, tr('Output folder'), 13, bold=True).grid(row=2, column=0, sticky='w', pady=(6, 4))
+        reset = button(self.extra, tr('Default'), self.default_parent)
         reset.config(pady=1, padx=6, fg=MUTED)
         reset.grid(row=2, column=1, sticky='e')
         self.extra.columnconfigure((0, 1), weight=1, uniform='option')
-        choose = button(self.extra, '폴더 선택', self.choose_parent)
+        choose = button(self.extra, tr('Browse'), self.choose_parent)
         choose.config(pady=3)
         choose.grid(row=3, column=1, sticky='e')
         self.location = tk.Entry(self.extra, readonlybackground=PANEL, fg=MUTED, relief='flat',
@@ -423,17 +464,17 @@ class Studio:
     def expand(self):
         if self.extra.winfo_manager():
             self.extra.pack_forget()
-            self.toggle.config(text='＋  추가 설정')
+            self.toggle.config(text=tr('＋  Options'))
         else:
             self.extra.pack(fill='x', pady=(6, 0))
-            self.toggle.config(text='－  추가 설정')
+            self.toggle.config(text=tr('－  Options'))
         self.root.after_idle(lambda: self.scroll.yview_moveto(1 if self.extra.winfo_manager() else 0))
 
     def default_parent(self):
         self.set_parent(catalog.STUDIO_DIR)
 
     def choose_parent(self):
-        path = filedialog.askdirectory(parent=self.root, title='작업 폴더를 만들 위치 선택',
+        path = filedialog.askdirectory(parent=self.root, title=tr('Select a parent folder for your work'),
                                        initialdir=self.parent if self.parent.is_dir() else Path.cwd())
         if path:
             self.set_parent(Path(path))
@@ -470,22 +511,23 @@ class Studio:
         self.looks = looks(recipe)
         look = prev_look if prev_look in self.looks else self.looks[0]
         self.current_role, self.current_look = role, look
-        self.faction.config(values=[LOOKS_KO[k][0] for k in self.looks])
+        self.faction.config(values=[FACTION_TEXT[k][0] for k in self.looks])
         self.faction.current(self.looks.index(look))
         self.variants = variants(recipe, look)
         variant = prev_variant if prev_variant in self.variants else None
-        self.variant.config(values=[('계열형  ·  ' if k else '') + VARIANTS_KO.get(k, (k,))[0]
+        self.variant.config(values=[(tr('Family  ·  ') if k else '') + VARIANT_TEXT.get(k, (k,))[0]
                                     for k in self.variants])
         self.variant.current(self.variants.index(variant))
         length = '–'.join(map(str, recipe['size']))
-        self.role_hint.config(text=f'{length} m  ·  ' + ROLES_KO.get(role, ('', role))[1])
-        self.look_hint.config(text=LOOKS_KO[look][1])
+        self.role_hint.config(text=f'{length} m  ·  ' + ROLE_TEXT.get(role, ('', role))[1])
+        self.look_hint.config(text=FACTION_TEXT[look][1])
         self.update()
         changes = []
         if prev_look != look:
-            changes.append('세력 변경  ·  ' + LOOKS_KO[look][0])
+            changes.append(tr('Faction changed  ·  ') + FACTION_TEXT[look][0])
         if prev_variant != variant:
-            changes.append(VARIANTS_KO.get(prev_variant, (prev_variant,))[0] + '을 지원하지 않아 기본형으로 변경했습니다.')
+            name = VARIANT_TEXT.get(prev_variant, (prev_variant,))[0]
+            changes.append(tr('{0} is unavailable. Using Standard hull.', name))
         if changes:
             self.status.config(text='    '.join(changes), fg=WARN)
 
@@ -498,7 +540,7 @@ class Studio:
     def restore_auto(self):
         self.part_box.current(0)
         self.update()
-        self.status.config(text='자동 선택으로 복원했습니다. 한 척 만들기로 적용하세요.', fg=ACCENT)
+        self.status.config(text=tr('Auto restored. Click Build ship to apply.'), fg=ACCENT)
 
     def part_options(self, variant):
         key = self.current_role, self.current_look, variant
@@ -513,22 +555,22 @@ class Studio:
         enabled = len(self.parts) > 1
         self.part_box.config(state='readonly' if enabled else 'disabled')
         self.auto_btn.config(state='normal' if self.part_box.current() else 'disabled')
-        self.part_hint.config(text='다른 부품과 함번은 유지됩니다.' if enabled else '기본형 채굴선과 이지스 전투기에서 선택')
+        self.part_hint.config(text=tr('Other parts and hull ID stay the same.') if enabled else tr('Standard Miner or Vanguard Fighter only'))
         return reset
 
     def update(self, event=None):
         if self.job: return
         variant = self.variants[self.variant.current()]
         reset = self.part_options(variant)
-        self.variant_hint.config(text=VARIANTS_KO.get(variant, ('', '계열 전용 장비를 사용합니다.'))[1])
+        self.variant_hint.config(text=VARIANT_TEXT.get(variant, ('', tr('Uses family-specific equipment.')))[1])
         self.show_path(self.location, self.parent)
         self.tools()
         try:
             design = self.settings()
         except ValueError as exc:
             if self.last: self.restore.pack(side='right', before=self.name)
-            self.result_note.config(text='씨앗을 확인하세요. 선택한 결과는 그대로 유지됩니다.' if self.last else
-                                    '씨앗을 입력하거나 최근 작업에서 함선을 여세요.', fg=WARN)
+            self.result_note.config(text=tr('Check the seed. Your result is unchanged.') if self.last else
+                                    tr('Enter a seed or reopen a ship from Recent.'), fg=WARN)
             self.status.config(text=str(exc), fg=WARN)
             return
         if not self.last:
@@ -541,22 +583,22 @@ class Studio:
             self.restore.pack_forget()
         self.show_selection(design)
         if reset:
-            self.status.config(text='지원하지 않는 부품이라 자동 선택으로 변경했습니다.', fg=WARN)
+            self.status.config(text=tr('Unsupported part. Using Auto.'), fg=WARN)
         elif self.last and self.last.design != design:
-            self.status.config(text='설정 변경됨   ·   한 척 만들기로 적용하세요.', fg=ACCENT)
+            self.status.config(text=tr('Settings changed   ·   Click Build ship to apply.'), fg=ACCENT)
         else:
-            self.status.config(text='●   생성 준비 완료', fg=ACCENT)
+            self.status.config(text=tr('●   Ready to build'), fg=ACCENT)
 
     def show_selection(self, design):
         if not self.last:
-            text = '설정 저장은 입력만 보관합니다. 한 척 만들기로 GLB를 생성하세요.'
+            text = tr('Save settings keeps inputs only. Click Build ship to create the GLB.')
         elif design != self.last.design:
-            change = f'입력 {design.seed} (미생성)' if design.seed != self.last.design.seed else '설정 변경됨'
-            text = f'{change}  ·  선택한 함선(씨앗 {self.last.design.seed})을 변환하거나 내보냅니다.'
+            change = tr('Input {0} (unbuilt)', design.seed) if design.seed != self.last.design.seed else tr('Settings changed')
+            text = tr('{0}  ·  Export and conversion use the selected ship (seed {1}).', change, self.last.design.seed)
             self.result_note.config(text=text, fg=WARN)
             return
         else:
-            text = f'선택한 GLB  ·  {self.last.model.name}  ·  2D로 변환하거나 한 척을 내보내세요.'
+            text = tr('Selected GLB  ·  {0}  ·  Convert to 2D or export this ship.', self.last.model.name)
         self.result_note.config(text=text, fg=MUTED)
 
     def show_path(self, entry, path):
@@ -580,7 +622,7 @@ class Studio:
             widget.config(state='normal' if ready else 'disabled')
         for key, btn in self.angles.items():
             btn.config(bg=ACCENT if key == self.view else FIELD, fg=BG if key == self.view else WHITE)
-        self.pin_btn.config(text='고정 해제' if self.pinned else '비교할 배 고정',
+        self.pin_btn.config(text=tr('Unpin') if self.pinned else tr('Pin to compare'),
                             fg=ACCENT if self.pinned else WHITE)
         if self.pair():
             self.swap_btn.pack(side='right', padx=(0, 6))
@@ -600,10 +642,10 @@ class Studio:
             btn.config(state='normal' if idle and valid else 'disabled')
 
     def history_menu(self):
-        labels = [f'{i:02}  씨앗 {s.design.seed}  ·  {title(s.design)}  ·  {PARTS[s.design.part]}  ·  {s.design.profile}'
+        labels = [tr('{0:02}  Seed {1}  ·  {2}  ·  {3}  ·  {4}', i, s.design.seed, title(s.design), PARTS[s.design.part], s.design.profile)
                   for i, s in enumerate(self.history, 1)]
         self.history_box.config(values=labels)
-        self.history_box.set(f'최근 결과   ·   {len(labels)}척')
+        self.history_box.set(tr('Recent ships   ·   {0}', len(labels)))
 
     def remember(self, ships):
         folders = {s.folder for s in ships}
@@ -690,7 +732,7 @@ class Studio:
         self.restore.pack_forget()
         self.remember([ship])
         self.library.remember(Result.ship(ship), previous)
-        self.feedback.complete('생성 및 검증 완료' if generated else '저장된 결과를 열었습니다.',
+        self.feedback.complete(tr('Built and verified') if generated else tr('Opened saved result.'),
                                ship if generated else None)
         self.request_view(self.view, reset=True, loaded=True)
         return True
@@ -701,17 +743,17 @@ class Studio:
         self.tools()
         self.request_view(self.view, reset=True)
         if self.pinned and self.photo:
-            self.status.config(text='기준을 고정했습니다. 비교할 배를 선택하세요.', fg=ACCENT)
+            self.status.config(text=tr('Pinned. Select a ship to compare.'), fg=ACCENT)
 
     def unavailable(self, exc):
-        self.status.config(text='결과를 열 수 없습니다. 원본 파일을 확인하세요.', fg=WARN)
-        messagebox.showerror('미리보기를 열 수 없습니다', str(exc), parent=self.root)
+        self.status.config(text=tr('Cannot open the result. Check the source files.'), fg=WARN)
+        messagebox.showerror(tr('Cannot open preview'), str(exc), parent=self.root)
 
     def load_photo(self, ship, view):
         path = ship.image(view)
         photo = tk.PhotoImage(master=self.root, file=str(path))
         if (photo.width(), photo.height()) != (480, 480):
-            raise ValueError('미리보기 크기가 올바르지 않습니다.')
+            raise ValueError(tr('Invalid preview size.'))
         photo.frame_m = read_frame_m(path)
         return photo
 
@@ -756,7 +798,7 @@ class Studio:
                 self.tools()
                 if not reset:
                     self.feedback.clear()
-                    self.status.config(text=VIEWS[view] + ' 미리보기', fg=ACCENT)
+                    self.status.config(text=VIEWS[view] + tr(' preview'), fg=ACCENT)
         except (OSError, ValueError, KeyError, TypeError, SystemExit, tk.TclError) as exc:
             if rendered:
                 raise
@@ -775,77 +817,76 @@ class Studio:
             return
         self.root.clipboard_clear()
         self.root.clipboard_append(command)
-        self.status.config(text='선택한 배의 재생성 명령을 복사했습니다.', fg=ACCENT)
+        self.status.config(text=tr('Copied the command to rebuild this ship.'), fg=ACCENT)
 
     def details(self, event):
         if self.pair():
             diff = compare.changes(self.pinned.spec, self.last.spec)
-            messagebox.showinfo('상세 비교  ·  고정 → 선택', compare.dimensions(self.pinned.row, self.last.row)
-                                + '\n\n' + (compare.change_text(diff) or '장착 위치와 부품 설정이 같습니다.'), parent=self.root)
+            messagebox.showinfo(tr('Details  ·  Pinned → Selected'), compare.dimensions(self.pinned.row, self.last.row)
+                                + '\n\n' + (compare.change_text(diff) or tr('Identical mounts and part settings.')), parent=self.root)
 
     def restore_last(self):
         self.select(self.last.design)
-        self.status.config(text='마지막 결과의 설정을 불러왔습니다.', fg=ACCENT)
+        self.status.config(text=tr('Restored the last result’s settings.'), fg=ACCENT)
 
     def save_settings(self):
         if self.job: return
         try:
             design = self.settings()
-            path = filedialog.asksaveasfilename(parent=self.root, title='현재 설정 저장',
+            path = filedialog.asksaveasfilename(parent=self.root, title=tr('Save current settings'),
                 initialfile=f'{design.role}-{design.seed}.shipkit.json', defaultextension='.shipkit.json',
-                filetypes=[('Shipkit 설정', '*.shipkit.json')])
+                filetypes=[(tr('Shipkit settings'), '*.shipkit.json')])
             if not path: return
             studio_files.save_settings(Path(path), design, self.last)
         except (OSError, ValueError, SystemExit) as exc:
-            messagebox.showerror('설정을 저장할 수 없습니다', str(exc), parent=self.root)
+            messagebox.showerror(tr('Cannot save settings'), str(exc), parent=self.root)
             return
-        self.status.config(text='현재 설정을 저장했습니다.', fg=ACCENT)
+        self.status.config(text=tr('Settings saved.'), fg=ACCENT)
 
     def load_settings(self):
         if self.job: return
-        path = filedialog.askopenfilename(parent=self.root, title='설정 또는 설계도 열기',
-            filetypes=[('Shipkit 설정과 설계도', '*.json')])
+        path = filedialog.askopenfilename(parent=self.root, title=tr('Open settings or blueprint'),
+            filetypes=[(tr('Shipkit settings and blueprints'), '*.json')])
         if not path: return
         try:
             design, notes = studio_files.load_settings(Path(path), self.parent)
-            if notes and not messagebox.askokcancel('설정을 열기 전에 확인하세요',
-                    '\n'.join(notes) + '\n\n이 설정을 불러올까요?', parent=self.root):
+            if notes and not messagebox.askokcancel(tr('Review before loading'),
+                    '\n'.join(notes) + tr('\n\nLoad these settings?'), parent=self.root):
                 return
             self.select(design)
         except (OSError, ValueError, SystemExit) as exc:
-            messagebox.showerror('설정을 열 수 없습니다', str(exc), parent=self.root)
+            messagebox.showerror(tr('Cannot open settings'), str(exc), parent=self.root)
             return
-        self.status.config(text='설정을 열었습니다. 한 척 만들기로 적용하세요.', fg=ACCENT)
+        self.status.config(text=tr('Settings loaded. Click Build ship to apply.'), fg=ACCENT)
 
     def export_dialog(self):
         if self.job or not self.last: return
         ship = self.last
         win = tk.Toplevel(self.root, bg=PANEL)
-        win.title('한 척 내보내기')
+        win.title(tr('Export ship'))
         win.transient(self.root)
         win.resizable(False, False)
         win.geometry(f'+{self.root.winfo_rootx()+180}+{self.root.winfo_rooty()+120}')
         panel = tk.Frame(win, bg=PANEL)
         panel.pack(padx=24, pady=22)
         label(panel, title(ship.design), 16, bold=True).pack(anchor='w')
-        label(panel, f'씨앗 {ship.design.seed}  ·  {PARTS[ship.design.part]}  ·  {ship.filename}',
+        label(panel, tr('Seed {0}  ·  {1}  ·  {2}', ship.design.seed, PARTS[ship.design.part], ship.filename),
               color=MUTED).pack(anchor='w', pady=(5, 18))
-        profile = ttk.Combobox(panel, values=('게임용   ·   game', '고품질   ·   hi'), state='readonly')
+        profile = ttk.Combobox(panel, values=(tr('Game   ·   game'), tr('High   ·   hi')), state='readonly')
         profile.current(int(ship.design.profile == 'hi'))
         profile.pack(fill='x')
         embed = tk.BooleanVar(win, value=ship.design.embed)
-        ttk.Checkbutton(panel, text='GLB에 텍스처 포함', variable=embed).pack(anchor='w', pady=12)
-        label(panel, '모델, 설계도, 목록과 CREDITS.txt를 새 폴더에 저장합니다.\n'
-              '상업 게임에 사용 가능해요. 배포할 때 함선 출처와 CC BY 3.0을 표시하세요.',
+        ttk.Checkbutton(panel, text=tr('Embed textures in GLB'), variable=embed).pack(anchor='w', pady=12)
+        label(panel, tr('Save the model, blueprint, manifest and CREDITS.txt in a new folder.\nFor commercial or other releases, credit the ship source and include CC BY 3.0.'),
               size=12, color=MUTED).pack(anchor='w')
         def choose():
-            path = filedialog.askdirectory(parent=win, title='한 척을 내보낼 상위 폴더 선택')
+            path = filedialog.askdirectory(parent=win, title=tr('Choose a parent folder for this ship'))
             if not path: return
             quality = ('game', 'hi')[profile.current()]
             include = embed.get()
             win.destroy()
             self.export_result(Path(path), quality, include)
-        button(panel, '폴더 선택 후 내보내기', choose, True).pack(fill='x', pady=(18, 0))
+        button(panel, tr('Choose folder and export'), choose, True).pack(fill='x', pady=(18, 0))
         win.bind('<Escape>', lambda e: win.destroy())
         win.grab_set()
 
@@ -864,8 +905,8 @@ class Studio:
             self.feedback.recover(self.export_dialog, exc=exc)
 
     def export_done(self, folder, job=None):
-        self.feedback.complete('한 척 내보내기 완료', job)
-        if messagebox.askyesno('내보내기 완료', f'{folder}\n\n저장 폴더를 열까요?', parent=self.root):
+        self.feedback.complete(tr('Ship exported'), job)
+        if messagebox.askyesno(tr('Export complete'), tr('{0}\n\nOpen the output folder?', folder), parent=self.root):
             self.open_path(folder)
 
     def busy(self, active):
@@ -877,9 +918,9 @@ class Studio:
                 widget.state(['disabled' if locked else '!disabled'])
             else:
                 widget.config(state='disabled' if locked else 'normal')
-        action = '렌더' if isinstance(self.job, Render) else '내보내기' if isinstance(self.job, studio_files.Export) else '생성'
+        action = tr('Render') if isinstance(self.job, Render) else tr('Export') if isinstance(self.job, studio_files.Export) else tr('Build')
         self.make.config(state='disabled' if locked else 'normal', bg=FIELD if locked else ACCENT,
-                         text=action + ' 중…' if active else '한 척 만들기')
+                         text=tr('{0}…', action) if active else tr('Build ship'))
         if active:
             self.restore.pack_forget()
             self.feedback.running(action)
@@ -905,7 +946,7 @@ class Studio:
             return
         code = job.poll()
         if code is None:
-            prefix = f'씨앗 {self.gallery.current_seed}  ·  ' if self.gallery else ''
+            prefix = tr('Seed {0}  ·  ', self.gallery.current_seed) if self.gallery else ''
             self.feedback.progress(job, prefix)
             self.root.after(100, self.tick, job)
             return
@@ -935,7 +976,7 @@ class Studio:
                     self.export_done(result, job)
                 elif isinstance(job, Render):
                     self.request_view(job.view, rendered=True)
-                    self.feedback.complete(VIEWS[job.view] + ' 렌더 완료', job)
+                    self.feedback.complete(VIEWS[job.view] + tr(' rendered'), job)
                 else:
                     self.activate(job, generated=True)
             except (OSError, RuntimeError, ValueError, KeyError, TypeError, SystemExit, tk.TclError) as exc:
@@ -945,14 +986,17 @@ class Studio:
         self.draw()
 
     def failure(self, text):
-        self.status.config(text='생성 실패   ·   설정을 확인하세요.', fg=DANGER)
-        messagebox.showerror('우주선을 만들 수 없습니다', text, parent=self.root)
+        self.status.config(text=tr('Build failed   ·   Check settings.'), fg=DANGER)
+        messagebox.showerror(tr('Cannot build ship'), text, parent=self.root)
 
     def cancel(self):
         if self.job:
             if self.gallery: self.gallery.queue.clear()
             self.job.cancel()
             self.feedback.progress(self.job)
+
+    def confirm_close(self):
+        return all(self.pages[key].discard() for key in ('scene', 'system') if key in self.pages)
 
     def close(self):
         if self.closing:
@@ -961,11 +1005,7 @@ class Studio:
         if grab and hasattr(grab, 'job') and grab.job:
             grab.close()
             return
-        scene = self.pages.get('scene')
-        if scene is not None and not scene.discard():
-            return
-        system = self.pages.get('system')
-        if system is not None and not system.discard():
+        if not self.confirm_close():
             return
         if self.pixel_busy():
             self.closing = True
@@ -982,13 +1022,13 @@ class Studio:
     def open_path(self, folder):
         try:
             if not folder.exists():
-                raise FileNotFoundError(f'저장 위치를 찾을 수 없습니다.\n{folder}')
+                raise FileNotFoundError(tr('Output folder not found.\n{0}', folder))
             if sys.platform == 'win32':
                 os.startfile(folder)
             else:
                 subprocess.Popen(['open' if sys.platform == 'darwin' else 'xdg-open', str(folder)])
         except OSError as exc:
-            messagebox.showerror('저장 위치를 열 수 없습니다', str(exc), parent=self.root)
+            messagebox.showerror(tr('Cannot open output folder'), str(exc), parent=self.root)
 
     def draw(self, event=None):
         self.preview.draw(PreviewState(

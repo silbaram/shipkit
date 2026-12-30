@@ -7,15 +7,17 @@ import shlex
 import subprocess
 import sys
 
+from studio_i18n import tr
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TASKS = {
-    'studio': ('Studio 창', ('Tkinter',)),
-    'build': ('3D 함선 생성', ('bpy', 'NumPy')),
-    'images': ('이미지 처리', ('NumPy', 'Pillow')),
-    'ships': ('GLB → 2D 시트', ('NumPy', 'Pillow', 'Godot')),
-    'planet': ('천체 편집·렌더링', ('Godot',)),
-    'stack': ('새 슬라이스 생성', ('NumPy', 'Pillow', 'Node.js', 'ply2d')),
+    'studio': ('Studio window', ('Tkinter',)),
+    'build': ('Build 3D ships', ('bpy', 'NumPy')),
+    'images': ('Image tools', ('NumPy', 'Pillow')),
+    'ships': ('GLB → 2D sheet', ('NumPy', 'Pillow', 'Godot')),
+    'planet': ('Planet tools', ('Godot',)),
+    'stack': ('Create slices', ('NumPy', 'Pillow', 'Node.js', 'ply2d')),
 }
 
 
@@ -73,13 +75,13 @@ def package_hint(failed, only=None):
         local = Path('bpyenv') / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
         if (ROOT / local).is_file() and (ROOT / 'bpyenv/pyvenv.cfg').is_file():
             args = ' --only ' + ' '.join(only) if only else ''
-            return f'프로젝트 가상 환경으로 다시 확인하세요.\n  .{os.sep}{local} shipkit.py doctor{args}'
+            return tr('Check again in the project environment.\n  .{0}{1} shipkit.py doctor{2}', os.sep, local, args)
         if os.name == 'nt':
             setup = r'.\setup.cmd' if full else r'.\setup.cmd --2d'
-            return f'프로젝트 폴더에서 실행하세요.  {setup}'
-        return '가상 환경을 먼저 만들고 필요한 패키지를 설치하세요. docs/guide/README.md'
+            return tr('Run in the project folder.  {0}', setup)
+        return tr('Create a virtual environment and install the required packages. See docs/guide/README.en.md')
     if full and (sys.version_info[:2] != (3, 13) or sys.maxsize < 2**32):
-        return '64비트 Python 3.13 가상 환경에서 requirements.txt를 설치하세요. docs/guide/README.md'
+        return tr('Install requirements.txt in a 64-bit Python 3.13 environment. See docs/guide/README.en.md')
     if os.name == 'nt':
         python = "& '" + sys.executable.replace("'", "''") + "'"
     else:
@@ -90,9 +92,9 @@ def package_hint(failed, only=None):
 
 def hint(tool):
     return {
-        'Tkinter': 'Python의 Tcl/Tk 구성 요소와 데스크톱 화면 연결을 확인하세요.',
-        'Godot': (r"예시  $env:GODOT = 'C:\Tools\Godot.exe'" if os.name == 'nt' else '예시  export GODOT=/path/to/godot4'),
-        'Node.js': 'Node.js 20 이상을 설치하고 터미널을 다시 여세요.',
+        'Tkinter': tr('Check Python’s Tcl/Tk component and the display connection.'),
+        'Godot': (tr("Example  $env:GODOT = 'C:\\Tools\\Godot.exe'") if os.name == 'nt' else tr('Example  export GODOT=/path/to/godot4')),
+        'Node.js': tr('Install Node.js 20 or later and reopen the terminal.'),
     }.get(tool)
 
 

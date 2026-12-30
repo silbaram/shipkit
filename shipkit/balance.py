@@ -6,6 +6,8 @@ import re, random as R
 import bpy, shipspec as S, roles, arcs, clearance
 from profiles import PROFILES
 
+from studio_i18n import tr
+
 # per part kind; values are ratios to the hull (see measure)
 DEFAULT_LIMITS = {
     'nac': {'cross': 0.6},                          # engine pods no thicker than ~60% of the hull
@@ -99,12 +101,12 @@ def edit_part(original, part):
     signatures = design.design_signatures()
     required = [*signatures[sp['look']][sp['role']], part]
     issues = roles.check(sp, S.measure(ob)) + design.design_problems(sp, ob, s, res, signatures)
-    issues += [f'접합 검사 {kind} {key}' for kind, key in assembly.mount_issues(sp, ob, res, required)]
-    if weapons(res, s) != expected: issues.append('기존 무장 구성이 달라졌습니다.')
-    issues += ['사격각 ' + msg for msg in blocked] + ['삼각형 예산 ' + msg for msg in heavy] + unlit
-    issues += ['비율 ' + msg for msg in bad if not info['wild'] or msg not in info['bad']]
+    issues += [tr('Joint check {0} {1}', kind, key) for kind, key in assembly.mount_issues(sp, ob, res, required)]
+    if weapons(res, s) != expected: issues.append(tr('The weapon layout has changed.'))
+    issues += [tr('Firing arc ') + msg for msg in blocked] + [tr('Triangle budget ') + msg for msg in heavy] + unlit
+    issues += [tr('Proportions ') + msg for msg in bad if not info['wild'] or msg not in info['bad']]
     if issues:
-        raise ValueError('부품 교체 실패 · ' + ' / '.join(issues))
+        raise ValueError(tr('Part swap failed · ') + ' / '.join(issues))
     return sp, ob, s, res, dict(info, wild=bool(bad), bad=bad, blocked=[], heavy=[], unlit=[])
 
 def build_role(role, seed, check=True, extra=None):

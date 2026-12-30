@@ -3,24 +3,26 @@ to shared files (images_out)."""
 import os, json, struct, hashlib
 from pathlib import Path
 
+from studio_i18n import tr
+
 def read_document(stream):
     """Read the GLB JSON separately so sheet export can protect all referenced files."""
     header = stream.read(20)
     if len(header) != 20 or header[:8] != b'glTF\x02\x00\x00\x00' or header[16:] != b'JSON':
-        raise ValueError(f'GLB 2.0 모델을 선택하세요. {stream.name}')
+        raise ValueError(tr('Choose a GLB 2.0 model. {0}', stream.name))
     total, length = struct.unpack_from('<II', header, 8)
     if total != Path(stream.name).stat().st_size or length > total - 20:
-        raise ValueError(f'GLB 파일 길이를 확인하세요. {stream.name}')
+        raise ValueError(tr('Check the GLB file length. {0}', stream.name))
     data = json.loads(stream.read(length))
     if not isinstance(data, dict):
-        raise ValueError('GLB 모델 정보가 올바르지 않습니다.')
+        raise ValueError(tr('Invalid GLB model data.'))
     for key in ('images', 'buffers', 'nodes', 'scenes'):
         items = data.get(key, [])
         if not isinstance(items, list) or any(not isinstance(row, dict) for row in items):
-            raise ValueError(f'GLB 모델의 {key} 항목을 확인하세요.')
+            raise ValueError(tr('Check the {0} field in the GLB.', key))
     for item in (*data.get('images', []), *data.get('buffers', [])):
         if 'uri' in item and not isinstance(item['uri'], str):
-            raise ValueError('GLB 모델의 외부 파일 경로를 확인하세요.')
+            raise ValueError(tr('Check the external file paths in the GLB.'))
     return data
 
 

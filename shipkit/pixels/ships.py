@@ -10,6 +10,8 @@ from .output import check_scene, staged_output, destination
 from .stack_source import input_files, read_model, signature
 from .engine import PROJECT, asset_name, output_folder, notice, run_script, require_images, report_stage
 
+from studio_i18n import tr
+
 OBLIQUE_SQUASH = .68
 
 
@@ -134,13 +136,13 @@ def validate_scale(directions, mpp):
     except (TypeError, ValueError, OverflowError):
         valid = False
     if not valid:
-        raise ValueError("방향 수(--directions)는 1~64 사이의 정수로 입력하세요.")
+        raise ValueError(tr('Enter an integer from 1 to 64 for directions (--directions).'))
     try:
         valid = type(mpp) in (str, int, float) and 0.01 <= float(mpp) <= 10
     except (TypeError, ValueError, OverflowError):
         valid = False
     if not valid:
-        raise ValueError("픽셀당 길이(--mpp)는 0.01~10 m로 입력하세요.")
+        raise ValueError(tr('Enter 0.01 to 10 m per pixel (--mpp).'))
 
 
 def ships(a):
@@ -175,7 +177,7 @@ def ships(a):
         for suffix in ('.png', '_normal.png', '_glow.png'):
             target = out / (file.stem + suffix)
             if target in protected:
-                raise ValueError(f'원본 텍스처와 출력 이름이 겹칩니다. 다른 폴더를 선택하세요. {target}')
+                raise ValueError(tr('An output name conflicts with a source texture. Choose another folder. {0}', target))
     for name in ['ships', *(file.stem for file in files)]:
         path = destination(out, Path(name + '.json'))
         if path.exists():
@@ -184,7 +186,7 @@ def ships(a):
             if not isinstance(previous, dict) or key not in previous:
                 raise ValueError(f'not ship metadata, choose another output: {path}')
             if previous.get('projection', 'top') != a.projection:
-                raise ValueError('상면과 사선 출력은 서로 다른 폴더에 저장하세요.')
+                raise ValueError(tr('Use separate folders for top and oblique views.'))
     with staged_output(out, protect=protected) as stage:
         origins = _bake(a, files, stage)
         credits.write(stage, credits.parts('ships', origins), existing=out)
@@ -210,11 +212,11 @@ def _bake(a, files, out):
     for glb in files:
         name = glb.stem
         source_id, origin = _identity(glb)
-        report_stage('함선 렌더 중')
+        report_stage(tr('Rendering ship'))
         with tempfile.TemporaryDirectory() as tmp:
             run_script("tools/ships/bake_ship.gd", glb.resolve(), tmp, a.mpp, a.directions,
                        a.supersample, OBLIQUE_SQUASH if oblique else 1, timeout=900)
-            report_stage('방향 시트 제작 중')
+            report_stage(tr('Building sprite sheet'))
             info = json.loads((Path(tmp) / "info.json").read_text("utf8"))
             got = shrink(tmp, info, a.colors, not a.no_outline)
         if not got:
@@ -240,7 +242,7 @@ def _bake(a, files, out):
                         sockets_px=frames[0], sockets_by_frame_px=frames,
                         note='Clockwise from right. Use sockets_by_frame_px[frame] from the cell center.')
         if _identity(glb) != (source_id, origin):
-            raise ValueError(f'변환 중 원본이나 텍스처가 바뀌었습니다. 다시 변환하세요. {glb}')
+            raise ValueError(tr('The source or a texture changed during conversion. Convert again. {0}', glb))
         if source_id:
             meta['source_id'] = source_id
         meta['ship_origin'] = origin
