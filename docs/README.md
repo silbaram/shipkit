@@ -2,7 +2,7 @@
 
 **한국어** · [English](README.en.md)
 
-2026-12-24 갱신 · [Shipkit](../README.md) · [Studio 화면 안내](12_studio_screen_guide.md) · [설치와 개발 환경](10_dev_guide.md#환경)
+2026-12-30 갱신 · [Shipkit](../README.md) · [웹 체험판](15_browser_preview.md) · [Studio 화면 안내](12_studio_screen_guide.md) · [설치와 개발 환경](10_dev_guide.md#환경)
 
 처음이라면 [설치와 첫 함선 만들기](guide/README.md)를 열어 보세요. Studio를 실행한 뒤에는 [화면 안내서](12_studio_screen_guide.md)에서 실제 화면을 보며 버튼을 찾을 수 있어요.
 
@@ -43,6 +43,7 @@
 | [12 Studio 화면 안내](12_studio_screen_guide.md) | 다섯 탭과 최근 작업 창, 입력과 결과 구분, 2D 장면 배치, Godot 연결과 복구 |
 | [13 게임 배포와 라이선스](13_licenses.md) | 내보낸 크레딧 확인, 함선 출처 예시와 외부 구성 요소 |
 | [14 릴리스 안내](14_release.md) | ZIP 확인, 설치와 업데이트, 필요한 도구와 알려진 제약 |
+| [15 웹 체험판](15_browser_preview.md) | 설치 없이 함선 12척의 3D 모델과 2D 방향별 시트 비교 |
 
 ## 개발 문서를 처음 읽는다면
 

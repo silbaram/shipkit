@@ -16,6 +16,10 @@
 
 [릴리스 목록](https://github.com/silbaram/shipkit/releases) · [ZIP 확인](docs/14_release.md) · [설치하기](docs/guide/README.md#준비) · [Studio 화면 안내](docs/12_studio_screen_guide.md) · [문서 목차](docs/README.md)
 
+**설치 전에 체험하기** · [웹 체험판](https://silbaram.github.io/shipkit/) · [사용 방법](docs/15_browser_preview.md) · [데스크톱 버전 받기](https://github.com/silbaram/shipkit/releases/latest)
+
+**함대 감상**을 누르면 세 세력의 함선 12척이 차례로 등장합니다. 마음에 드는 배를 드래그해 돌려 보거나 **2D 시트**에서 같은 배의 네 가지 투영을 비교하세요. 브라우저만 있으면 됩니다.
+
 ## 세 세력, 열 가지 함종
 
 7 m 전투기부터 70 m가 넘는 전함까지 **전투기, 코르벳, 호위함, 구축함, 순양함, 항모, 전함, 운송선, 채굴선, 화물선**을 세 세력의 모습으로 만들 수 있어요.

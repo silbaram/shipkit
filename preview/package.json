@@ -1,0 +1,14 @@
+{
+  "name": "shipkit-preview",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node check.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.65.1",
+    "three": "0.187.0"
+  }
+}

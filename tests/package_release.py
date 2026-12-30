@@ -16,7 +16,7 @@ VERSION = '0.1.1'
 RELEASE_DATE = '2026-12-24'
 NAME = f'shipkit-{VERSION}'
 SOURCE_DIRS = ('backdrop', 'design_system', 'docs', 'godot', 'licenses', 'pixelplanets',
-               'shipkit', 'tests')
+               'preview', 'shipkit', 'tests')
 SOURCE_FILES = (
     'README.md', 'README.en.md', 'LICENSE', 'setup.cmd', 'studio.cmd', 'shipkit.py',
     'requirements.txt', 'requirements-2d.txt', '.gitattributes', '.gitignore',
@@ -29,6 +29,7 @@ REQUIRED = {
     'README.md', 'README.en.md', 'setup.cmd', 'studio.cmd', 'shipkit.py',
     'requirements.txt', 'requirements-2d.txt', 'docs/14_release.md', 'docs/14_release.en.md',
     'shipkit/studio_ui.py', 'shipkit/roles/fighter.json', 'shipkit/textures/hull_base.png',
+    'preview/index.html', 'preview/app.js', 'preview/make_samples.py',
     'godot/prototype/project.godot', 'godot/benchmark/project.godot', 'pixelplanets/project.godot',
     'LICENSE', 'licenses/SpaceshipGenerator-LICENSE.txt', 'licenses/webgl-noise-LICENSE.txt',
     'backdrop/LICENSES.md', 'backdrop/LICENSES.ko.md', 'pixelplanets/LICENSE',

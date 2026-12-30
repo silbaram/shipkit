@@ -6,6 +6,14 @@
 
 Shipkit 0.1.1 comes as a **source ZIP with Windows setup scripts**. Build ships across ten classes and three factions, then convert the same models to 2D sheets or slice stacks. Studio can also create twelve types of celestial bodies and planetary systems for Godot games.
 
+## Unreleased changes
+
+These features are not included in the 0.1.1 download.
+
+- The [browser preview](15_browser_preview.en.md) lets you orbit 12 ships across 10 classes and inspect four sets of directional sprites for each.
+- [Studio](12_studio_screen_guide.en.md) starts in English on first launch. Choose **한국어** on the welcome screen or toolbar to switch languages. Studio remembers your choice.
+- [Ship sprite export](../pixelplanets/tools/ships/README.en.md) adds isometric and 2:1 pixel isometric views alongside the existing top and oblique views. It stops before overwriting a different script or shader.
+
 ## Changes in 0.1.1
 
 - The guides and flyby animation now use `docs/images/`. The distribution excludes development plans and internal review files.

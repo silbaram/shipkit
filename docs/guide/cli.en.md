@@ -15,7 +15,7 @@ Run on the repository root. Example `python` is Python in [virtual environment](
 ```
 python shipkit.py doctor                   # Check the environment
 python shipkit.py doctor --only build      # Check 3D ship generation tools only
-python shipkit.py studio                   # Launch Studio in Korean
+python shipkit.py studio                   # Launch Studio in your saved language (English on first use)
 python shipkit.py build                    # Build game and hi packs under out/ with 3 ships per class (10 classes, 30 ships)
 python shipkit.py build --roles fighter --seed 1 --profile game --preview  # Build a fighter with seed 1 and a preview
 python shipkit.py build --profile game --per-role 5 --roles fighter,frigate

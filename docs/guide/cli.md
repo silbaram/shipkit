@@ -15,7 +15,7 @@
 ```
 python shipkit.py doctor                   # 전체 환경 진단
 python shipkit.py doctor --only build      # 3D 함선 생성 도구만 확인
-python shipkit.py studio                   # 한국어 생성 화면
+python shipkit.py studio                   # Studio 실행. 첫 실행은 영어이며 한국어로 전환 가능
 python shipkit.py build                    # 게임용(game)과 고품질(hi) 묶음을 out/ 에 함종마다 3척씩 (10개 함종, 30척)
 python shipkit.py build --roles fighter --seed 1 --profile game --preview  # 씨앗 1의 전투기 한 척과 미리보기
 python shipkit.py build --profile game --per-role 5 --roles fighter,frigate

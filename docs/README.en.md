@@ -2,7 +2,7 @@
 
 [한국어](README.md) · **English**
 
-Updated 2026-12-24 · [Shipkit](../README.en.md) · [Studio screen guide](12_studio_screen_guide.en.md) · [Development setup](10_dev_guide.en.md#environment)
+Updated 2026-12-30 · [Shipkit](../README.en.md) · [Browser preview](15_browser_preview.en.md) · [Studio screen guide](12_studio_screen_guide.en.md) · [Development setup](10_dev_guide.en.md#environment)
 
 Start with [installation and your first ship](guide/README.en.md). Once Studio is running, use the [illustrated screen guide](12_studio_screen_guide.en.md) to find the controls.
 
@@ -43,6 +43,7 @@ Start with [installation and your first ship](guide/README.en.md). Once Studio i
 | [12 Studio screen guide](12_studio_screen_guide.en.md) | Five tabs, recent projects, inputs and results, 2D scene layout, Godot integration and recovery |
 | [13 Game distribution and licenses](13_licenses.en.md) | Exported notices, sample ship credits and third-party components |
 | [14 Release notes](14_release.en.md) | Check the ZIP, install or update Shipkit, review requirements and known limitations |
+| [15 Browser preview](15_browser_preview.en.md) | Compare 12 ships in 3D and their directional sprites without installing Shipkit |
 
 ## Suggested reading for developers
 

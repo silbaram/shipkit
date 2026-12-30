@@ -16,6 +16,10 @@
 
 [Releases](https://github.com/silbaram/shipkit/releases) · [Verify the ZIP](docs/14_release.en.md) · [Installation](docs/guide/README.en.md#setup) · [Studio screen guide](docs/12_studio_screen_guide.en.md) · [Documentation](docs/README.en.md)
 
+**Try before installing** · [Browser preview](https://silbaram.github.io/shipkit/) · [Controls](docs/15_browser_preview.en.md) · [Download for desktop](https://github.com/silbaram/shipkit/releases/latest)
+
+Start **Fleet tour** to see 12 ships from three factions. Drag to orbit your favorite, then switch to **2D sprites** to compare four projections of the same ship. All you need is a browser.
+
 ## Three factions, ten ship classes
 
 From 7 m fighters to battleships over 70 m long: build **fighters, corvettes, frigates, destroyers, cruisers, carriers, battleships, transports, miners and freighters** in the style of three factions.
