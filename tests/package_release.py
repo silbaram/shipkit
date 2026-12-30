@@ -12,8 +12,8 @@ from zipfile import ZipFile
 
 from check_docs import ROOT, check
 
-VERSION = '0.1.1'
-RELEASE_DATE = '2026-12-24'
+VERSION = '0.2.0'
+RELEASE_DATE = '2026-12-30'
 NAME = f'shipkit-{VERSION}'
 SOURCE_DIRS = ('backdrop', 'design_system', 'docs', 'godot', 'licenses', 'pixelplanets',
                'preview', 'shipkit', 'tests')
